@@ -1,0 +1,9 @@
+{
+  "navigationBarTitleText": "活动",
+  "usingComponents": {
+    "chat-sheet": "/components/chat/index",
+    "ticket-qr": "/components/qr/index",
+    "native-sheet": "/components/sheet/index",
+    "mock-checkout": "/components/checkout/index"
+  }
+}

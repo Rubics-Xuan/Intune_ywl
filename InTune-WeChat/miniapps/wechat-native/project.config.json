@@ -1,0 +1,64 @@
+{
+  "appid": "wxfdec2a64057c1ba7",
+  "projectname": "InTune",
+  "compileType": "miniprogram",
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "postcss": false,
+    "compileWorklet": false,
+    "minified": true,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "enhance": false,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "useCompilerPlugins": false,
+    "condition": true,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    }
+  },
+  "simulatorPluginLibVersion": {},
+  "packOptions": {
+    "ignore": [],
+    "include": []
+  },
+  "editorSetting": {},
+  "condition": {
+    "miniprogram": {
+      "list": [
+        {
+          "name": "云联调 · 酒吧报名",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=bar26",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 酒吧审核",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=bar26&review=1",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 汤泉报名",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=spa26",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 汤泉审核",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=spa26&review=1",
+          "scene": 1001
+        }
+      ]
+    }
+  }
+}

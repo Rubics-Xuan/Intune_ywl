@@ -1,0 +1,21 @@
+// A drag only moves the fixed button. The assistant opens on a deliberate tap.
+function start(e,owner){
+  var s=owner.getState()
+  s.moved=e.touches.length!==1
+  if(!s.moved)s.y=e.touches[0].clientY
+}
+function move(e,owner){
+  if(e.touches.length!==1)return;
+  var s=owner.getState()
+  var y=e.touches[0].clientY
+  if(!s.moved && Math.abs(y-s.y)<8)return;
+  s.moved=true
+  var pet=owner.selectComponent('.pet')
+  if(pet)pet.setStyle({top:'clamp(calc(var(--nav-top,0px) + 10px),'+Math.round(y-25)+'px,calc(100vh - 65px))',bottom:'auto'})
+}
+function tap(e,owner){
+  var s=owner.getState()
+  if(!s.moved)owner.callMethod('toggle',{})
+  s.moved=false
+}
+module.exports={start:start,move:move,tap:tap}

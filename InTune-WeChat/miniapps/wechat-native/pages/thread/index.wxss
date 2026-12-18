@@ -1,0 +1,4 @@
+.empty .peticon{width:82px;height:82px}
+.empty .h2{font-size:19px;color:var(--ink)}
+.empty .primary{padding:12px 22px;border-radius:24px}
+.page .empty .primary{border-radius:12px}

@@ -1,0 +1,2 @@
+.ticketQr{display:block;margin:0 auto;width:180px;height:180px;background:#fff;border-radius:16px}
+@media(max-height:600px){.ticketQr{width:165px;height:165px}}

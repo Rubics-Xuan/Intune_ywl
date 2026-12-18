@@ -1,0 +1,225 @@
+<view wx:if="{{event}}" class="page eventPage {{theme}} {{applied?'hasTicket':''}} {{seasonal?'year':''}} {{seasonal?event.cover.tone:''}} {{pendingTicket||reviewing?'waiting':pass&&present&&status!=='arrived'?'issued':'poster'}}">
+  <view class="eventArt">
+    <image class="artImage" src="{{event.photo}}" mode="aspectFill"/><view class="artShade"/>
+    <view wx:if="{{seasonal}}" class="dateStub">{{event.date}}　{{event.day}}</view>
+    <view class="artCaption">
+      <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+event.area+' · 内测场':('InTune 主办 · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
+      <view class="artTitle">{{event.title}}</view>
+    </view>
+    <view wx:if="{{seasonal&&status==='arrived'}}" class="stamp">已签到</view>
+  </view>
+  <block wx:if="{{!recap}}">
+  <view class="paperTicket">
+    <view class="ticketFacts">
+      <view class="when"><image src="/assets/icons/calendar.svg"/>{{seasonal?event.hours:event.time}}</view>
+      <button class="where" bindtap="locate" aria-label="查看{{seasonal&&!pass?event.area:event.place}}地图"><image src="/assets/icons/pin.svg"/><text>{{seasonal&&!pass?event.city+' · '+event.area:event.place}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
+    </view>
+    <view wx:if="{{seasonal}}" class="admission" role="status">
+      <block wx:if="{{applied}}">
+        <view class="bar">
+          <view class="stateText stateBadge"><view wx:if="{{reviewing}}" class="pulse"/><image wx:elif="{{present}}" src="/assets/icons/check.svg"/>{{detail[0]}}</view>
+          <button wx:if="{{status==='approved'&&present}}" class="miniAction" bindtap="manage">退改</button>
+          <button wx:elif="{{status==='arrived'}}" class="miniAction" bindtap="vip">会员卡</button>
+          <button wx:elif="{{reviewing&&status==='pending'}}" class="miniAction" bindtap="edit">修改资料</button>
+          <button wx:elif="{{reviewing&&status==='revision'}}" class="miniAction" bindtap="leave">撤回</button>
+        </view>
+        <view class="stateInfo">{{detail[1]}}</view>
+        <view wx:if="{{canShowPass}}" class="passNote">入场码仅限本人使用</view>
+      </block>
+      <view wx:else class="bar"><view class="stateText">{{event.depositFen?'锁位定金 ¥'+price.total:event.includes}}</view><text class="stateInfo">{{event.taken}} / {{event.capacity}} 人</text></view>
+    </view>
+    <view wx:elif="{{applied}}" class="admission" role="status">
+      <view class="bar"><view class="statusName"><image class="toolIcon" src="/assets/icons/ticket.svg"/>{{label}}</view>
+        <button wx:if="{{pendingTicket}}" class="act" bindtap="controls">管理申请</button>
+        <view wx:elif="{{status==='pending'}}" class="pendingDots"><view/><view/><view/></view>
+        <text wx:elif="{{pass}}" class="passNumber">{{pass}}</text></view>
+      <text wx:if="{{status==='waiting'}}">有空位时按顺序递补。</text>
+      <view wx:elif="{{pendingTicket}}" class="bar">已留位，领票后入场。<button wx:if="{{!invited && event.inviteCode}}" class="act" bindtap="openInvite">用邀请口令</button></view>
+      <text wx:elif="{{change.pending}}">原定 {{change.previous}}</text>
+      <view wx:if="{{order}}" class="receiptLine">{{order.method}} · 模拟实付 ¥0</view>
+    </view>
+    <view wx:elif="{{event.inviteOnly || price.list}}" class="priceInfo">
+      <text>{{price.invite?'邀请已抵 ¥'+price.invite:invited?'已收下邀请':locked?'仅限受邀朋友':'审核通过后领票'}}</text>
+      <button wx:if="{{!invited && !locked}}" class="act" bindtap="openInvite">用邀请口令</button>
+    </view>
+  </view>
+  <view wx:if="{{event.depositFen&&!closed&&(!applied||pendingTicket||status==='arrived'&&order.depositFen)}}" class="barOffer">
+    <view>{{status==='arrived'?'本场凭票享 8 折':'到店凭票享 8 折'}}</view>
+    <view class="sub">{{status==='arrived'?'本场凭证 '+pass+' · 饮品另付':'定金不含饮品，到店自选另付'}}</view>
+  </view>
+  <view wx:if="{{reviewing}}" class="row selfCard">
+    <image class="peticon" src="/assets/p{{profile.pet}}.png" mode="aspectFit"/>
+    <view class="grow">
+      <view class="bar">{{profile.name}}<text>{{event.depositFen?'定金':'单人票'}} · ¥{{price.total}}</text></view>
+      <view class="sub">{{profile.bio}}</view>
+    </view>
+  </view>
+  <view wx:if="{{present&&pendingTicket}}" class="connections">
+    <button class="row grow" bindtap="pool">
+      本场话题<image class="chev" src="/assets/icons/next.svg"/>
+    </button>
+    <button class="act" bindtap="profile">我的名片</button>
+  </view>
+  <button wx:elif="{{present}}" class="connections row personalRow" bindtap="profile">
+    <image src="/assets/p{{profile.pet}}.png" mode="aspectFit"/>
+    <view class="grow">我的同场名片</view>
+    <text class="sub">{{profile.visible?'本场成员可见':'互选后看照片'}}</text>
+    <image class="chev" src="/assets/icons/next.svg"/>
+  </button>
+  <view wx:if="{{pass&&status==='approved'&&!change.pending&&!closed}}" class="welcomeHost">
+    <view wx:if="{{seasonal}}">{{event.includes}}<view class="receiptLine">{{order.depositFen?'定金 ¥'+order.total:'内测票'}} · 未实际扣款</view></view>
+    <view wx:else>{{event.host||'到入口找拿着 incho 立牌的主理人。'}}</view>
+    <button class="act" bindtap="late">{{late?'已标晚到 · 撤回':'我会晚到'}}</button>
+  </view>
+  <button wx:if="{{canShowPass&&!locked}}" class="shareRow" bindtap="shareCard">
+    <image class="toolIcon" src="/assets/icons/send.svg"/><text class="grow">邀请朋友</text><image class="chev" src="/assets/icons/next.svg"/>
+  </button>
+  <button wx:if="{{status==='arrived'}}" class="feedback {{enjoyed?'saved':''}}" bindtap="feedback">{{enjoyed?'已记下 · 撤销':'下次还想参加这样的活动'}}</button>
+  <view wx:if="{{seasonal&&!applied}}" class="intro">
+    <view class="row"><image src="/assets/icons/note.svg" class="toolIcon"/>{{event.tagline}}</view>
+    <view class="sub">{{event.intro}}</view>
+  </view>
+  <button wx:elif="{{!seasonal||status!=='arrived'}}" class="storyToggle" bindtap="toggleStory" aria-expanded="{{storyOpen}}" aria-label="{{storyOpen?'收起':'展开'}}活动详情">
+    <image src="/assets/icons/note.svg" class="toolIcon"/>
+    <text class="grow">活动介绍</text>
+    <image class="chev tip {{storyOpen?'up':''}}" src="/assets/icons/next.svg"/>
+  </button>
+  <view wx:if="{{storyOpen&&(!seasonal||applied&&status!=='arrived')}}" class="storyBody">{{event.intro}}
+    <view wx:if="{{seasonal}}">{{event.depositFen?'':'含'}}{{event.includes}} · 限 {{event.capacity}} 人。独自来或邀朋友，各自报名。</view>
+    <view wx:if="{{!registered}}">报名需先完成名片和模拟认证。</view>
+  </view>
+  <view wx:if="{{seasonal&&!applied&&!closed}}" class="terms">{{event.depositFen?'主理人审核通过后再付定金，仅限本场':'审核通过后付款 · 内测可在签到前模拟退票'}}</view>
+  <block wx:if="{{guests.length}}">
+    <view class="guestHead">同场的人<text class="sub" wx:if="{{!seasonal}}">示例</text>
+      <button wx:if="{{sharedEntry||seasonal&&applied}}" class="more" bindtap="world">更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
+    </view>
+    <view class="seatRow {{guests.length>2?'trio':''}}">
+      <button wx:for="{{guests}}" wx:key="id" class="seat {{guest===item.id?'selected':''}}" data-id="{{item.id}}" bindtap="guest" aria-expanded="{{guest===item.id}}" aria-label="{{item.name}}的公开名片">
+        <view class="petHalo"><image class="guestPet {{guest===item.id?'pose'+item.incho:''}}" src="/assets/{{guest===item.id?'tap':'p'}}{{item.incho}}.png" mode="aspectFit"/>
+        </view>
+        <view class="guestName">{{item.name}}<view wx:if="{{guests.length<3}}" class="interest">{{item.topic}}</view></view><image class="chev tip {{guest===item.id?'up':''}}" src="/assets/icons/next.svg"/>
+      </button>
+    </view>
+    <block wx:for="{{guests}}" wx:key="id">
+      <view wx:if="{{guest===item.id}}" class="guestQuote"><view wx:if="{{item.common||guests.length>2}}" class="sub">{{item.common||item.topic}}</view>“{{item.quote}}”</view>
+    </block>
+  </block>
+  </block>
+  <block wx:else>
+    <view class="paperTicket collection">
+      <view class="bar"><view class="h2">这晚的{{recap.kind}}</view><button class="act" bindtap="reunion" data-action="save">{{recap.saved?'已收藏':'收藏'}}</button></view>
+      <view wx:for="{{recap.items}}" wx:key="*this" class="track"><text>0{{index+1}}</text>{{item}}</view>
+    </view>
+    <view wx:if="{{recap.available}}" class="reunion">
+      <block wx:if="{{!recap.visible}}">
+        <view class="h2">还想和谁接着聊？</view>
+        <view class="sub">散场后 24 小时内，向同场参与者展示昵称和 incho。互选才开私聊。</view>
+        <button class="soft wide" bindtap="reunion" data-action="join">展示我的 incho</button>
+      </block>
+      <block wx:else>
+        <view class="bar"><view class="h2">同场再遇</view><button class="act" data-action="hide" bindtap="reunion">退出互选</button></view>
+        <view wx:for="{{recap.people}}" wx:key="id" class="contact">
+          <button class="row" data-id="{{item.id}}" bindtap="guest">
+            <image class="peticon" src="/assets/p{{item.incho}}.png" mode="aspectFit"/>
+            <view class="grow">{{item.name}}<view class="sub">{{item.work}}</view></view>
+            <image class="chev" src="/assets/icons/next.svg"/>
+          </button>
+          <button wx:if="{{item.matched}}" class="primary" data-id="{{item.id}}" bindtap="chat">去私聊</button>
+          <button wx:elif="{{!item.picked}}" class="act" data-action="pick" data-id="{{item.id}}" bindtap="reunion">想接着聊</button>
+          <button wx:else class="act" data-action="undo" data-id="{{item.id}}" bindtap="reunion">撤回</button>
+          <view wx:if="{{guest===item.id}}" class="guestQuote">「{{item.work}}」是{{item.name}}在这晚留下的{{recap.kind==='歌单'?'歌':'一页回忆'}}。</view>
+          <view wx:if="{{item.picked}}" class="mutualTest"><text>仅你可见</text><button class="act" data-action="reciprocate" data-id="{{item.id}}" bindtap="reunion">模拟对方也选我</button></view>
+        </view>
+      </block>
+    </view>
+    <button class="feedback {{enjoyed?'saved':''}}" bindtap="feedback">{{enjoyed?'已记下 · 撤销':'下次还想参加这样的活动'}}</button>
+  </block>
+  <button wx:if="{{sharedEntry&&(!guests.length||recap)&&(!seasonal||!present)}}" class="more" bindtap="world">更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
+  <view class="actionDock">
+  <view wx:if="{{(!applied||pendingTicket)&&!closed&&price.total&&price.total!==price.list}}" class="dealNote">原价 ¥{{price.list}} · 已减 ¥{{price.list-price.total}}</view>
+  <view class="dockInner">
+    <button wx:if="{{canShowPass}}" class="soft" bindtap="pool">同场名片</button>
+    <button wx:elif="{{reviewing&&status!=='revision'}}" class="act" bindtap="controls">其他结果</button>
+    <button wx:elif="{{seasonal&&!event.depositFen&&status==='arrived'}}" open-type="share" class="soft">晒票根</button>
+    <button wx:elif="{{!locked&&!recap&&!closed&&!change.pending&&(!event.depositFen||!applied)}}" class="soft" bindtap="shareCard">邀请朋友</button>
+    <button wx:if="{{canShowPass}}" class="primary grow" bindtap="controls"><image class="toolIcon" src="/assets/icons/code.svg"/>出示入场码</button>
+    <button wx:elif="{{!applied}}" class="primary grow" bindtap="apply">{{!closed&&!price.total&&!locked?'免费 · ':''}}{{action}}<text wx:if="{{!closed&&price.total&&!event.depositFen}}">¥{{price.total}}</text></button>
+    <button wx:elif="{{status==='declined'||(closed&&status!=='arrived')}}" class="primary grow" bindtap="nextNight">{{event.depositFen&&status==='declined'?'返回选场':'看看其他场次'}}</button>
+    <button wx:elif="{{status==='expired'}}" class="primary grow" bindtap="apply">重新申请</button>
+    <button wx:elif="{{status==='revision'}}" class="primary grow" bindtap="edit">补充资料</button>
+    <block wx:elif="{{change.pending}}"><button class="act" bindtap="leave">退回名额</button>
+      <button class="primary grow" bindtap="reconfirm">仍能参加</button></block>
+    <button wx:elif="{{pendingTicket}}" class="primary grow" bindtap="checkout">{{event.depositFen?'付定金':seasonal?'去付款':'领取门票'}}<text wx:if="{{price.total}}">¥{{price.total}}</text></button>
+    <button wx:elif="{{seasonal&&status==='arrived'&&!present}}" class="primary grow" bindtap="vip">查看会员权益</button>
+    <button wx:elif="{{seasonal&&status==='arrived'}}" class="primary grow" bindtap="pool">回到同场</button>
+    <button wx:elif="{{seasonal&&status==='approved'}}" class="primary grow" bindtap="pool">看看同场<image class="chev" src="/assets/icons/next.svg"/></button>
+    <button wx:elif="{{seasonal&&status==='pending'}}" class="primary grow" bindtap="simulate" data-to="approved">模拟主理人通过</button>
+    <button wx:elif="{{seasonal&&status==='waiting'}}" class="primary grow" bindtap="simulate" data-to="approved">模拟递补成功</button>
+    <button wx:elif="{{recap}}" class="primary grow" bindtap="world">发现下一场</button>
+    <button wx:elif="{{status==='arrived'}}" class="primary grow" bindtap="finish">模拟散场 · 收下回忆</button>
+    <button wx:else class="primary grow" bindtap="controls">{{pass?'出示入场码':'查看进度'}}</button>
+  </view></view>
+  <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
+  <native-sheet open="{{!!sheet}}" bindclose="close">
+    <mock-checkout wx:if="{{sheet==='checkout'}}" kind="ticket" event-id="{{event.id}}" bindpaid="paid" bindcancel="close"/>
+    <block wx:elif="{{seasonal&&(admissionPayload||invitePayload)}}">
+      <view class="scanPass">
+        <view class="scanLabel {{admissionPayload?'privateLabel':''}}">{{admissionPayload?'个人入场码 · 演示码':'邀朋友一起下班'}}</view>
+        <view class="scanHead"><image src="{{event.photo}}" mode="aspectFill"/><view>{{event.title}}
+          <view class="sub">{{event.time}} · {{admissionPayload?event.place:event.area}}</view></view>
+        </view>
+        <ticket-qr wx:if="{{admissionPayload}}" value="{{admissionPayload}}"/>
+        <ticket-qr wx:else value="{{invitePayload}}"/>
+        <view wx:if="{{admissionPayload}}" class="scanNote">人工核对 <text>{{pass}}</text></view>
+        <view wx:else class="scanNote">用小程序首页「扫一扫」报名</view>
+      </view>
+      <view wx:if="{{admissionPayload&&order.depositFen}}" class="quietline">本场凭票享 8 折 · 饮品另付</view>
+      <button wx:if="{{admissionPayload}}" class="primary wide door" data-to="arrived" bindtap="simulate">模拟现场签到</button>
+      <button wx:else class="primary wide" open-type="share">微信转发朋友</button>
+    </block>
+    <block wx:elif="{{sheet==='share'}}"><view class="invitePaper"><view class="sub">{{event.city}} · {{event.time}}</view><view class="inviteTitle">{{event.title}}</view><view class="inviteStub"><text>{{shareCode?'活动口令':seasonal?'活动区域':'集合地点'}}</text><text>{{shareCode||(seasonal?event.area:event.place)}}</text></view></view>
+      <view wx:if="{{shareCode && event.fee && !event.depositFen}}" class="quietline">好友凭这张卡，票价减 ¥10。</view><view class="actions"><button wx:if="{{shareCode}}" class="soft" bindtap="copyCode">复制口令</button><button class="primary" open-type="share">微信邀请 ↗</button></view></block>
+    <block wx:elif="{{sheet==='invite'}}"><view class="h2">活动邀请</view><view class="quietline">{{event.title}}</view>
+      <input class="input" value="{{inviteText}}" bindinput="inputCode" bindconfirm="redeem" maxlength="24" placeholder="输入邀请口令"/>
+      <view wx:if="{{inviteError}}" class="hint">{{inviteError}}</view><button class="primary wide" bindtap="redeem">收下邀请</button></block>
+    <block wx:elif="{{sheet==='profile'&&profile}}">
+      <view class="h2">本场的人会看到</view>
+      <view class="row profilePreview">
+        <image class="{{profile.visible?'avatar':'peticon'}}" src="{{profile.visible?profile.photo:'/assets/p'+profile.pet+'.png'}}" mode="aspectFill"/>
+        <view class="grow"><view>{{profile.name}} <text class="sub">{{profile.industry}}</text></view><view class="sub">{{profile.bio}}</view></view>
+      </view>
+      <view class="bar"><view class="grow">在{{event.short}}场显示真人照<view class="sub">{{profile.visible?'仅本场已确认参加的成员可见':'仅互选后，彼此可见'}}</view></view>
+        <switch checked="{{profile.visible}}" aria-label="提前向本场已确认参加的成员公开照片" color="{{event.cover.tone==='jade'?'#28665b':'#ae4c2c'}}" bindchange="visibility"/>
+      </view>
+    </block>
+    <block wx:elif="{{sheet==='manage'}}">
+      <view class="h2">管理{{pendingTicket?'申请':order.depositFen?'定金':'门票'}}</view>
+      <view class="quietline">{{event.title}} · {{event.time}}</view>
+      <button wx:if="{{!change}}" class="soft wide" bindtap="postpone">模拟主办方改期</button>
+      <button class="act wide withdraw" bindtap="leave">{{order.depositFen?'模拟退定金':order?'模拟退票':'释放席位'}}</button>
+    </block>
+    <block wx:elif="{{sheet==='review'}}">
+      <view class="h2">{{pass?'入场码':pendingTicket?'管理申请':'模拟审核'}}</view>
+      <view wx:if="{{pass}}" class="invitePaper">
+        <view class="sub">{{event.city}} · {{event.time}}</view>
+        <view class="inviteTitle">{{event.title}}</view>
+        <view>{{event.place}}</view>
+        <view class="inviteStub"><text>体验票号</text><text>{{pass}}</text></view>
+      </view>
+      <view wx:else class="quietline">{{event.title}} · {{label}}</view>
+      <button wx:if="{{status==='pending'||status==='waiting'}}" class="primary wide" data-to="approved" bindtap="simulate">{{status==='pending'?'审核通过 · 留位':'有空位了 · 递补'}}</button>
+      <button wx:if="{{status==='pending'}}" class="soft wide withdraw" data-to="waiting" bindtap="simulate">满员 · 排入候补</button>
+      <view wx:if="{{seasonal&&status==='pending'}}" class="actions">
+        <button class="act" data-to="revision" bindtap="simulate">需要补件</button>
+        <button class="act" data-to="declined" bindtap="simulate">未通过</button>
+      </view>
+      <button wx:if="{{status==='approved'&&pass&&!change.pending}}" class="primary wide" data-to="arrived" bindtap="simulate">模拟现场签到</button>
+      <button wx:if="{{pendingTicket}}" class="primary wide" bindtap="checkout">{{event.depositFen?'付定金':'领取门票'}}</button>
+      <button wx:if="{{applied && status!=='arrived'&&(!seasonal||!pass)}}" class="act wide withdraw" bindtap="leave">{{order?'取消门票':'撤回申请'}}</button>
+    </block>
+  </native-sheet>
+</view>
+<view wx:elif="{{loaded}}" class="page theme0 unavailable">
+  <image class="peticon" src="/assets/p4.png"/><view class="h2">这张邀请暂时打不开</view>
+  <button class="primary" bindtap="world">看看同城活动</button>
+</view>

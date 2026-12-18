@@ -1,0 +1,29 @@
+<view wx:if="{{bill}}" class="checkout {{year?'yearBill':''}}">
+  <view class="billhead"><text class="billCaption">{{bill.kind==='pro'?'会员订阅':'确认订单'}}</text><text>{{year?'内测 · 不扣款':'模拟结账'}}</text></view>
+  <view wx:if="{{year}}" class="summary">
+    <image class="billPhoto" src="{{photo}}" mode="aspectFill"/>
+    <view>{{bill.title}}<view class="billDetail">{{bill.detail}}</view><view class="billDetail">{{bill.depositFen?includes:'单人票 · 含'+includes}}</view></view>
+  </view>
+  <block wx:else>
+    <view class="billTitle">{{bill.title}}</view><view class="billDetail">{{bill.detail}}</view>
+    <view wx:if="{{bill.kind==='pro'}}" class="benefit">本期可继续请 incho 协调约会时间，到期后恢复免费版。</view>
+  </block>
+  <view class="charges"><view class="chargeRow" wx:if="{{!year||bill.member||bill.invite}}"><text>{{bill.kind==='pro'?'单期价格':'票面价格'}}</text><text>¥{{bill.list}}</text></view>
+    <view class="chargeRow" wx:if="{{bill.member}}"><text>Pro 票价优惠</text><text>−¥{{bill.member}}</text></view>
+    <view class="chargeRow" wx:if="{{bill.invite}}"><text>邀请卡礼遇</text><text>−¥{{bill.invite}}</text></view>
+    <view class="chargeRow sum"><text>{{bill.depositFen?'本场定金':'合计'}}</text><text class="priceDue">¥{{bill.total}}</text></view></view>
+  <block wx:if="{{year}}">
+    <view class="benefit">{{retry?'支付未完成，席位保留期内可重试。':bill.depositFen?'仅限本场，付定金后可查看同场名片。':'付款后可进入同场互动，签到后开通 VIP。'}}</view>
+    <button class="primary wide" bindtap="confirm">{{retry?'重新模拟支付':bill.depositFen?'模拟支付定金':'模拟微信支付'}}</button>
+    <view class="methods">
+      <button class="billOption" bindtap="cancel">暂不付款</button>
+      <button class="billOption" wx:if="{{!retry}}" bindtap="failPayment">模拟支付失败</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="methods"><button wx:for="{{methods}}" wx:key="*this" class="billOption {{item===method?'chosen':''}}" data-method="{{item}}" bindtap="choose">{{item}}<text wx:if="{{item===method}}"> ✓</text></button></view>
+    <button class="primary wide" bindtap="confirm">{{bill.kind==='pro'?'确认体验 Pro':'确认领取门票'}} · 实付 ¥0</button>
+    <button class="later" bindtap="cancel">暂时不了</button>
+  </block>
+</view>
+<view wx:else class="quietline">订单状态已更新。<button class="act" bindtap="cancel">返回</button></view>

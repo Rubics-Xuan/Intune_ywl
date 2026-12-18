@@ -1,0 +1,67 @@
+<import src="../../templates/person.wxml"/>
+<native-sheet open="{{true}}" bindclose="close" title="{{peer.name}}">
+  <perk-pass wx:if="{{benefit}}" benefit="{{benefit}}" bindback="hideBenefit"/>
+  <mock-checkout wx:elif="{{checkingOut}}" kind="pro" bindpaid="paid" bindcancel="cancelCheckout"/>
+  <view wx:elif="{{peer && cardOpen}}" class="{{eventTitle?'sharedPair':''}}">
+    <template is="publicPerson" data="{{person:peer}}"/>
+    <button class="primary wide personAction" bindtap="backToChat">回到聊天</button>
+    <button wx:if="{{eventTitle}}" class="blockUser" bindtap="blockUser">屏蔽此人</button>
+  </view>
+  <view wx:elif="{{peer}}" class="conversation {{peer.eventId==='spa26'?'jade':''}}">
+    <button class="row chatHead" bindtap="showCard" aria-label="看{{peer.name}}的名片">
+      <image class="face" src="{{peer.face}}" mode="aspectFill"/>
+      <view class="grow"><view class="peerName">{{peer.name}}</view><text class="sub">{{eventTitle|| (context?context.area+' · 同场':peer.area)}} · 示例对话</text></view>
+      <view class="cardLabel">看名片<image class="chev" src="/assets/icons/next.svg"/></view>
+    </button>
+    <scroll-view scroll-y class="log" scroll-into-view="{{anchor}}" scroll-with-animation="{{animateLog}}">
+      <button wx:if="{{older}}" class="history" bindtap="earlier">查看更早的消息</button>
+      <view wx:if="{{context && !eventTitle}}" class="sharedOrigin"><text class="sharedLabel">{{context.title}} · 同场互选</text><view>「{{context.work}}」</view></view>
+      <view wx:if="{{!messages.length}}" class="opening {{context?'together':''}}">
+        <image class="openingPet" src="/assets/p{{peer.incho}}.png" mode="aspectFit"/>
+        <view class="openingStory">{{openerText?(draft?peer.story:openerText):context?'你们都想接着聊。':peer.story}}</view>
+        <button wx:if="{{!draft}}" class="act" bindtap="opener">{{openerText?'用这句开场':context?'从这晚聊起':'从'+peer.tags[0]+'聊起'}}<image class="toolIcon" src="/assets/icons/edit.svg"/></button>
+      </view>
+      <block wx:for="{{messages}}" wx:key="id">
+        <view id="msg{{item.id}}" class="line {{item.who}}">
+          <view class="bubble"><text wx:if="{{item.who==='agent'||item.who==='peerAgent'}}" class="who">{{item.who==='agent'?'我的 incho':'TA 的 incho'}}</text>{{item.text}}
+            <button wx:if="{{item.eventId}}" class="act activityLink" data-id="{{item.eventId}}" bindtap="event">查看活动 <image class="chev" src="/assets/icons/next.svg"/></button>
+          </view>
+        </view>
+        <view wx:for="{{item.trips}}" wx:for-item="trip" wx:key="key" class="trip">
+          <view class="sub">双方已确认</view><view class="tripTime">{{trip.when}}</view>
+          <button class="bar tripButton" data-place="{{trip.where}}" bindtap="map"><view>{{trip.where}} · 集合地点</view><image src="/assets/icons/map.svg" class="toolIcon"/></button>
+          <view class="tripActions">
+            <button class="tripButton" data-key="{{trip.key}}" bindtap="revise">改期</button>
+            <button class="tripButton" data-key="{{trip.key}}" data-action="cancel" bindtap="manage">取消</button>
+          </view>
+          <view wx:if="{{trip.perk.shop}}" class="perk">
+            <view class="sub">{{trip.perk.shop.area}} · {{trip.perk.shop.name}} · 示例</view>
+            <view class="bar">
+              <text>{{trip.perk.shop.duo}}</text>
+              <text wx:if="{{trip.perk.status==='used'}}">已核销</text>
+              <button wx:elif="{{trip.perk.status==='accepted'}}" class="tripButton" data-key="{{trip.key}}" data-action="show" bindtap="manage">出示同行码</button>
+              <button wx:elif="{{trip.perk.status==='invited'}}" class="tripButton" data-key="{{trip.key}}" data-action="accept" bindtap="manage">模拟 TA 同意</button>
+              <button wx:else class="tripButton" data-key="{{trip.key}}" data-action="invite" bindtap="manage">邀请同行</button>
+            </view>
+            <button wx:if="{{trip.perk.status==='invited'||trip.perk.status==='accepted'}}" class="tripButton undo" data-key="{{trip.key}}" data-action="undo" bindtap="manage">{{trip.perk.status==='invited'?'等待回应 · 撤回邀请':'取消同行权益'}}</button>
+          </view>
+        </view>
+      </block>
+      <view id="end{{messages.length}}t{{trips.length}}" style="height:6px"/>
+    </scroll-view>
+    <view class="prompt">
+      <button wx:if="{{agentOpen||date||question||pay||memoryPrompt}}" class="helper" bindtap="agent" aria-label="让 incho 帮忙"><image class="chatPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
+      <block wx:if="{{agentOpen}}">
+        <button class="act" bindtap="schedule">对一下时间</button><button class="act" bindtap="propose">分享活动</button>
+      </block>
+      <block wx:elif="{{date==='offered'}}"><text class="grow">{{alternative?'那五点呢？ ':''}}{{when}} · {{where}}</text><button class="act" bindtap="confirm">我可以</button><button class="dismiss" bindtap="dismissTime" aria-label="暂时不约">×</button></block>
+      <block wx:elif="{{date==='mine'}}"><text class="grow">等 TA 确认</text><button class="act" bindtap="peerConfirm">模拟对方确认</button><button class="dismiss" bindtap="dismissTime" aria-label="撤回这次提议">×</button></block>
+      <block wx:elif="{{question}}"><text class="grow">{{question}}</text><button wx:if="{{askFirst}}" class="act" bindtap="schedule">帮我约</button><button class="dismiss" bindtap="dismissTime" aria-label="不用了">×</button></block>
+      <block wx:elif="{{pay}}"><text class="grow">再帮你约一次？</text><button class="act" bindtap="upgrade">查看 Pro</button><button class="dismiss" bindtap="cancelCheckout" aria-label="暂时不用">×</button></block>
+      <block wx:elif="{{memoryPrompt}}"><text class="grow">以后多看看街拍？</text><button class="act" bindtap="remember">好</button><button class="act" bindtap="dismiss">略过</button></block>
+      <button wx:else class="helpAction" bindtap="agent">约时间或分享活动<image class="chev" src="/assets/icons/next.svg"/></button>
+    </view>
+    <view class="row compose"><input class="input grow" value="{{draft}}" focus="{{focus}}" placeholder="发消息给{{peer.name}}" bindinput="input" bindblur="blur" bindconfirm="send" confirm-type="send" confirm-hold="{{true}}" hold-keyboard="{{true}}" cursor-spacing="22" maxlength="500"/><button class="primary" disabled="{{!draft}}" bindtap="send" hover-start-time="0" hover-stay-time="50">发送</button></view>
+  </view>
+  <view wx:else class="empty">会话暂不可用<button class="act" bindtap="close">返回</button></view>
+</native-sheet>

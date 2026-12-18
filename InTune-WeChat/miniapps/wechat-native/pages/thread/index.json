@@ -1,0 +1,5 @@
+{
+  "usingComponents": {
+    "chat-sheet": "/components/chat/index"
+  }
+}

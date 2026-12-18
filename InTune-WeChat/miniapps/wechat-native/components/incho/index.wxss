@@ -1,0 +1,26 @@
+.pet,.send{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%}
+.pet{position:fixed;z-index:6;right:-13px;bottom:var(--dock-bottom,calc(16vh + env(safe-area-inset-bottom)));background:#fffffff2;border:1px solid var(--line);box-shadow:0 3px 14px #321e1017}
+.dockPet{width:29px;height:29px;margin-right:6px;animation:bob 3s ease-in-out infinite}
+.pet.peeking{transform:translateX(-9px)}
+@media(max-height:585px){.pet{bottom:var(--dock-bottom,11vh)}}
+.agentHead{padding-right:32px;margin:0 0 16px}.agentHead .h2{margin:0}
+.agent-name{font:italic 650 25px Georgia,serif}
+.send{background:var(--accent);color:white;font-size:22px;flex:none}
+.send.inactive{background:var(--soft);color:var(--muted)}
+.agentCompose{gap:8px;margin:14px 0 6px}
+.agentCompose .input{margin:0;padding:0 16px;border-radius:24px}
+.agentHistory{height:clamp(122px,25vh,235px)}
+.agentLine{display:flex;font-size:15px;line-height:1.55;margin:9px 0}
+.agentLine .agentCopy{max-width:84%;padding:9px 14px;border-radius:18px 18px 18px 6px;background:var(--soft);word-break:break-word}
+.agentLine.me{justify-content:flex-end}.agentLine.me .agentCopy{background:var(--leaf);border-radius:18px 18px 6px 18px}
+.ideaStarter{background:transparent;border:1px solid var(--line);border-radius:24px;text-align:left}
+.idea{width:100%;padding:10px 12px;text-align:left;border-radius:16px;background:var(--soft);font-size:14px;margin:10px 0 0}
+.ideaAction{color:var(--accent);font-size:13px;max-width:34%}
+.tools{display:flex;justify-content:space-between}
+.tools .act{padding:8px 10px;font-size:13px;background:transparent;color:var(--muted);gap:5px}
+.tools .toolIcon{opacity:.8;width:16px;height:16px}
+.turn{width:44px;border-radius:50%;transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){.pet,.send{transition:transform .18s,background .18s}.agentLine:last-child{animation:arrive .18s ease-out}}
+@keyframes arrive{from{opacity:0;transform:translateY(5px)}}
+@keyframes bob{50%{transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.dockPet{animation:none}}

@@ -1,0 +1,16 @@
+<template name="publicPerson">
+  <view class="personSheet">
+    <view class="personTop">
+      <view class="grow"><view class="personHeading">{{person.name}} <text class="personAge">{{person.age}}</text></view><view class="sub">{{person.area}} · {{person.job}}</view></view>
+      <image class="personBuddy" src="/assets/tap{{person.incho}}.png" mode="aspectFit"/>
+    </view>
+    <view class="photoSet">
+      <image class="personFace" src="{{person.face}}" mode="aspectFill"/>
+      <view class="photoPair"><image wx:for="{{person.photos}}" wx:key="*this" src="{{item}}" mode="aspectFill"/></view>
+    </view>
+    <view class="personTags"><text class="tag" wx:for="{{person.tags}}" wx:key="*this">{{item}}</text></view>
+    <view class="personLine">{{person.story}}</view>
+    <view class="sub">理想的见面</view>
+    <view class="personLine">{{person.meeting}}</view>
+  </view>
+</template>

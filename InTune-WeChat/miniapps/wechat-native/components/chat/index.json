@@ -1,0 +1,9 @@
+{
+  "component": true,
+  "styleIsolation": "apply-shared",
+  "usingComponents": {
+    "native-sheet": "/components/sheet/index",
+    "mock-checkout": "/components/checkout/index",
+    "perk-pass": "/components/chat/pass"
+  }
+}

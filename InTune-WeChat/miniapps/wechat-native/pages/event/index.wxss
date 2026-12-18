@@ -1,0 +1,197 @@
+.eventPage{padding:6px 16px calc(88px + env(safe-area-inset-bottom))}
+.eventArt{position:relative;height:clamp(199px,45vh,410px);border-radius:22px;overflow:hidden;background:#33251e}
+.artImage,.artShade{position:absolute;top:0;left:0;width:100%;height:100%}
+.artShade{background:linear-gradient(180deg,#0e070512 0%,transparent 34%,#180f0940 61%,#160c08cd)}
+.artCaption{position:absolute;left:21px;right:14px;bottom:23px;color:#fff;text-align:left}
+.edition{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:500;text-shadow:0 2px 9px #281407}
+.edition image{width:17px;height:17px}
+.artTitle{display:inline-block;position:relative;font-weight:660;font-size:clamp(25px,7.7vw,35px);line-height:1.28;letter-spacing:-.036em;margin-top:6px}
+.eventPage.hasTicket .eventArt{border-radius:22px 22px 0 0;height:clamp(175px,33vh,321px)}
+.paperTicket{color:var(--ink)}
+.ticketFacts,.priceInfo,.statusName,.dockInner,.seatRow,.guestHead{display:flex;align-items:center}
+.ticketFacts{padding:10px 6px 5px;gap:10px;justify-content:space-between;font-size:clamp(13px,3.85vw,16px);font-weight:560}
+.when,.where,.pendingDots,.seat,.more,.storyToggle{display:flex;align-items:center}
+.when,.where{gap:7px;min-height:46px}.when{flex:none}.where{text-align:left;justify-content:flex-end;min-width:0}
+.when image,.where image:not(.chev){width:18px;height:18px;flex:none;filter:grayscale(1)}.where text{overflow-wrap:anywhere}
+.receiptLine,.priceInfo{font-size:12px;color:var(--muted)}
+.pendingDots{gap:5px}.pendingDots view{width:6px;height:6px;border-radius:50%;background:#dd703e}.pendingDots view:nth-child(2){opacity:.55}.pendingDots view:nth-child(3){opacity:.22}
+.hasTicket .paperTicket{background:linear-gradient(130deg,#fff6ea,#f8f3eb);border-radius:0 0 24px 24px;color:#492b1c}
+.hasTicket .ticketFacts{padding:5px 15px}
+.admission,.priceInfo{position:relative;border-top:1px dashed #dfd2c5;padding:14px 17px;animation:enter .2s ease-out}
+.admission::before,.admission::after{content:"";position:absolute;top:-8px;width:15px;height:15px;background:#fff;border-radius:50%}
+.admission::before{left:-8px}.admission::after{right:-8px}
+.priceInfo{justify-content:space-between;min-height:44px;padding:3px 16px}.paperTicket .act{color:#38543e;background:transparent;font-size:13px;padding:0 0 0 10px}
+.statusName{gap:7px;font-size:17px;font-weight:600}.statusName .toolIcon{filter:sepia(1)}.passNumber{font:500 15px Georgia,serif;letter-spacing:1px}
+.admission>text{display:block;margin-top:5px;font-size:13px}.receiptLine{margin-top:4px}
+.storyToggle{gap:10px;width:100%;padding:0 5px;text-align:left;min-height:60px;font-size:15px;font-weight:510;border-top:1px solid var(--line)}
+.storyToggle .toolIcon{background:#f7f3ee;border-radius:50%;width:18px;height:18px;padding:7px;box-sizing:content-box}
+.storyBody{font-size:14px;color:var(--muted);line-height:1.75;padding:1px 8px 15px;animation:enter .18s ease-out}
+.storyBody view{margin-top:5px}
+.tip{transform:rotate(90deg);transition:transform .22s}.tip.up{transform:rotate(-90deg)}
+.guestHead .more{margin:-9px -3px -9px auto;padding:0 4px 0 9px;font-weight:460}
+.guestHead{margin:16px 4px 10px;gap:9px;font-weight:620;font-size:18px;letter-spacing:-.02em}.guestHead .sub{margin:0;font-weight:400;font-size:12px}
+.hasTicket .storyToggle{border-top:none;margin-top:5px}
+.hasTicket .guestHead{margin-top:7px}
+.seatRow{gap:10px}
+.seat{flex:1;min-width:0;justify-content:flex-start;gap:9px;padding:11px 12px;border-radius:22px;background:linear-gradient(100deg,#edf5fa,#f1f6f8);font-size:15px;font-weight:550}
+.seat:nth-child(2){background:linear-gradient(110deg,#f3eefa,#f8f4f8)}
+.seat:nth-child(3){background:#fcf3e9}
+.petHalo{flex:none;display:flex;align-items:center;justify-content:center;background:#ffffffa8;border:1px solid #fff;border-radius:50%;width:clamp(42px,13vw,58px);height:clamp(42px,13vw,58px)}
+.guestPet{width:95%;height:95%}
+.guestName{text-align:left;min-width:0;flex:1}
+.interest{margin-top:2px;font-size:12px;font-weight:430;line-height:1.4;color:#676570;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.seat.selected{box-shadow:inset 0 0 0 1px #2f2a3155}
+.trio .seat{flex-direction:column;gap:2px}.trio .chev{display:none}
+.more{margin:6px auto 0;justify-content:center;gap:6px;color:var(--muted);font-size:13px;min-height:44px;padding:0 12px}
+.guestQuote{margin:8px 2px 0;padding:12px 15px;border-radius:15px;background:var(--soft);font-size:14px;line-height:1.65;animation:enter .18s ease-out}
+.actionDock{position:fixed;z-index:5;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom);background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -6px 24px #1e301d06}
+.dockInner{max-width:560px;box-sizing:border-box;margin:auto;padding:11px 16px;gap:14px}
+.dockInner button,.feedback,.miniAction,.scanLabel{display:flex;align-items:center;justify-content:center;line-height:1.4}
+.feedback,.withdraw{margin-top:14px}.feedback{width:100%;border-radius:16px;border:1px solid var(--line);font-size:14px;min-height:46px}.feedback.saved{background:var(--leaf)}
+.reviewAction,.invitePaper{margin-bottom:12px}.unavailable{padding-top:22vh;text-align:center}
+@keyframes enter{from{opacity:.3;transform:translateY(4px)}}
+@media(max-height:620px){
+ .eventPage .eventArt{height:37vh}.eventPage.hasTicket .eventArt{min-height:155px;height:31vh}
+ .eventPage>.more{margin-top:0}
+ .hasTicket .admission{padding:10px 14px}
+ .artCaption{left:17px;bottom:18px}
+ .ticketFacts{padding:4px 4px}.storyToggle{min-height:49px}
+ .guestHead{margin:8px 2px}.seat{padding:8px}.guestHead{font-size:16px}
+ .dockInner button{min-height:46px}.more{margin-top:2px}
+}
+@media(max-width:350px){.hasTicket .ticketFacts,.ticketFacts{padding:5px 8px;gap:6px}.where,.when{gap:4px}.dockInner{gap:9px;padding:10px 14px}.dockInner .primary{font-size:14px;padding:9px}.storyToggle{gap:7px;font-size:14px}.seatRow{gap:6px}.seat{gap:5px;padding:8px}.when image,.where image:not(.chev){width:15px;height:15px}.interest{font-size:11px}.artCaption{left:16px}}
+
+@media(prefers-reduced-motion:no-preference){
+ .eventArt{transition:height .2s cubic-bezier(.22,.7,.28,1)}
+ .admission,.guestQuote,.invitePaper{animation:ticketIn .18s ease-out}
+}
+@keyframes ticketIn{from{opacity:.55;transform:translateY(6px)}}
+
+.welcomeHost,.mutualTest{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:14px 0;font-size:14px}
+.welcomeHost .act,.contact .act{flex:none;font-size:13px}
+.mutualTest text{font-size:12px;color:#6b726b;font-weight:400}
+.collection{padding:16px 18px 10px}.track{border-top:1px dashed #d9d7c7;padding:12px 0;font-weight:500}
+.track text{font:italic 17px Georgia,serif;color:#997347;margin-right:15px}
+.collection .bar,.reunion .sub{margin-bottom:11px}
+.reunion{margin:20px auto 12px}.reunion .h2,.collection .h2{font:550 21px/1.5 var(--serif);margin:0}
+.contact{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.contact .row{flex:1;text-align:left;min-width:135px}.contact .row .sub{margin:0}
+.contact .peticon{flex:none;width:43px;height:43px}.contact .guestQuote,.mutualTest{width:100%;font-size:13px}
+.mutualTest{background:var(--soft);padding:2px 12px;border-radius:15px}
+
+
+
+.reunion .sub{margin-top:4px}
+/* A single stub becomes a pass, then a personal memento. */
+.eventPage.year{--accent:#ae4c2c;--soft:#f7f5f2;--leaf:#f6e9da;--ink:#29241f;--muted:#70645a;--night:#352820;--tint:#fbf5ed;--line:#e9e1da;--light:#ffe2c1}
+.year.jade{--accent:#28665b;--leaf:#e2efe9;--muted:#576a63;--night:#183f39;--tint:#f1f7f4;--line:#dce7e2;--light:#ccf3e7}
+.year.jade .artShade{background:linear-gradient(180deg,#12342a0a,transparent 35%,#0d211e49 63%,#091e19cf)}
+.year .paperTicket{background:linear-gradient(125deg,var(--tint) 35%,var(--leaf));border-radius:0 0 22px 22px;color:var(--ink)}
+.year .admission{border-color:var(--line)}
+.year .eventArt{border-radius:22px 22px 0 0}
+.dateStub,.stamp{position:absolute;right:17px;top:15px;text-align:center}
+.dateStub{left:18px;right:auto;color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.stamp{font-size:13px;font-weight:500;color:#fff}
+.year .ticketFacts{font-size:clamp(13px,3.85vw,16px);gap:4px;padding:4px 14px}
+.year .when,.year .where{gap:4px}
+.year .where{min-width:0}
+.year .when image,.year .where image:not(.chev){width:15px;height:15px}
+.year .admission{padding:12px 16px 16px}
+.stateText{font-size:17px;font-weight:640;min-width:0}
+.stateInfo{color:var(--muted);font-size:13px;line-height:1.55}
+.admission>.stateInfo{margin-top:4px}
+.year .miniAction{flex:none;min-height:40px;margin:-7px -6px;padding:0 13px;border-radius:20px;background:#ffffffbd;color:var(--accent);font-size:13px;font-weight:550}
+.connections{display:flex;align-items:center;gap:8px;margin:12px 0 0;padding:10px;border-radius:18px;border:1px solid var(--line)}
+.connections .act{font-size:13px;padding:0 12px;border-radius:25px}
+.connections .row{gap:6px;min-height:44px;font-size:15px;font-weight:570}
+.terms{padding:2px 6px;font-size:12px;color:#706961}
+.profilePreview{background:var(--tint);border-radius:18px;padding:16px;margin:16px 0 22px}
+.year .primary{border-radius:25px;background:var(--accent)}
+.year .primary.wide{min-height:48px}
+.year .h2{font:620 22px/1.32 -apple-system,"PingFang SC",sans-serif}
+.year .welcomeHost{margin:0 4px;padding:14px 0 8px}
+.year .storyToggle{margin-top:5px;border-top:0}
+.year .withdraw{border-radius:22px}
+@media(max-width:350px){
+ .year .ticketFacts{padding:3px 12px}.year .when image,.year .where image:not(.chev){display:none}
+ .connections .row{font-size:13px}
+ .year .admission{padding:12px}
+ .year .miniAction{font-size:12px;padding:0 9px}
+ .year .artTitle{font-size:24px}.year .stateBadge{font-size:16px}
+ .year .personalRow .sub{font-size:11px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .stamp{animation:stampPrint .32s cubic-bezier(.25,.72,.33,1.3)}
+}
+@keyframes stampPrint{from{opacity:0;transform:rotate(-18deg) scale(1.55)}}
+.year.poster .eventArt{height:clamp(162px,calc(100vh - 378px - env(safe-area-inset-bottom)),455px)}
+.year.waiting .eventArt{height:clamp(152px,calc(100vh - 418px - env(safe-area-inset-bottom)),419px)}
+.year.issued .eventArt{height:clamp(150px,calc(100vh - 510px - env(safe-area-inset-bottom)),343px)}
+.intro{padding:16px 6px 9px}.intro .row{font-size:16px;font-weight:600;gap:8px}
+.intro .sub{margin-top:8px;font-size:14px}
+.selfCard{margin:12px 0 0;padding:13px 14px;border-radius:18px;background:var(--soft)}
+.selfCard .bar{font-weight:560;line-height:1.4;gap:6px}
+.selfCard .bar text{font-size:12px;color:var(--muted);font-weight:460;flex:none}
+.selfCard .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+@media(max-height:650px){.year.poster .eventArt{min-height:162px}.selfCard{margin-top:8px;padding:10px}.selfCard .peticon{width:39px;height:39px}}
+.personalRow{width:100%;padding:6px 10px;font-weight:550;font-size:14px;text-align:left}
+.personalRow image:first-child{width:42px;height:42px}.personalRow .sub{font-size:12px;font-weight:400}
+.stateBadge,.scanHead{display:flex;align-items:center;gap:10px}
+.stateBadge{font-size:19px;line-height:1.35}
+.stateBadge image{width:22px;height:22px;border-radius:50%;background:#e5ebdf;flex:none}
+.pulse{margin:0 6px;width:9px;height:9px;flex:none;background:var(--accent);box-shadow:0 0 0 5px var(--leaf);border-radius:50%}
+.year .primary .chev{filter:brightness(0) invert(1);opacity:1}
+.scanPass{margin:0 0 16px;text-align:center}
+.scanLabel{display:inline-flex;color:var(--accent);background:var(--tint);border-radius:24px;padding:5px 13px;font-size:13px;letter-spacing:.04em}
+.scanPass .privateLabel,.year .door{background:var(--night);color:var(--light)}
+.scanHead{margin:12px 0;justify-content:center;text-align:left;font-size:19px;font-weight:620}
+.scanHead image{flex:none;width:56px;height:56px;border-radius:14px}
+.scanHead .sub{font-weight:400}
+.scanNote{font-size:13px;color:var(--muted);margin-top:8px}
+.scanNote text{color:var(--night);font:600 17px/1.5 monospace;margin-left:6px;letter-spacing:.06em}
+@media(prefers-reduced-motion:no-preference){
+ .stateBadge,.scanHead{animation:ticketIn .25s ease-out}
+ .pulse{animation:glow 1.8s ease-in-out infinite alternate}
+}
+@keyframes glow{to{box-shadow:0 0 0 7px #b34e2d00}}
+@media(max-height:600px){.scanHead{margin:6px 0}.scanPass{margin-bottom:8px}}
+
+.eventPage .eventArt{border-radius:16px;box-shadow:none}
+.eventPage .artTitle{font-family:-apple-system,"PingFang SC",sans-serif;font-weight:600;letter-spacing:0;text-shadow:none}
+.eventPage .paperTicket{border-radius:0;background:var(--tone-bg-surface);box-shadow:none}
+.eventPage .actionDock{box-shadow:none}
+
+/* Tone light surfaces, with the same action geometry as the room. */
+.eventPage{
+ --tone-bg:#f7f7f5;--tone-bg-surface:#fff;--tone-bg-subtle:#f2f2ef;
+ --tone-primary:#1a1a17;--tone-ink-secondary:#383733;--tone-ink-muted:#504f4a;--tone-border:#e6e6e1;
+ --tone-radius-lg:16px;--action-radius:12px;padding-bottom:calc(108px + env(safe-area-inset-bottom))
+}
+.eventPage.year.theme0{--ink:var(--tone-primary);--muted:var(--tone-ink-muted);--line:var(--tone-border);--soft:var(--tone-bg-subtle);--accent:var(--ink)}
+.eventPage.year .eventArt{border-radius:var(--tone-radius-lg);height:clamp(184px,32vh,320px)}
+.eventPage.year.issued .eventArt{height:clamp(158px,26vh,250px)}
+.eventPage.year .artShade{background:linear-gradient(180deg,rgba(0,0,0,.48),transparent 38%,rgba(0,0,0,.74))}
+.eventPage .artCaption{left:18px;bottom:18px}
+.eventPage .artTitle{font-size:clamp(23px,6.6vw,30px);margin-top:3px}
+.eventPage .edition{text-shadow:none;font-size:14px}
+.eventPage .ticketFacts{padding:6px 0;font-weight:500;gap:10px}
+.eventPage .admission{border-top:1px solid var(--tone-border);padding:14px 0}
+.eventPage .admission::before,.eventPage .admission::after{display:none}
+.eventPage .stateText{font-size:17px;font-weight:600}
+.eventPage .stateInfo,.eventPage .intro .sub{font-size:14px;color:var(--tone-ink-muted)}
+.passNote,.dealNote{font-size:12px;color:var(--tone-ink-muted);margin-top:5px}
+.dealNote{text-align:center}
+.eventPage .miniAction,.eventPage .welcomeHost .act{border-radius:var(--action-radius);background:var(--tone-bg-subtle);color:var(--tone-ink-secondary);min-height:44px;margin:0}
+.eventPage .connections{background:var(--tone-bg);border:0;margin-top:4px;border-radius:var(--action-radius);padding:10px 12px}
+.eventPage .personalRow .sub{font-size:12px}
+.eventPage .welcomeHost,.eventPage .intro{margin:0;padding:16px 0}
+.eventPage .intro{border-top:1px solid var(--tone-border)}
+.eventPage .shareRow,.eventPage .storyToggle{display:flex;align-items:center;text-align:left;width:100%;gap:10px;font-size:15px;font-weight:500;min-height:54px;padding:0;border-radius:0;border-top:1px solid var(--tone-border);border-bottom:0}
+.eventPage .actionDock{background:var(--tone-bg-surface);border-color:var(--tone-border)}
+.eventPage .dockInner{gap:10px;padding:12px 16px}
+.eventPage .dockInner button{flex:1;min-width:0;border-radius:var(--action-radius);min-height:48px;padding:10px 6px;background:var(--tone-bg-subtle);color:var(--tone-ink-secondary);font-weight:500;font-size:15px}
+.eventPage .dockInner .primary{flex:1.8;background:var(--tone-primary);color:#fff;box-shadow:none;font-weight:600}
+.eventPage .dockInner .primary image{filter:brightness(0) invert(1)}
+@media(max-width:360px){.eventPage .dockInner{padding:10px 12px}.eventPage .dockInner button{font-size:14px}.eventPage .dockInner .primary{flex:1.55}}
+.barOffer{margin:0 0 14px;padding:12px 14px;background:var(--tone-bg-subtle);border-radius:12px;font-size:15px;font-weight:600}
+.barOffer .sub{font-weight:400;margin-top:3px}

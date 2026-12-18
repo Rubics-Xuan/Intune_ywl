@@ -1,0 +1,45 @@
+{
+  "pages": [
+    "pages/register/index",
+    "pages/world/index",
+    "pages/chats/index",
+    "pages/me/index",
+    "pages/thread/index",
+    "pages/event/index",
+    "pages/map/index",
+    "pages/card/index",
+    "pages/date-card/index"
+  ],
+  "window": {
+    "navigationBarTitleText": "",
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#ffffff"
+  },
+  "tabBar": {
+    "color": "#78736e",
+    "selectedColor": "#ac482b",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/world/index",
+        "text": "同场",
+        "iconPath": "assets/world.png",
+        "selectedIconPath": "assets/world-active.png"
+      },
+      {
+        "pagePath": "pages/chats/index",
+        "text": "匹配",
+        "iconPath": "assets/chats.png",
+        "selectedIconPath": "assets/chats-active.png"
+      },
+      {
+        "pagePath": "pages/me/index",
+        "text": "我的",
+        "iconPath": "assets/me.png",
+        "selectedIconPath": "assets/me-active.png"
+      }
+    ]
+  }
+}

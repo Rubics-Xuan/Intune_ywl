@@ -1,0 +1,32 @@
+<view class="page {{theme}} datePage">
+  <view class="row heading">
+    <image wx:if="{{avatar}}" class="avatar" mode="aspectFill" src="{{avatar}}"/>
+    <view class="grow"><view class="name">{{name}}</view><view class="sub">{{city}} · 见面偏好</view></view>
+
+  </view>
+  <view class="storyPaper">
+    <view class="h2">最近喜欢做什么？</view>
+    <textarea class="storyText" maxlength="160" data-field="story" value="{{story}}" bindinput="field" focus="{{focus}}" bindblur="blur" cursor-spacing="24" placeholder="最近总带着胶片机出门……"/>
+    <view class="bar"><button class="act" bindtap="sources"><image class="toolIcon" src="/assets/icons/note.svg"/>导入简介</button><button class="act" bindtap="voice">键盘语音</button></view>
+  </view>
+  <view class="fields">
+    <view class="cell">年龄<input class="age" type="number" maxlength="3" value="{{age}}" data-field="age" bindinput="field" placeholder="18 岁以上"/></view>
+    <picker range="{{genders}}" value="{{genderIndex}}" data-field="gender" bindchange="select"><view class="cell"><text class="grow">我的性别</text><text class="sub">{{gender||'选择'}}</text><image class="chev" src="/assets/icons/next.svg"/></view></picker>
+    <picker range="{{genders}}" value="{{seeksIndex}}" data-field="seeks" bindchange="select"><view class="cell"><text class="grow">希望认识</text><text class="sub">{{seeks||'选择'}}</text><image class="chev" src="/assets/icons/next.svg"/></view></picker>
+    <picker range="{{interests}}" value="{{interestIndex}}" data-field="interest" bindchange="select"><view class="cell"><text class="grow">最想分享的兴趣</text><text class="sub">{{interest||'选择'}}</text><image class="chev" src="/assets/icons/next.svg"/></view></picker>
+    <button class="cell optional" bindtap="words"><text>第一次见面想做什么</text><text class="sub">{{words?'收起':meeting?'已填写':'选填 ＋'}}</text></button>
+    <textarea wx:if="{{words}}" class="input" value="{{meeting}}" data-field="meeting" bindinput="field" maxlength="160" placeholder="一起逛逛旧书店……"/>
+  </view>
+  <view wx:if="{{error}}" class="hint" role="alert">{{error}}</view>
+  <button class="primary wide" bindtap="save">保存并查看名片</button>
+  <native-sheet open="{{sourceOpen}}" bindclose="sources" title="导入简介">
+    <view class="h2">导入简介</view>
+    <textarea class="input sourceText" placeholder="粘贴自己的社交简介" maxlength="3500" data-field="source" value="{{source}}" bindinput="field"/>
+    <view wx:if="{{sourceError}}" class="hint">{{sourceError}}</view>
+    <view wx:if="{{proposal}}" class="group">{{proposal}}</view>
+    <view class="actions"><button class="soft" bindtap="file">选 .txt 文件</button>
+      <button wx:if="{{proposal}}" class="primary" bindtap="accept">用这段文字</button>
+      <button wx:else class="primary" bindtap="extract" disabled="{{!source}}">整理成名片</button>
+    </view>
+  </native-sheet>
+</view>

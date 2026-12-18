@@ -1,0 +1,304 @@
+<view wx:if="{{!routing}}" class="page register {{theme}} {{seasonal?'yearEntry':''}} {{seasonal?event.cover.tone:loginOpen?first.cover.tone:''}} stage{{step}} {{event?'fromInvite':showDeck&&step<0?'featured':''}}">
+  <view wx:if="{{cloudPanel}}" class="yearPane">
+    <image class="small-image" src="{{event.photo}}" mode="aspectFill"/>
+    <view class="formTitle">{{event.title}} · {{cloudLabel}}</view>
+    <view class="sub">{{event.time}} · {{event.area}}</view>
+    <view wx:if="{{event.depositFen&&!operator}}" class="sub">审核通过后付定金 ¥{{event.fee}} · {{event.includes}}</view>
+    <view wx:if="{{operator&&record}}">
+      <image class="yourFace" mode="aspectFit" src="data:image/{{record.format}};base64,{{record.photo}}"/>
+      <view>{{record.nick}} · {{record.industry}}</view>
+      <view>{{record.bio}}</view>
+      <text user-select="true" class="sub">{{record.link}}</text>
+      <view class="formActions">
+        <button class="soft" disabled="{{busy}}" data-decision="declined" bindtap="cloudRequest">不通过</button>
+        <button class="soft" disabled="{{busy}}" data-decision="revision" bindtap="cloudRequest">补资料</button>
+        <button class="primary" disabled="{{busy}}" data-decision="approved" bindtap="cloudRequest">通过</button>
+      </view>
+    </view>
+    <view wx:elif="{{!operator}}" class="quietline">仅供联调。使用微信身份查询本场申请，不收款。请使用测试资料。</view>
+    <view class="hint" role="alert">{{error}}</view>
+    <button class="primary wide" loading="{{busy}}" disabled="{{busy}}" bindtap="cloudRequest">{{operator?'查询待审申请':version?'刷新进度':'微信登录并查询'}}</button>
+  </view>
+  <block wx:elif="{{seasonal}}">
+    <view class="progress">
+      <button wx:if="{{showExit&&(step===1||step===4)}}" class="back" bindtap="back" aria-label="返回"><image class="chev" src="/assets/icons/next.svg"/></button>
+      <view class="sessionName">{{profileOnly?'编辑名片':event.title}}</view>
+      <text class="stepCount">{{step>3?'确认':step+' / 3'}}</text>
+    </view>
+    <view class="yearPane">
+      <view class="formTitle">{{step===1?'同场名片':step===2?'兴趣与身份':step===3?(profileOnly?'个人照片':'照片与隐私'):'确认名片'}}</view>
+      <block wx:if="{{step===1}}">
+        <view class="fieldLabel">化名</view>
+        <input class="formInput" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" confirm-type="next" bindconfirm="nextField" aria-label="化名" cursor-spacing="28"/>
+        <view class="fieldLabel bar">自我介绍<text class="fieldMeta">{{bio.length}} / 70</text></view>
+        <textarea class="formInput bioInput" focus="{{writing}}" bindblur="releaseField" data-key="bio" value="{{bio}}" bindinput="field" maxlength="70" placeholder="最近喜欢做什么？" aria-label="自我介绍" cursor-spacing="50"/>
+        <button class="exampleLine" bindtap="sampleLine" wx:if="{{!bio}}"><text>用示例</text><view class="grow">{{line}}</view></button>
+        <view class="fieldMeta formNote">{{cloudTest?'联调资料仅供审核，请勿填写真实信息':'仅本场确认参加的人可见'}}</view>
+      </block>
+      <block wx:elif="{{step===2}}">
+        <view class="fieldLabel">兴趣<text class="fieldMeta">可多选</text></view>
+        <view class="cloud topics">
+          <view wx:for="{{picks}}" wx:key="label" class="float">
+            <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic">{{item.label}}</button>
+          </view>
+        </view>
+        <view class="fieldLabel">身份<text class="fieldMeta">{{cloudTest?'仅审核':'同场可见'}}</text></view>
+        <input class="formInput" aria-label="身份，同场可见" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如产品设计、研究生" cursor-spacing="35"/>
+        <view class="fieldLabel bar">社交主页<text class="fieldMeta grow">不公开</text><button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'用示例'}}</button></view>
+        <input class="formInput" data-key="profileLink" aria-label="社交主页，不公开" wx:if="{{!usingSample}}" focus="{{writing}}" bindblur="releaseField" bindinput="field" value="{{profileLink}}" placeholder="{{industry===reuse&&reuse?'沿用已核验主页':'小红书、LinkedIn 或脉脉链接'}}" maxlength="300" cursor-spacing="60"/>
+        <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>示例主页</view>
+        <view class="fieldMeta formNote">{{cloudTest?'测试链接将提交至云端':'仅供模拟核验，不保存链接'}}</view>
+      </block>
+      <block wx:else>
+        <view class="portrait">
+
+          <view class="row">
+            <image class="yourFace" src="{{photo&&(profileOnly||eventPhoto)?photo:'/assets/p'+persona+'.png'}}" mode="{{photo&&(profileOnly||eventPhoto)?'aspectFill':'aspectFit'}}"/>
+            <view class="grow"><view class="h2">{{nick}}</view><view class="sub">{{industry}} · {{topics[0]}}</view></view>
+            <button wx:if="{{step===4}}" class="progressEnd" bindtap="editYear" aria-label="编辑资料"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
+          </view>
+          <view class="words">{{bio}}</view>
+        </view>
+        <view wx:if="{{step===3}}" class="sampleRow">
+          <button class="photoAdd" bindtap="photo" aria-label="上传真人照"><image wx:if="{{photo}}" src="{{photo}}" mode="aspectFill"/><image wx:else class="toolIcon" src="/assets/icons/camera.svg"/>{{photo?'更换':'选照片'}}</button>
+          <text class="kicker">示例</text>
+          <button wx:for="{{samples}}" wx:key="*this" class="sample {{photo==='/assets/'+item+'.jpg'?'isChosen':''}}" aria-label="示例照片 {{index+1}}" aria-pressed="{{photo==='/assets/'+item+'.jpg'}}" data-photo="{{item}}" bindtap="testPhoto"><image src="/assets/{{item}}.jpg" mode="aspectFill"/></button>
+        </view>
+        <view wx:if="{{!profileOnly&&!cloudTest}}" class="kind">
+          <button class="{{!eventPhoto?'picked':''}}" aria-pressed="{{!eventPhoto}}" data-mode="match" bindtap="visibility"><image src="/assets/icons/lock.svg"/>互选后可见</button>
+          <button class="{{eventPhoto?'picked':''}}" aria-pressed="{{eventPhoto}}" data-mode="event" bindtap="visibility"><image src="/assets/icons/eye.svg"/>本场可见</button>
+        </view>
+        <view class="sub yearHint">{{cloudTest?'请选示例图，仅供云端审核':profileOnly?'更换照片后，各场恢复互选后可见':eventPhoto?'仅本场确认参加的人可见真人照':'互选前显示虚拟头像'}}</view>
+        <checkbox-group wx:if="{{step===3}}" bindchange="consent">
+          <label class="consent"><view class="nativeChoice"><checkbox value="adult" checked="{{adult}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{adult?'checked':''}}"><image wx:if="{{adult}}" src="/assets/icons/check.svg"/></view>我已满 18 岁</label>
+          <label class="consent"><view class="nativeChoice"><checkbox value="ok" checked="{{consent}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{consent?'checked':''}}"><image wx:if="{{consent}}" src="/assets/icons/check.svg"/></view>{{cloudTest?'同意上传测试名片、照片和主页至云端审核':'同意模拟核验照片和主页，不作宣传'}}</label>
+        </checkbox-group>
+        <view wx:elif="{{!profileOnly}}" class="linePick"><image class="toolIcon" src="/assets/icons/ticket.svg"/><view class="grow">{{event.title}}<view class="sub">{{event.time}} · {{event.area}}</view></view></view>
+      </block>
+      <view wx:if="{{error}}" class="hint" role="alert">{{error}}</view>
+    </view>
+    <view wx:if="{{step>=3&&!profileOnly&&!cloudTest}}" class="fieldMeta feeNote">{{event.depositFen?'审核通过后付定金 ¥'+request.total+' · 不含饮品':'¥'+request.total+' · 审核通过后付款'}}</view>
+    <view class="formActions">
+      <button wx:if="{{step===2||step===3}}" class="soft" disabled="{{busy}}" bindtap="back">上一步</button>
+      <button wx:if="{{step<4}}" class="primary formNext" loading="{{busy}}" disabled="{{busy}}" data-step="{{step}}" bindtap="next">{{step===3?(cloudTest?'提交云端审核':profileOnly?'保存名片':review?'重新提交':'提交申请'):'下一步'}}</button>
+      <button wx:else class="primary formNext" bindtap="applyAndReturn">{{event.depositFen?'提交申请':'确认申请'}}</button>
+    </view>
+  </block>
+  <block wx:elif="{{step<0}}">
+    <view class="welcomeTop">
+      <view wx:if="{{showDeck&&poster.year}}" class="brandName">InTune</view>
+      <button wx:else class="companion" bindtap="openCompanion" aria-label="打开我的 incho">
+        <image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/>incho
+      </button>
+      <button wx:if="{{showDeck&&poster.year}}" class="scan" bindtap="scan" aria-label="扫一扫"><image src="/assets/icons/scan.svg"/></button>
+      <button class="act" bindtap="done">{{event?(rootEntry?'先看活动':'回到活动'):preview?'退出预览':edit&&!returning?'取消编辑':returning?'继续逛':'先逛逛'}}<image class="chev" src="/assets/icons/next.svg"/></button>
+    </view>
+    <block wx:if="{{showDeck}}">
+      <swiper class="welcomeDeck {{poster.year?'yearDeck':''}}" circular="{{deck.length>1}}" current="{{cardIndex}}" duration="315" easing-function="easeOutCubic" bindchange="swipeCard">
+        <swiper-item wx:for="{{deck}}" wx:key="key">
+          <view wx:if="{{item.event&&poster.year}}" class="yearSlide {{first.cover.tone}}">
+            <button class="yearArt" bindtap="firstSheet" hover-class="sleeveDown" aria-label="{{first.title}}，{{first.tagline}}查看详情">
+              <image wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="scene" class="sleeveImage {{first.id===scene.id?'active':''}}" src="{{scene.photo}}" mode="aspectFill"/>
+              <view class="sleeveTint"/>
+              <view class="coverCaption">
+                <view class="coverPlace">{{first.depositFen?first.tagline:first.date+' '+first.day+' · '+first.area}}</view>
+                <view class="coverName">{{first.title}}</view>
+              </view>
+              <view class="coverDetails">详情<image class="chev" src="/assets/icons/next.svg"/></view>
+            </button>
+            <button wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="slot" class="sessionPick {{first.id===slot.id?'highlight':''}}" aria-pressed="{{first.id===slot.id}}" data-id="{{slot.id}}" bindtap="selectSession">
+              <view class="when">{{slot.date}}<view>{{slot.day}}</view></view>
+              <view class="grow"><view class="sessionTitle">{{slot.title}}<view class="seal" wx:if="{{first.id===slot.id}}"><image src="/assets/icons/check.svg"/></view></view>
+                <view class="sub">{{slot.area}} · {{slot.hours}}</view>
+                <view class="sub">{{slot.includes}}</view>
+              </view>
+              <view class="price"><text wx:if="{{slot.depositFen&&!slot.status}}" class="sub">定金 </text>{{slot.status||'¥'+slot.fee}}<view wx:if="{{!slot.status}}" class="sub">{{slot.taken}} / {{slot.capacity}} 人</view></view>
+            </button>
+            <button class="primary wide yearJoin" bindtap="firstAction">{{poster.action}}</button>
+            <view class="yearHint sub">{{poster.ended?'本场已结束':poster.status?'查看本场安排':first.depositFen?'人工审核通过后，再付定金锁位':'审核通过后再付款'}}</view>
+          </view>
+          <view wx:else class="invitation {{index===cardIndex?'front':''}} {{item.event?'':'pastime'}}">
+            <button wx:if="{{item.event}}" class="sleeve" bindtap="firstSheet" hover-class="sleeveDown" aria-label="查看{{first.title}}活动详情，{{poster.when}}，{{first.city}}{{first.area}}">
+              <image class="sleeveImage" src="{{first.sleeve||first.photo}}" mode="aspectFill"/>
+              <view class="sleeveTint"/>
+              <view class="sleeveLabel"><image src="/assets/icons/twinkle.svg"/>{{poster.label}}{{first.capacity?' · '+first.capacity+' 人':''}}</view>
+              <view class="sleeveType">
+                <view class="sleeveTitle">{{first.title}}</view>
+                <view class="stubTime">{{poster.when}}<text class="stubDot"/> {{first.city}} · {{first.area}}<image src="/assets/icons/next.svg" class="chev"/></view>
+              </view>
+            </button>
+            <button wx:else class="sleeve" data-index="{{item.index}}" bindtap="pick" hover-class="sleeveDown" aria-label="用这句开场，{{item.lines[0]}}{{item.lines[1]}}">
+              <image class="sleeveImage" mode="aspectFill" src="/assets/{{item.photo}}.jpg"/>
+              <view class="sleeveTint"/>
+              <view class="sleeveLabel"><image src="/assets/icons/twinkle.svg"/>{{item.shared?'朋友的邀请':item.interest}}</view>
+              <view class="sleeveType"><view class="sleeveTitle"><view>{{item.lines[0]}}</view><view>{{item.lines[1]}}</view><image class="scrawl" src="/assets/icons/scrawl.svg"/></view></view>
+            </button>
+            <view class="stub">
+              <block wx:if="{{item.event}}">
+                <button class="joinEvent" bindtap="firstAction" hover-class="joinDown" hover-start-time="0" hover-stay-time="70">{{poster.action}}<image src="/assets/icons/rise.svg" class="toolIcon"/></button>
+                <button wx:if="{{poster.action!=='查看活动'&&!poster.status}}" class="penAction" bindtap="firstSheet" aria-label="活动详情"><image src="/assets/icons/ticket.svg" class="toolIcon"/></button>
+              </block>
+              <block wx:else>
+                <button class="joinEvent" data-index="{{item.index}}" bindtap="pick" hover-class="joinDown" hover-start-time="0" hover-stay-time="70">用这句开场<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
+                <button class="penAction" bindtap="choose" data-path="note" aria-label="自己写开场白"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
+              </block>
+            </view>
+          </view>
+        </swiper-item>
+      </swiper>
+      <view wx:if="{{deck.length>1}}" class="deckFoot {{poster.year?'yearFoot':''}} {{deck[cardIndex].event?first.cover.tone:''}}">
+        <button wx:for="{{deck}}" wx:key="key" class="framePick {{cardIndex===index?'focus':''}}" data-index="{{index}}" aria-pressed="{{cardIndex===index}}" aria-label="{{item.event?first.title:item.interest}}" bindtap="jumpCard" hover-start-time="0">
+          <view wx:if="{{poster.year}}" class="indexDot"/><image wx:else src="{{item.event?first.photo:'/assets/'+item.photo+'.jpg'}}" mode="aspectFill"/>
+        </button>
+      </view>
+    </block>
+    <block wx:else>
+    <view wx:if="{{!event}}" class="welcome">想一起做什么？</view>
+    <button wx:if="{{first}}" class="firstTicket" bindtap="firstSheet" hover-class="pressed">
+      <image class="firstThumb" src="{{first.photo}}" mode="aspectFill"/>
+      <view class="firstInfo"><view>{{first.title}}</view><text>{{first.city}} · {{first.time}}{{first.fee?'':' · 免费'}}</text></view>
+      <view class="firstLink">{{firstState||'换一场'}}<image class="chev" src="/assets/icons/next.svg"/></view>
+    </button>
+    <view wx:elif="{{event}}" class="inviteContext"><image class="toolIcon" src="/assets/icons/ticket.svg"/>{{event.title}}</view>
+    <swiper circular class="sceneRail" current="{{scene}}" next-margin="26px" duration="280" bindchange="swipeMoment">
+      <swiper-item wx:for="{{moments}}" wx:key="photo">
+        <button class="sceneCard" data-index="{{index}}" bindtap="pick" hover-class="pressed" aria-label="用这句开场：{{item.lines[0]}}{{item.lines[1]}}">
+          <image class="sceneImage" src="/assets/{{item.photo}}.jpg" mode="aspectFill"/><view class="sceneShade"/>
+          <view class="sceneFoot"><view id="sceneQuote{{index}}" class="sceneQuote" data-label="{{item.lines[0]}}{{item.lines[1]}}"><view>{{item.lines[0]}}</view><view>{{item.lines[1]}}</view></view>
+            <view class="scenePick">用这句开场<text>↗</text></view>
+          </view>
+        </button>
+      </swiper-item>
+    </swiper>
+    <view wx:if="{{!first||event}}" class="sceneNav"><view class="beats" aria-label="第 {{scene+1}} 张，共 {{moments.length}} 张"><view wx:for="{{moments}}" wx:key="photo" class="{{index===scene?'on':''}}"/></view>
+      <button class="nextScene" bindtap="nextMoment" aria-label="下一张场景"><image class="chev" src="/assets/icons/next.svg"/></button></view>
+    <view class="startOptions">
+      <button class="act" data-path="note" bindtap="choose"><image class="toolIcon" src="/assets/icons/edit.svg"/>自己写一句</button>
+      <button class="act" data-path="bubbles" bindtap="choose"><image class="toolIcon" src="/assets/icons/bubbles.svg"/>选身份气泡</button>
+    </view>
+    </block>
+    <button wx:if="{{canResumeDraft}}" class="inviteEntry " bindtap="resumeDraft">继续上次的名片<image class="chev" src="/assets/icons/next.svg"/></button>
+    <button wx:elif="{{canKeepOpening}}" class="inviteEntry" bindtap="keepOpening">{{returning?'编辑已有名片':'沿用原来的开场'}}<image class="chev" src="/assets/icons/next.svg"/></button>
+  </block>
+  <block wx:elif="{{step<4}}">
+    <view class="progress">
+      <button class="back" bindtap="back" aria-label="上一步"><image class="chev" src="/assets/icons/next.svg"/></button>
+      <view class="beats" aria-label="第 {{step+1}} 步，共四步"><view wx:for="{{steps}}" wx:key="*this" class="{{index<=step?'on':''}}"/></view>
+      <button wx:if="{{step>1 && !revising}}" class="progressEnd" bindtap="editPrevious" aria-label="修改之前的资料"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
+      <button wx:else class="progressEnd" bindtap="playPet" aria-label="和 incho 打个招呼"><image class="peticon {{petPlaying?'pose'+persona:''}}" mode="aspectFit" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+    </view>
+    <form wx:if="{{step===1}}" class="signatureForm" bindsubmit="signature">
+      <view class="signatureCard">
+        <view class="signatureArt {{(!event&&path==='moment'&&moments[scene].key==='film')?'focusedCover':''}}"><image src="{{event?event.photo:path==='moment'?'/assets/'+moments[scene].photo+'.jpg':'/assets/25.jpg'}}" mode="aspectFill"/></view>
+        <view class="signatureBody">
+          <input name="nick" type="nickname" cursor-spacing="36" id="signature" class="signatureField" data-label="{{nick}}" data-key="nick" value="{{nick}}" bindinput="field" bindblur="field" bindconfirm="signature" confirm-type="next" maxlength="16" aria-label="输入昵称" placeholder="怎么称呼你？" placeholder-style="color:#797675"/>
+          <button id="reply0" class="openingQuote" data-step="0" bindtap="revise" aria-label="修改名片开场白"><text>{{path==='bubbles'?roleLine:bio}}</text><image src="/assets/icons/edit.svg"/></button>
+        </view>
+      </view>
+      <view wx:if="{{error}}" class="hint">{{error}}</view>
+      <button class="primary wide entryGo" form-type="submit">{{revising?'保存':'选照片'}}<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
+    </form>
+    <view wx:else class="paper {{step===0 && path==='note'?'stationery':''}}">
+      <block wx:if="{{step===0 && path==='bubbles'}}">
+        <view class="heading">你是？</view><text class="kicker">可多选</text>
+        <view class="cloud"><view wx:for="{{choices}}" wx:key="label" class="float {{item.branch?'branch':''}}">
+          <button class="bubble {{item.on?'chosen':''}}" data-label="{{item.label}}" bindtap="bubble">{{item.label}}</button>
+        </view></view>
+        <input class="custom {{custom?'customSource':''}}" data-label="{{custom}}" data-key="custom" value="{{custom}}" bindinput="field" placeholder="其他身份" maxlength="36"/>
+      </block>
+      <block wx:elif="{{step===0}}"><view class="heading">第一次见面，我想…</view>
+        <textarea id="noteSource" class="noteField" auto-height maxlength="100" data-label="{{bio}}" data-key="bio" value="{{bio}}" bindinput="field" placeholder="一起去旧书店，给彼此挑一本书。"/><button class="act" data-path="bubbles" bindtap="choose">选身份气泡</button>
+      </block>
+      <block wx:elif="{{step===2}}">
+        <view id="photoSource" class="photoStage">
+          <image wx:if="{{photo}}" class="chosenPhoto" src="{{photo}}" mode="aspectFill"/>
+          <image wx:else class="photoHint" src="/assets/p{{persona}}.png" mode="aspectFit"/>
+          <button wx:if="{{canChooseAvatar}}" class="photoPick" open-type="chooseAvatar" bindchooseavatar="selectAvatar" aria-label="{{photo?'换张照片':'选择名片照片'}}"><image src="/assets/icons/camera.svg" class="toolIcon"/>{{photo?'':'选名片照片'}}</button>
+          <button wx:else class="photoPick" bindtap="photo" aria-label="{{photo?'换张照片':'选择名片照片'}}"><image src="/assets/icons/camera.svg" class="toolIcon"/>{{photo?'':'选名片照片'}}</button>
+        </view>
+        <view class="sampleRow"><text class="kicker">示例</text>
+          <button wx:for="{{samples}}" wx:key="*this" class="sample {{photo==='/assets/'+item+'.jpg'?'isChosen':''}}" aria-label="示例照片 {{index+1}}" aria-pressed="{{photo==='/assets/'+item+'.jpg'}}" data-photo="{{item}}" bindtap="testPhoto"><image src="/assets/{{item}}.jpg" mode="aspectFill"/></button>
+        </view>
+      </block>
+      <block wx:else>
+        <view class="proofHeading"><view class="heading">身份核验</view>
+          <button wx:if="{{!selfie||!proof}}" class="useExamples" bindtap="samplesForProof"><image class="toolIcon" src="/assets/icons/glint.svg"/>用示例材料</button>
+          <image wx:else class="proofPet" src="/assets/tap{{persona}}.png" mode="aspectFit"/>
+        </view>
+        <view class="kind"><button wx:for="{{['学生','在职']}}" wx:key="*this" class="{{kind===item?'picked':''}}" aria-pressed="{{kind===item}}" data-kind="{{item}}" bindtap="kind">{{item}}</button></view>
+        <view class="proofPair">
+          <button wx:for="{{['selfie','proof']}}" wx:key="*this" class="proofTile {{(index?proof:selfie)?'attached':''}}" data-key="{{item}}" bindtap="material" aria-label="{{index?kind+'证明':'真人自拍'}}，{{(index?proof:selfie)||'未选择'}}">
+            <image class="proofArt" mode="aspectFit" src="/assets/icons/{{index?'pass':'selfie'}}.svg"/>
+            <view>{{index?kind+'证明':'真人自拍'}}</view>
+            <view wx:if="{{index?proof:selfie}}" class="doneMark"><image src="/assets/icons/check.svg"/></view><view class="fileMark">{{(index?proof:selfie)||'＋ 添加'}}</view>
+          </button>
+        </view>
+        <view wx:if="{{selfie==='已提交' && proof==='已提交'}}" class="consent"><image class="toolIcon" src="/assets/icons/shield.svg"/>沿用原核验记录</view>
+        <checkbox-group wx:else bindchange="consent"><label class="consent"><checkbox value="ok" checked="{{consent}}" color="#212121"/>同意材料仅用于本次模拟核验</label></checkbox-group>
+      </block>
+      <view wx:if="{{error}}" class="hint" role="alert">{{error}}</view>
+      <view class="submit">
+        <text wx:if="{{step===0&&path==='note'}}" class="kicker">展示在名片上</text>
+        <view wx:if="{{step===3}}" class="privateProof"><image class="toolIcon" src="/assets/icons/lock.svg"/>材料不公开</view>
+        <button class="primary grow" data-step="{{step}}" bindtap="next" disabled="{{step===0?(path==='note'?!bio:!roles.length&&!custom):step===2?!photo:!selfie||!proof||!consent}}">{{revising?'保存':step===3?'提交核验':'下一步'}}<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
+      </view>
+    </view>
+  </block>
+  <view wx:else class="finish {{request?'withRequest':''}}">
+    <view class="finishedCard">
+      <view class="finishCover {{(!event&&path==='moment'&&moments[scene].key==='film')?'focusedCover':''}}"><image mode="aspectFill" src="{{event?event.photo:path==='moment'?'/assets/'+moments[scene].photo+'.jpg':'/assets/25.jpg'}}"/></view>
+      <view class="finishBody"><image class="finishedPhoto" src="{{photo}}" mode="aspectFill"/>
+        <image class="finishStamp" src="/assets/tap{{persona}}.png" mode="aspectFit"/>
+        <view id="receipt" class="finishName">{{nick}}</view>
+        <view class="finishQuote">{{path==='bubbles'?roleLine:bio}}</view>
+      </view>
+      <view class="finishStatus"><image class="toolIcon" src="/assets/icons/shield.svg"/>{{preview?'名片预览':'模拟核验'+status}}</view>
+    </view>
+    <block wx:if="{{request}}">
+      <button class="requestLine" bindtap="done" aria-label="查看活动详情"><view>{{event.title}}<view class="sub">{{event.time}} · {{event.city}} · {{event.area}}</view></view><image class="chev" src="/assets/icons/next.svg"/></button>
+      <button class="primary wide" bindtap="applyAndReturn">确认申请 · {{request.total?'通过后领票 ¥'+request.total:'免费'}}</button>
+    </block>
+    <button wx:else class="primary wide" bindtap="done">{{preview?'结束预览':event?'查看活动':edit&&!returning?'我的名片':'去同场看看'}}<text class="diagonal">↗</text></button>
+  </view>
+  <native-sheet open="{{firstOpen}}" title="选一场活动" bindclose="closeFirst">
+    <block wx:if="{{selected}}">
+      <view class="firstTowns"><button wx:for="{{cities}}" wx:key="*this" class="{{item===selected.city?'currentTown':''}}" data-city="{{item}}" bindtap="firstCity">{{item}}</button></view>
+      <view class="firstList">
+        <button wx:for="{{choices}}" wx:key="id" data-id="{{item.id}}" bindtap="firstPick" class="firstTicket {{item.id===selected.id?'chosenEvent':''}}">
+          <image class="firstThumb" mode="aspectFill" src="{{item.photo}}"/>
+          <view class="firstInfo"><view>{{item.title}}</view><text>{{item.time}} · {{item.area}}</text></view>
+          <text class="firstCost">{{item.status || (item.locked?'邀请制':item.amount?'¥'+item.amount:'免费')}}</text>
+        </button>
+      </view>
+      <view class="firstStory">{{selected.intro}}</view>
+      <input wx:if="{{selected.locked}}" class="input" data-key="code" value="{{code}}" bindinput="field" placeholder="本场邀请口令" maxlength="24"/>
+      <view wx:if="{{inviteError}}" class="hint">{{inviteError}}</view>
+      <button class="primary wide" bindtap="chooseFirst">{{selected.status?'查看我的活动':returning?'继续报名':canResumeDraft?'继续名片，完成认证':'选这场，继续注册'}}<text class="diagonal">↗</text></button>
+      <button wx:if="{{event}}" class="inviteEntry" bindtap="clearFirst">暂不报名</button>
+      <view wx:elif="{{!returning}}" class="firstNote">完成名片和认证后，再确认申请</view>
+    </block>
+  </native-sheet>
+  <native-sheet open="{{loginOpen}}" title="模拟登录" bindclose="closeLogin">
+    <view class="loginHeading">模拟登录</view>
+    <view class="row loginSession"><image class="small-image" src="{{first.photo}}" mode="aspectFill"/><view class="grow">{{first.title}}<view class="sub">{{first.date}} · {{first.hours}} · {{first.area}}</view></view></view>
+    <view class="loginNote">{{first.depositFen?'用化名报名，审核通过后付定金 ¥'+first.fee+'。':'不读取微信资料，报名使用化名。'}}</view>
+    <view class="loginActions"><button class="soft" bindtap="closeLogin">取消</button><button class="primary" bindtap="confirmLogin">继续报名</button></view>
+  </native-sheet>
+  <native-sheet open="{{inviteOpen}}" title="收下内测邀请" bindclose="closeInvite"><view class="h2">收下内测邀请</view>
+    <input class="nameInput" placeholder="输入邀请人发来的口令" maxlength="24" value="{{inviteText}}" data-key="inviteText" bindinput="field" bindconfirm="invitation"/>
+    <view wx:if="{{inviteError}}" class="hint">{{inviteError}}</view><button class="primary entryGo" bindtap="invitation">收下邀请</button>
+  </native-sheet>
+  <native-sheet open="{{companionOpen}}" bindclose="closeCompanion" title="我的 incho">
+    <image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/><view class="h2">我们怎么开始？</view>
+    <view class="alternates"><button class="act" data-path="note" bindtap="choose"><image class="toolIcon" src="/assets/icons/edit.svg"/>写一句话</button>
+      <button class="act" data-path="bubbles" bindtap="choose"><image class="toolIcon" src="/assets/icons/bubbles.svg"/>选身份气泡</button></view>
+    <button wx:if="{{!edit&&!preview&&!event&&!invited}}" class="inviteEntry" bindtap="openInvite"><image class="toolIcon" src="/assets/icons/ticket.svg"/>输入邀请口令</button>
+  </native-sheet>
+  <view aria-hidden="true" wx:for="{{flights}}" wx:key="id" class="replyFlight" style="{{item.style}}">{{item.label}}</view>
+</view>
+<view wx:else class="page {{theme}}">
+  <view class="empty" style="padding-top:31vh">
+    <image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/>
+    <view wx:if="{{retry}}"><button class="primary" bindtap="reopen">{{event?'回到活动':'进入同场'}}</button></view>
+  </view>
+</view>

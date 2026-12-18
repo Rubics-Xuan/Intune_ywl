@@ -1,0 +1,20 @@
+<view class="page {{theme}} mapPage">
+  <view class="bar">
+    <view class="modePair cityList"><button wx:for="{{cities}}" wx:key="*this" class="switchTab {{item===city?'chosen':''}}" aria-selected="{{item===city}}" data-city="{{item}}" bindtap="cityChanged">{{item}}</button></view>
+    <text wx:if="{{count}}" class="sub">点亮 {{lit}} / {{count}}</text>
+  </view>
+  <scroll-view scroll-x scroll-y class="map"><view class="canvas {{zoom?'zoom':''}}">
+    <image src="{{image}}" mode="scaleToFill"/>
+    <button wx:for="{{pins}}" wx:key="area" class="pin {{item.area===district?'active':''}}" hover-class="pinDown" aria-label="{{item.area}}{{item.lit?'，已点亮':''}}" aria-pressed="{{item.area===district}}" style="left:{{item.x}}%;top:{{item.y}}%" data-area="{{item.area}}" bindtap="district"><view wx:if="{{item.lit}}" class="lit"/>{{item.area}}</button>
+  </view></scroll-view>
+  <view class="bar"><text class="credit">OpenFreeMap · © OpenMapTiles · © OpenStreetMap 贡献者</text><button class="act zoomAction" bindtap="zoom">{{zoom?'缩小':'放大'}}地图</button></view>
+  <button wx:if="{{activity}}" class="row group destination" bindtap="backToEvent"><image class="small-image" mode="aspectFill" src="{{activity.photo}}"/><view class="grow"><view class="sub">{{activity.time}} · {{activity.area}}</view>集合地点 · {{activity.place}}</view><image class="chev" src="/assets/icons/next.svg"/></button>
+  <view class="section"><text class="section-title">{{district||city}} · 地点</text><button wx:if="{{district}}" class="act" data-area="" bindtap="district">查看全部</button></view>
+  <view wx:for="{{places}}" wx:key="id">
+    <view class="cell" data-id="{{item.id}}" bindtap="place">{{item.name}}<text class="sub">{{item.lit?'已点亮':'待点亮'}} {{opened===item.id?'−':'＋'}}</text></view>
+    <view wx:if="{{opened===item.id}}" class="quietline">{{item.idea}}<view>{{city}} · {{item.district}} · 示例地点</view></view>
+  </view>
+  <view wx:if="{{!places.length}}" class="empty">这里还没有开放的地点。</view>
+  <view wx:if="{{local.length}}" class="section"><text class="section-title">同城活动</text></view>
+  <view wx:for="{{local}}" wx:key="id" data-id="{{item.id}}" bindtap="select" class="cell"><image src="{{item.photo}}" mode="aspectFill" class="small-image"/><view class="grow">{{item.title}}<view class="sub">{{item.time}} · {{item.area}}</view></view><image class="chev" src="/assets/icons/next.svg"/></view>
+</view>

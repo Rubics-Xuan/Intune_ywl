@@ -1,0 +1,25 @@
+function start(e,owner){
+  var state=owner.getState()
+  state.start=e.touches[0].clientY
+  state.active=true
+}
+function move(e,owner){
+  var state=owner.getState()
+  if(!state.active || !e.touches.length)return;
+  var offset=Math.max(0,e.touches[0].clientY-state.start)
+  var sheet=owner.selectComponent('.sheet')
+  if(sheet)sheet.setStyle({transition:'none',transform:'translate3d(0,'+offset+'px,0)'})
+}
+function reset(e,owner){
+  owner.getState().active=false
+  var sheet=owner.selectComponent('.sheet')
+  if(sheet)sheet.setStyle({transition:'transform 170ms ease-out',transform:'translate3d(0,0,0)'})
+}
+function end(e,owner){
+  var state=owner.getState()
+  if(!state.active)return;
+  var close=e.changedTouches.length && e.changedTouches[0].clientY-state.start>55
+  reset(e,owner)
+  if(close)owner.callMethod('close',{})
+}
+module.exports={start:start,move:move,end:end,reset:reset}

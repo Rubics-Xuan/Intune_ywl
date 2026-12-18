@@ -1,0 +1,6 @@
+.cardPage{display:flex;align-items:center;justify-content:center}
+.resumeCard{width:100%;text-align:center;background:var(--soft);border-radius:22px;padding:24px 0}
+.resumeCard .avatar{width:68px;height:68px;border:3px solid #fff}
+.resumeCard .primary{border-radius:24px}
+.cardPage .resumeCard{background:transparent;padding:16vh 16px 0}
+.cardPage .resumeCard .primary{min-height:44px;border-radius:12px}

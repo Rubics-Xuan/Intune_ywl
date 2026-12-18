@@ -1,0 +1,15 @@
+project.private.config.json
+.DS_Store
+Thumbs.db
+node_modules/
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.log
+*.zip
+*.sqlite*
+*.db

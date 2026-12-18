@@ -1,0 +1,2 @@
+<wxs src="./slide.wxs" module="slide"/>
+<view wx:if="{{open}}" class="layer"><view class="scrim" bindtap="close" catchtouchmove="noop"></view><view class="sheet" role="dialog" aria-label="{{title}}"><view class="handle" bindtouchstart="{{slide.start}}" catchtouchmove="{{slide.move}}" bindtouchend="{{slide.end}}" bindtouchcancel="{{slide.reset}}"><view class="grip"></view></view><button class="cross" bindtap="close" aria-label="关闭">×</button><scroll-view scroll-y class="scroll"><view class="inside"><slot/></view></scroll-view></view></view>

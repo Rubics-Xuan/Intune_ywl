@@ -1,0 +1,20 @@
+<view class="token">
+  <block wx:if="{{shop}}">
+    <view class="passKind">{{benefit.peerId?'双人同行':'单人会员'}} · {{shop.area}}</view>
+    <view class="passTitle">{{shop.name}}</view>
+    <view class="passValue">{{benefit.peerId?shop.duo:shop.solo}}</view>
+    <view class="codePaper" wx:if="{{payload}}">
+      <ticket-qr value="{{payload}}"/>
+      <view class="number">{{code}}</view>
+      <view class="codeHint">演示码 · {{seconds}} 秒后更新</view>
+      <view class="clockLine"><view class="expiryBar" style="width:{{seconds*100/60}}%"/></view>
+    </view>
+    <view wx:elif="{{used}}" class="redeemed">
+      <image class="usedMark" src="/assets/icons/check.svg"/><view>已核销</view>
+      <view class="sub">{{usedAt}} · {{benefit.peerId?'本次同行权益已使用':'今日权益已使用'}}</view>
+    </view>
+    <button wx:if="{{payload}}" class="primary wide" bindtap="redeem">模拟门店核销</button>
+  </block>
+  <view wx:else class="quietline">权益已失效</view>
+  <button class="passBack" bindtap="back">{{used?'完成':'返回'}}</button>
+</view>

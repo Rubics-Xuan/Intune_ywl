@@ -1,0 +1,9 @@
+{
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "incho-edge": "/components/incho/index",
+    "native-sheet": "/components/sheet/index",
+    "chat-sheet": "/components/chat/index",
+    "mock-checkout": "/components/checkout/index"
+  }
+}

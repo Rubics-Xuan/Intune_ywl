@@ -1,0 +1,7 @@
+<view class="page {{theme}} cardPage">
+  <view class="resumeCard">
+    <image wx:if="{{photo}}" class="avatar" src="{{photo}}" mode="aspectFill"/>
+    <view class="h2">{{name}}</view>
+    <button wx:if="{{retry}}" class="primary" bindtap="open">重试</button>
+  </view>
+</view>

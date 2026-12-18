@@ -1,0 +1,11 @@
+.token{text-align:center;padding:6px 0 0;color:#33251e}
+.passKind,.codeHint{font-size:12px;color:#796657;font-variant-numeric:tabular-nums}
+.passTitle{font-size:23px;line-height:1.4;font-weight:650;margin:4px 0}
+.passValue{font-size:15px;color:#9e4424;font-weight:600}
+.codePaper,.redeemed{margin:18px 0 16px;border-radius:22px;background:linear-gradient(130deg,#fbf6ed,#f5eee6);padding:18px 0 15px;overflow:hidden;position:relative}
+.number{font:600 25px/1.4 ui-monospace,monospace;letter-spacing:4px;margin:6px 0 0 4px}
+.clockLine{position:absolute;bottom:0;left:0;right:0}.expiryBar{height:3px;background:#b76d40}
+.redeemed{font-size:20px;padding:37px 10px}.usedMark{display:block;width:36px;height:36px;margin:0 auto 8px}
+.token .primary{border-radius:28px;min-height:48px;background:#362920}
+.token .passBack{display:flex;justify-content:center;align-items:center;font-size:14px;color:#736558;min-height:44px;margin:5px auto 0;padding:0 25px}
+@media(max-height:620px){.codePaper{padding:6px 0;margin:8px 0}.number{font-size:20px;margin-top:0}.token{padding:0}.passTitle{font-size:19px}.token .passBack{margin:0 auto}}

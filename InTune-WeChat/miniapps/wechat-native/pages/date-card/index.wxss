@@ -1,0 +1,19 @@
+.datePage{padding:12px 16px calc(26px + env(safe-area-inset-bottom))}
+.heading{margin:3px 0 16px}
+.name{font-size:21px;font-weight:650}
+.storyPaper{padding:17px;border-radius:22px;background:var(--soft)}
+.storyPaper .h2{margin:0 0 10px;font-size:20px}
+.storyText{box-sizing:border-box;width:100%;height:clamp(82px,14vh,155px);line-height:1.65;font-size:16px}
+.storyPaper .bar{justify-content:flex-start;gap:8px;margin-top:8px}
+.storyPaper .act{background:white;border-radius:24px;font-size:13px}
+.fields{margin:9px 0 17px}
+.age{text-align:right;width:120px;min-height:32px}
+.fields .cell{padding:12px 0;min-height:50px;font-size:15px;box-sizing:border-box}
+.fields .sub{font-size:14px}
+.optional{width:100%}
+.datePage .wide{min-height:50px;border-radius:26px}
+.sourceText{height:145px}
+@media(max-height:625px){.storyText{height:70px}.storyPaper{padding:13px}.fields .cell{min-height:46px;padding:8px 0}}
+.datePage .storyPaper{padding:16px 0;background:transparent;border-radius:0}
+.datePage .storyText{padding:12px;box-sizing:border-box;background:var(--soft);border-radius:12px}
+.datePage .storyPaper .act{background:var(--soft);border-radius:10px}

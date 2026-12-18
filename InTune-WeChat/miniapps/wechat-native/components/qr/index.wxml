@@ -1,0 +1,1 @@
+<image wx:if="{{src}}" class="ticketQr" src="{{src}}" mode="aspectFit" aria-label="二维码" show-menu-by-longpress="{{false}}"/>

@@ -1,0 +1,8 @@
+<view class="page {{theme}}">
+  <chat-sheet wx:if="{{peerId}}" peer-id="{{peerId}}" bindclose="close"/>
+  <view wx:else class="empty" style="padding-top:22vh">
+
+    <view class="h2">暂时找不到这段聊天</view>
+    <button class="primary" bindtap="chats">返回匹配</button>
+  </view>
+</view>

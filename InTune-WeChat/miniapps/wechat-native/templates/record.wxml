@@ -1,0 +1,6 @@
+<template name="record">
+  <button class="record {{listening?'spinning':''}}" bindtap="previewTrack" aria-label="{{listening?'停止试听':'试听活动音乐'}}" aria-pressed="{{!!listening}}" hover-start-time="0" hover-stay-time="65">
+    <image class="grooves" src="/assets/icons/disc.svg" mode="aspectFit"/>
+    <view wx:if="{{listening}}" class="musicPause"/><view wx:else class="musicPlay"/>
+  </button>
+</template>

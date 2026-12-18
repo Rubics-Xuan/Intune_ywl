@@ -1,0 +1,70 @@
+// All per-frame work stays in the view. Only a completed choice crosses to Page.
+function start(e,owner){
+  var s=owner.getState()
+  s.tracking=e.touches.length===1
+  if(!s.tracking)return;
+  var p=e.touches[0]
+  s.x=p.clientX
+  s.y=p.clientY
+  s.dragging=false
+  s.hint=0
+  s.id=e.currentTarget.dataset.peer
+}
+function paint(owner,x,rest){
+  var card=owner.selectComponent('.encounter')
+  if(!card)return;
+  card.setStyle({
+    transition:rest?'transform 170ms cubic-bezier(.2,.8,.2,1)':'none',
+    transform:'translate3d('+x+'px,0,0) rotate('+(x/22)+'deg)'
+  })
+}
+function hint(owner,n){
+  var s=owner.getState()
+  if(s.hint===n)return;
+  s.hint=n
+  var yes=owner.selectComponent('.yes')
+  var no=owner.selectComponent('.no')
+  if(yes)yes.setStyle({opacity:n===1?'1':'0'})
+  if(no)no.setStyle({opacity:n===-1?'1':'0'})
+}
+function cancel(e,owner){
+  var s=owner.getState()
+  if(s.dragging)paint(owner,0,true)
+  hint(owner,0)
+  s.tracking=false
+  s.dragging=false
+}
+function decision(x,y){
+  return Math.abs(x)>55 && Math.abs(x)>Math.abs(y)*1.6 ? (x>0?1:-1) : 0
+}
+function offset(x){
+  return Math.round(Math.max(-180,Math.min(180,x*0.87)))
+}
+function move(e,owner){
+  var s=owner.getState()
+  if(!s.tracking)return;
+  if(e.touches.length!==1){cancel(e,owner);return;}
+  var dx=e.touches[0].clientX-s.x
+  var dy=e.touches[0].clientY-s.y
+  if(!s.dragging){
+    if(Math.abs(dy)>7 && Math.abs(dy)>Math.abs(dx)){cancel(e,owner);return;}
+    if(Math.abs(dx)<6 || Math.abs(dx)<1.2*Math.abs(dy))return;
+    s.dragging=true
+  }
+  paint(owner,offset(dx),false)
+  hint(owner,decision(dx,dy))
+  return false
+}
+function end(e,owner){
+  var s=owner.getState()
+  if(!s.tracking || !e.changedTouches.length){cancel(e,owner);return;}
+  var dx=e.changedTouches[0].clientX-s.x
+  var dy=e.changedTouches[0].clientY-s.y
+  var n=decision(dx,dy)
+  if(!n || e.currentTarget.dataset.peer!==s.id){cancel(e,owner);return;}
+  s.tracking=false
+  if(!e.currentTarget.dataset.adult)cancel(e,owner)
+  owner.callMethod('swiped',{id:s.id,like:n===1,x:offset(dx)})
+  return false
+}
+module.exports={start:start,move:move,end:end,cancel:cancel}

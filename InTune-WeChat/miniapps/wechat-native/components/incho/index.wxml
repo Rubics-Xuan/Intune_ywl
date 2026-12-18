@@ -1,0 +1,43 @@
+<wxs src="./dock.wxs" module="dock"/>
+<button wx:if="{{floating}}" class="pet" hover-start-time="0" hover-class="peeking" bindtouchstart="{{dock.start}}" catchtouchmove="{{dock.move}}" bindtap="{{dock.tap}}" aria-label="我的 incho，可上下拖动"><image class="dockPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
+<native-sheet open="{{!!panel}}" bindclose="close" title="incho">
+  <block wx:if="{{panel==='assistant'||panel==='peer'}}">
+    <view class="row agentHead"><image class="peticon" src="/assets/{{panel==='peer'?'tap':'p'}}{{persona}}.png" mode="aspectFit"/>
+      <view class="grow"><view class="agent-name">incho</view><text class="sub">{{peer?'和'+peer.name+'一起':owner?owner+'的私人助理':'私人助理 · 试用'}}</text></view>
+    </view>
+    <scroll-view wx:if="{{history.length}}" scroll-y class="agentHistory" scroll-into-view="{{anchor}}">
+      <view wx:for="{{history}}" wx:key="index" id="agent{{index}}" class="agentLine {{item.who}}"><text class="agentCopy">{{item.text}}</text></view>
+    </scroll-view>
+    <button wx:if="{{contact}}" class="row idea" bindtap="meetGuest"><image class="peticon" src="/assets/tap{{contact.incho}}.png" mode="aspectFit"/><view class="grow">认识 {{contact.name}}</view><image class="chev" src="/assets/icons/next.svg"/></button>
+    <button wx:elif="{{offered && suggestion}}" class="row idea" bindtap="invite">
+      <image class="small-image" src="{{suggestion.photo}}" mode="aspectFill"/>
+      <view class="grow">{{suggestion.title}}<view class="sub">{{suggestion.time}} · {{suggestion.area}}</view></view>
+      <text class="ideaAction">{{peer?'发给'+peer.name:'看活动'}} ↗</text>
+    </button>
+    <button wx:elif="{{!history.length}}" class="act ideaStarter" bindtap="suggest">{{peer?'找一场适合我和'+peer.name+'的活动':sameNight?'同场的人里，谁和我聊得来？':'这周在'+city+'，适合去哪儿？'}}<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
+    <view class="row agentCompose"><input class="input grow" cursor-spacing="20" value="{{draft}}" maxlength="220" placeholder="{{peer?'想和 TA 一起做什么？':'说说你想做的事…'}}" bindinput="input" bindconfirm="command" confirm-type="send"/><button class="send {{!draft?'inactive':''}}" aria-label="发送" bindtap="command" disabled="{{!draft}}">↑</button></view>
+    <view class="tools">
+      <button class="act" data-panel="notes" bindtap="tool"><image class="toolIcon" src="/assets/icons/note.svg"/>记忆</button>
+      <button class="act" data-panel="trips" bindtap="tool"><image class="toolIcon" src="/assets/icons/calendar.svg"/>行程</button>
+      <button class="act" data-panel="home" bindtap="tool"><image class="toolIcon" src="/assets/icons/deck.svg"/>我的主页</button>
+    </view>
+  </block>
+  <block wx:else>
+    <view class="row agentHead"><button class="act turn" bindtap="back" aria-label="返回"><image class="chev" src="/assets/icons/next.svg"/></button><view class="h2">{{panel==='notes'?'我的记忆':panel==='edit'?'编辑记忆':'我的行程'}}</view></view>
+    <block wx:if="{{panel==='notes'}}">
+      <view wx:if="{{memory}}" class="cell" bindtap="learn"><view>想多看看街拍<view class="sub">来自和{{source}}的聊天 · 你已确认</view></view>
+        <button wx:if="{{learnedOpen}}" class="act" catchtap="forget">忘记这条</button><image wx:else class="chev" src="/assets/icons/next.svg"/></view>
+      <view wx:for="{{notes}}" wx:key="index" data-i="{{index}}" bindtap="edit" class="cell">{{item}}<image class="chev" src="/assets/icons/next.svg"/></view>
+      <view wx:if="{{!memory&&!notes.length}}" class="quietline">你在聊天里点头记下的事，会出现在这里。</view>
+    </block>
+    <block wx:elif="{{panel==='edit'}}">
+      <textarea class="input" maxlength="200" value="{{draft}}" bindinput="input"/>
+      <view class="bar"><button class="act" bindtap="removeNote">忘记这条</button><button class="primary" bindtap="saveNote" disabled="{{!draft}}">保存</button></view>
+    </block>
+    <block wx:else>
+      <view wx:for="{{trips}}" wx:key="key" class="cell" data-id="{{item.id}}" bindtap="trip"><view>和{{item.name}}见面<view class="sub">{{item.when}} · {{item.where}}</view></view><image class="chev" src="/assets/icons/next.svg"/></view>
+      <view wx:for="{{events}}" wx:key="id" class="cell" data-id="{{item.id}}" bindtap="event"><view>{{item.title}}<view class="sub">{{item.time}} · {{item.status}}</view></view><image class="chev" src="/assets/icons/next.svg"/></view>
+      <view wx:if="{{!trips.length&&!events.length}}" class="quietline">近期还没有安排</view>
+    </block>
+  </block>
+</native-sheet>
