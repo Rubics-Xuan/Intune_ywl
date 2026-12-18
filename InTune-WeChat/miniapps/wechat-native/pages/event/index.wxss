@@ -85,18 +85,11 @@
 /* A single stub becomes a pass, then a personal memento. */
 .eventPage.year{--accent:#ae4c2c;--soft:#f7f5f2;--leaf:#f6e9da;--ink:#29241f;--muted:#70645a;--night:#352820;--tint:#fbf5ed;--line:#e9e1da;--light:#ffe2c1}
 .year.jade{--accent:#28665b;--leaf:#e2efe9;--muted:#576a63;--night:#183f39;--tint:#f1f7f4;--line:#dce7e2;--light:#ccf3e7}
-.year.jade .artShade{background:linear-gradient(180deg,#12342a0a,transparent 35%,#0d211e49 63%,#091e19cf)}
-.year .paperTicket{background:linear-gradient(125deg,var(--tint) 35%,var(--leaf));border-radius:0 0 22px 22px;color:var(--ink)}
-.year .admission{border-color:var(--line)}
-.year .eventArt{border-radius:22px 22px 0 0}
-.dateStub,.stamp{position:absolute;right:17px;top:15px;text-align:center}
+.dateStub,.stamp{position:absolute;right:17px;top:15px;text-align:center}.dateStub text{margin-left:10px}
 .dateStub{left:18px;right:auto;color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
 .stamp{font-size:13px;font-weight:500;color:#fff}
-.year .ticketFacts{font-size:clamp(13px,3.85vw,16px);gap:4px;padding:4px 14px}
 .year .when,.year .where{gap:4px}
-.year .where{min-width:0}
 .year .when image,.year .where image:not(.chev){width:15px;height:15px}
-.year .admission{padding:12px 16px 16px}
 .stateText{font-size:17px;font-weight:640;min-width:0}
 .stateInfo{color:var(--muted);font-size:13px;line-height:1.55}
 .admission>.stateInfo{margin-top:4px}
@@ -124,9 +117,6 @@
  .stamp{animation:stampPrint .32s cubic-bezier(.25,.72,.33,1.3)}
 }
 @keyframes stampPrint{from{opacity:0;transform:rotate(-18deg) scale(1.55)}}
-.year.poster .eventArt{height:clamp(162px,calc(100vh - 378px - env(safe-area-inset-bottom)),455px)}
-.year.waiting .eventArt{height:clamp(152px,calc(100vh - 418px - env(safe-area-inset-bottom)),419px)}
-.year.issued .eventArt{height:clamp(150px,calc(100vh - 510px - env(safe-area-inset-bottom)),343px)}
 .intro{padding:16px 6px 9px}.intro .row{font-size:16px;font-weight:600;gap:8px}
 .intro .sub{margin-top:8px;font-size:14px}
 .selfCard{margin:12px 0 0;padding:13px 14px;border-radius:18px;background:var(--soft)}
@@ -159,7 +149,6 @@
 .eventPage .eventArt{border-radius:16px;box-shadow:none}
 .eventPage .artTitle{font-family:-apple-system,"PingFang SC",sans-serif;font-weight:600;letter-spacing:0;text-shadow:none}
 .eventPage .paperTicket{border-radius:0;background:var(--tone-bg-surface);box-shadow:none}
-.eventPage .actionDock{box-shadow:none}
 
 /* Tone light surfaces, with the same action geometry as the room. */
 .eventPage{
@@ -197,39 +186,51 @@
 .barOffer .sub{font-weight:400;margin-top:3px}
 
 /* The same paper stub travels from the invitation to the door. */
-.eventPage.year.live{--tone-primary:#30231e;--ink:#30231e;--accent:#aa4025;--leaf:#fedabb;--tint:#fff4e9;--night:#39261c;--line:#e9d7c6;--muted:#6b584d;--action-radius:16px}
-.eventPage.year.live.jade{--tone-primary:#183d35;--ink:#193b33;--accent:#256357;--leaf:#c7ecdc;--tint:#edf7f2;--night:#183d35;--line:#c2ddd4;--muted:#4b645d}
-.eventPage.year.live .eventArt{border-radius:22px 22px 0 0;height:clamp(173px,36vh,340px)}
-.eventPage.year.live.hasTicket .eventArt{height:clamp(146px,28vh,258px)}
-.eventPage.year.live.issued .eventArt{height:clamp(122px,23vh,220px)}
-.live .artCaption{bottom:16px}
-.live .dateStub,.live .stamp{font-weight:550;font-size:13px;left:16px;right:auto;background:#170e0880;padding:5px 11px;border-radius:20px}
-.live .stamp{right:16px;left:auto;color:var(--night);background:var(--leaf)}
-.eventPage.live .paperTicket{background:linear-gradient(115deg,var(--tint) 34%,var(--leaf));border-radius:0 0 22px 22px;color:var(--ink)}
-.live .ticketFacts,.live .admission{padding:4px 15px}
-.live .admission{padding:14px 15px 16px;border-top:1px dashed var(--line)}
+.eventPage.year.live{--ink:#242520;--accent:#a3452b;--leaf:#f4e3d7;--tint:#fcf5ef;--night:#242520;--line:#e3d4c7;--muted:#756457;--action-radius:18px}
+.eventPage.year.live.jade{--accent:#226555;--leaf:#d9ebe0;--tint:#f0f7f2;--line:#c9ddd1;--muted:#526b60}
+.eventPage.year.live .eventArt{border-radius:24px 24px 0 0;height:clamp(178px,38vh,370px)}
+.eventPage.year.live.hasTicket .eventArt{height:clamp(156px,calc(100vh - 462px - env(safe-area-inset-bottom)),390px)}
+.eventPage.year.live.issued .eventArt{height:clamp(140px,calc(100vh - 502px - env(safe-area-inset-bottom)),310px)}
+.live .artCaption{left:20px;bottom:18px}
+.live .artTitle{display:block;font-size:clamp(25px,7.4vw,33px);letter-spacing:.025em}
+.live .edition{font-size:12px;letter-spacing:.08em;color:#fffe}
+.live .dateStub,.live .stamp{display:flex;align-items:center;color:var(--ink);background:#fffffff0;left:16px;right:auto;padding:7px 12px;font:600 15px/1.24 sans-serif;border-radius:12px}
+.live .dateStub text{font-size:12px;font-weight:500;padding-left:8px;margin-left:8px;border-left:1px solid #0002}
+.live .stamp{right:16px;left:auto;color:var(--accent);background:var(--tint);font-size:13px}
+.eventPage.live .paperTicket{background:var(--tint);border-radius:0 0 24px 24px;color:var(--ink)}
+.live .ticketFacts{padding:6px 17px;gap:6px;font-variant-numeric:tabular-nums}
+.live .when,.live .where{gap:6px}
+.live .admission{padding:17px 18px 18px;border-top:1px dashed var(--line)}
 .live .admission::before,.live .admission::after{display:block}
-.live .admission .stateInfo{color:var(--muted);font-size:13px}
+.live .admission .stateInfo{color:var(--muted);font-size:13px;line-height:1.6}
 .live .admission .bar>.stateInfo{flex:none;white-space:nowrap}
-.live .miniAction{background:#fffb;color:var(--accent);min-height:40px;margin:-6px -4px;max-width:36%;padding:0 12px}
+.live .stateBadge{font-size:18px;font-weight:630}
+.live .miniAction{background:white;color:var(--accent);font-weight:550;margin:-8px -4px;max-width:36%;padding:0 13px}
 .live .passRail,.railStep,.arrivalPath{display:flex;align-items:center}
-.passRail{margin:1px 6px 15px}
-.railStep,.arrivalPath{font-size:13px;font-weight:520;color:var(--muted);gap:8px}
+.passRail{margin:6px 8px 19px}
+.railStep,.arrivalPath{font-size:13px;font-weight:500;color:var(--muted);gap:8px}
 .railStep:not(:last-child){flex:1}
 .railStep:not(:last-child)::after,.arrivalPath text{content:"";flex:1;height:1px;background:var(--line);margin:0 10px 0 3px}
-.railStep.lit{color:var(--accent);font-weight:650}
-.railStep text,.railStep image{height:24px;width:24px;border-radius:50%;background:#f4f2f0;text-align:center;font:600 11px/24px sans-serif}
-.lit text,.railStep image{background:var(--leaf)}
+.railStep.lit{color:var(--accent);font-weight:620}
+.railStep text,.railStep image{height:24px;width:24px;border-radius:50%;background:#f4f4f1;text-align:center;font:600 13px/24px sans-serif}
+.railStep.lit text{background:var(--accent);color:#fff}
 .live .intro{border:0;padding:19px 4px 9px}
 .live .intro .toolIcon{display:none}
 .arrivalPath{margin-top:10px;gap:5px}
 .arrivalPath text{margin:0 2px}
 .arrivalPath image{width:34px;height:31px}
-.live .selfCard,.live .connections{margin-top:14px;background:#faf9f7}
-.live .passRail + .eventArt .edition{font-size:12px}
+.live .selfCard,.live .connections{margin-top:16px;background:#f7f7f4;border-radius:18px}
+.live .selfCard .bar text{font-size:13px;color:var(--ink)}
+.live .selfCard .bar .grow{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live .selfCard .peticon{background:white;border-radius:50%}
+.live .storyToggle{margin:8px 0 0;padding:12px 4px;border:none;gap:12px}
+.live .storyToggle .sub{margin-top:3px;font-weight:400}
+.live .storyToggle .toolIcon{background:var(--tint)}
+.live .actionDock{border:0}
+.live .primary.wide{background:var(--night);border-radius:18px}
 .live .dockInner button{min-height:50px}
 .live .dockInner .primary,.live .door{background:var(--night);color:white}
-.live .admitSlip{padding:12px 13px 0;background:var(--tint);border-radius:19px}
+.live .admitSlip{padding:12px 16px 0;background:var(--tint);border-radius:22px}
 .admitSlip .scanHead image{width:42px;height:42px}
 .admitSlip .scanHead .sub{font-size:12px}
 .admitSlip .scanHead{font-size:16px}
@@ -255,10 +256,10 @@
 .ticketPerk image{flex:none;width:42px;height:42px}
 .ticketPerk .miniAction{background:var(--tint)}
 .ticketTools{border-top:1px solid var(--tone-border);gap:0}
-.ticketTools .shareRow,.ticketTools .storyToggle{flex:1;justify-content:center;border:none;margin:0;min-height:50px;font-size:14px;gap:7px}
+.ticketTools .shareRow,.ticketTools .storyToggle{flex:1;justify-content:center;border:none;margin:0;padding:0;min-height:54px;font-size:14px;gap:7px}
 .ticketTools .storyToggle .grow{flex:none}
 .ticketTools .storyToggle .toolIcon{background:none;padding:0}
-.ticketTools .shareRow::after{left:auto;right:0;top:25%;width:1px;height:50%;background:var(--tone-border);transform:none}
+.ticketTools .shareRow{position:relative}.ticketTools .shareRow::after{content:"";position:absolute;left:auto;right:0;top:31%;width:1px;height:38%;background:var(--tone-border);transform:none}
 .manageBill{margin-bottom:14px;background:var(--tint);border-radius:14px;padding:12px 15px;font-size:15px;line-height:1.7}
 .timeShift{font-size:12px;color:var(--muted);margin-top:10px;font-variant-numeric:tabular-nums}
 .timeShift text{font-size:16px}
@@ -267,7 +268,6 @@
 .live .when,.live .where{white-space:nowrap}
 .live .where text{min-width:0;text-overflow:ellipsis;overflow:hidden}
 .live .stateBadge image,.live .railStep image{padding:3px;box-sizing:border-box;background:var(--leaf)}
-.live .miniAction{min-height:44px;margin-top:-8px;margin-bottom:-8px}
 .live .scanBadge text{flex:none}
 .live .scanBadge .grow,.live .scanBadge .sub{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 @media(max-height:640px){
@@ -277,14 +277,14 @@
  .live .admitSlip .scanHead image{display:none}
  .live .admitSlip{margin-bottom:8px}
  .live .admitSlip .scanHead .sub{font-size:11px}
- .live .ticketPerk{padding:8px 10px}
+ .live .ticketPerk{padding:8px 10px}.live .admission{padding-top:13px;padding-bottom:13px}.live .storyToggle{margin-top:0}
  .live .connections{margin-top:9px}
  .eventPage.year.live.issued .eventArt{height:130px}
 }
 @media(max-width:350px){
  .live .ticketPerk{gap:7px;font-size:13px}
  .live .ticketPerk image{width:36px;height:36px}
- .live .timeShift{gap:6px}
+ .live .timeShift{gap:6px}.live .admission .bar{gap:6px}.live .stateBadge{font-size:16px}
  .live .personalRow{gap:6px}
 }
 @media(prefers-reduced-motion:reduce){.live .admission,.live .storyBody{animation:none}}

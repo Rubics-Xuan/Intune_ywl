@@ -164,9 +164,9 @@
 .jade .poolFade{background:linear-gradient(0deg,#041d1bc9,transparent 79%),linear-gradient(112deg,#061b1966,transparent 60%)}
 .ticketDate{position:absolute;top:16px;left:19px;color:#fff;font-size:14px;line-height:1.4;font-weight:550;font-variant-numeric:tabular-nums}
 .poolTitle{position:absolute;left:18px;right:72px;bottom:17px}
-.poolTitleText{font-size:clamp(21px,6vw,26px);font-weight:670;line-height:1.3;letter-spacing:.01em}
+.poolTitleText{font-size:clamp(22px,6.8vw,29px);font-weight:670;line-height:1.3;letter-spacing:.01em}
 .fineLetter{font-size:13px;line-height:1.45;opacity:.95;margin-top:4px;font-weight:450;letter-spacing:.015em}
-.poolHeading{margin:20px 1px 12px;font-size:20px;line-height:1.45;font-weight:650;letter-spacing:-.02em}
+.poolHeading{margin:24px 1px 14px;font-size:20px;line-height:1.45;font-weight:650;letter-spacing:-.02em}
 .samplePill,.quietPool{font-weight:400;color:var(--muted);font-size:12px;letter-spacing:0}
 .spot{width:100%;text-align:left;gap:11px;margin:0 0 14px;padding:12px 14px 12px 11px;border-radius:18px;background:var(--shade);color:#312c26}
 .echo{flex:none;width:42px;height:42px}
@@ -174,14 +174,14 @@
 .whoText text{font:italic 700 17px/20px Georgia,serif;margin-right:4px}
 .spotReason{font-size:14px;line-height:1.5;margin-top:3px}
 .circleGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.circleCard{--mist:#faf1e6;display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;text-align:left;padding:14px;border-radius:20px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px #3d281405}
+.circleCard{--mist:#fbefdf;display:flex;flex-direction:column;align-items:stretch;width:100%;min-width:0;text-align:left;padding:14px;border-radius:20px;background:linear-gradient(150deg,#fff,var(--mist) 360%);border:1px solid var(--line);box-shadow:0 3px 12px #3d281406}
 .circleCard:nth-child(4n+2){--mist:#f1eefb}
 .circleCard:nth-child(4n+3){--mist:#edf4f8}
 .circleCard:nth-child(4n+4){--mist:#eef5ed}
 .circleGrid .marked{border-color:var(--mark)}
 .circleHeader{position:relative;margin-bottom:10px;gap:4px}
 .circleAvatar,.meetPic{width:54px;height:54px;flex:none;border-radius:50%;background:var(--mist,#f7f5f2)}
-.circleAvatar{padding:3px;box-sizing:border-box}.circleAvatar.real{padding:0;background:var(--soft)}
+.circleAvatar{padding:3px;box-sizing:border-box;box-shadow:0 0 0 3px white,0 3px 10px #3d28140d}.circleAvatar.real{padding:0;background:var(--soft)}
 .sentHeart{font-size:11px;line-height:17px;color:var(--tone);font-weight:550;padding:3px 6px;background:var(--shade);border-radius:12px}
 .notice{position:fixed;z-index:8;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#34251e;color:white;border-radius:30px;font-size:14px;padding:0 7px 0 19px;box-shadow:0 4px 18px #301e1221;white-space:nowrap}
 .notice button{color:#ffcd9d;padding:12px 14px;font-weight:600}
@@ -189,7 +189,7 @@
 .circleName text{color:var(--muted);font-size:12px;font-weight:400}
 .circleWords{font-size:13px;line-height:1.56;margin:6px 0 12px;color:#464646}
 .circleTopics{flex-wrap:wrap;gap:5px;margin-top:auto}
-.circleTopics text{padding:3px 8px;border-radius:9px;font-size:12px;line-height:17px;background:var(--soft);color:#665e56}
+.circleTopics text{padding:3px 8px;border-radius:9px;font-size:12px;line-height:17px;background:#ffffffde;color:#655f57}
 .quietPool{margin:17px auto;text-align:center}
 .circleGo,.circlePrimary,.matchGo,.preBtn{justify-content:center;background:var(--mark);color:white;font-weight:600;min-height:48px;border-radius:16px;font-size:15px;line-height:1.5}
 .circleGo{justify-content:center;gap:9px;width:100%;margin-top:18px}
@@ -249,19 +249,19 @@
  .circleAvatar{width:48px;height:48px}
 }
 
-.stream .poolTicket,.stream .poster,.stream .cover{border-radius:16px;box-shadow:none}
-.stream .circleGrid .circleCard{--mist:#f5f5f5;border-radius:12px;box-shadow:none;background:#fff}
-.stream .circleTopics text{background:var(--soft);color:var(--muted);border-radius:8px}
-.stream .circleGo,.stream .preBtn,.stream .circlePrimary{border-radius:12px;min-height:44px}
-.stream .sessionHead .switchTab{font-size:18px}
-.stream .sessionHead .modePair{gap:22px}
+.stream .poster,.stream .cover{border-radius:21px;box-shadow:none}
+
+
+
+
+
 .roomActions{display:flex;gap:10px;margin-top:12px}
-.roomActions button{min-height:48px;border-radius:12px;padding:10px 8px}
+.roomActions button{min-height:48px;border-radius:16px;padding:10px 8px}
 .exploreLink{display:flex;align-items:center;justify-content:center;gap:4px;margin:16px auto 0;min-height:44px;color:var(--muted);font-size:14px}
 .roomActions .primary{flex:1;background:var(--ink);color:white}
 .roomActions .toolIcon{filter:brightness(0) invert(1)}
 .stream .samplePill{font-size:13px;font-variant-numeric:tabular-nums}
-.stream .circleGrid .circleCard{padding:14px}
-@media(max-width:360px){.stream .circleGrid .circleCard{padding:11px}}
+
+
 .quietHelp{min-height:44px;color:var(--muted);font-size:14px;line-height:44px}
 .depositInfo{margin-top:16px;font-size:14px;color:var(--muted);text-align:center}

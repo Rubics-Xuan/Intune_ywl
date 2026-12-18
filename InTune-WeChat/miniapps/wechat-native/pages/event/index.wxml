@@ -2,14 +2,14 @@
   <view wx:if="{{event.onsite&&!closed&&(reviewing||present)}}" class="passRail">
     <view wx:for="{{['审核','付款','入场']}}" wx:key="*this" class="railStep {{stage>=index?'lit':''}}">
       <image wx:if="{{stage>index}}" src="/assets/icons/check.svg"/>
-      <text wx:else>0{{index+1}}</text>{{item}}
+      <text wx:else>{{index+1}}</text>{{item}}
     </view>
   </view>
   <view class="eventArt">
     <image class="artImage" src="{{event.photo}}" mode="aspectFill"/><view class="artShade"/>
-    <view wx:if="{{seasonal}}" class="dateStub">{{event.date}}　{{event.day}}</view>
+    <view wx:if="{{seasonal}}" class="dateStub">{{event.date}}<text>{{event.day}}</text></view>
     <view class="artCaption">
-      <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+event.area+' · 内测场':('InTune 主办 · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
+      <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+(event.onsite?event.short:event.area)+' · 内测场':('InTune 主办 · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
       <view class="artTitle">{{event.title}}</view>
     </view>
     <view wx:if="{{seasonal&&status==='arrived'}}" class="stamp">{{event.onsite?'已下班':'已签到'}}</view>
@@ -103,7 +103,7 @@
     </button>
     <button class="storyToggle" bindtap="toggleStory" aria-expanded="{{storyOpen}}" aria-label="{{storyOpen?'收起':'展开'}}活动详情">
     <image src="/assets/icons/note.svg" class="toolIcon"/>
-    <text class="grow">活动介绍</text>
+    <view class="grow">活动介绍<view wx:if="{{event.onsite&&reviewing&&!storyOpen}}" class="sub">{{event.tagline}}</view></view>
     <image class="chev tip {{storyOpen?'up':''}}" src="/assets/icons/next.svg"/>
     </button>
   </view>

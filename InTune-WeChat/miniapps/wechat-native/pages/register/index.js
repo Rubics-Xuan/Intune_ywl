@@ -26,7 +26,8 @@ function invitation(first,s){
   return {status,year,sessions,ended:year&&!launch.active(first),action:year?action:'查看活动',label:'同城活动',when:first.time}
 }
 function topicPills(selected){
-  return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map(label=>({label,on:selected.includes(label)}))
+  const icons=['photo','code','song','trip','book','walk','cup','art']
+  return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map((label,i)=>({label,icon:icons[i],on:selected.includes(label)}))
 }
 
 // Only use the guest's public intro and chosen interests for printed title ideas.

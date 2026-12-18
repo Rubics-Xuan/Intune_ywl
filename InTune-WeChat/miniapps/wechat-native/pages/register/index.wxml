@@ -30,14 +30,14 @@
     <view wx:if="{{paper&&step<4}}" class="meter"><view style="width:{{step*100/3}}%"/></view>
     <view class="yearPane">
       <view class="bar">
-        <view class="formTitle">{{paper&&step===1?'怎么称呼你？':step===1?'同场名片':step===2?'兴趣与身份':step===3?(profileOnly?'个人照片':'照片与隐私'):'确认名片'}}</view>
+        <view class="formTitle">{{paper&&step===1?'怎么称呼你？':step===1?'同场名片':step===2?(paper?'喜欢做什么？':'兴趣与身份'):step===3?(profileOnly?'个人照片':paper&&!cloudTest?'照片给谁看？':'照片与隐私'):'确认名片'}}</view>
         <button wx:if="{{paper&&step>=3&&!cloudTest&&!profileOnly}}" class="flip" bindtap="flipCard"><image class="toolIcon" src="/assets/icons/deck.svg"/>{{publicCard?'看纸名牌':'同场预览'}}</button>
         <button wx:elif="{{paper&&step===2}}" class="topicPet" bindtap="playPet" aria-label="逗一逗 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
       </view>
       <block wx:if="{{paper&&(step===1||step>=3&&!publicCard)}}">
         <view class="paperStub">
           <view class="grow">
-            <view class="paperMark">OFF DUTY　{{cloudTest?'测试名牌':profileOnly?'名牌模板':'现场名牌'}}</view>
+            <view class="paperMark">{{event.cover.lines[0]}} {{event.cover.lines[1]}}　{{cloudTest?'测试名牌':profileOnly?'名牌模板':'现场名牌'}}</view>
             <input wx:if="{{step===1}}" class="paperName" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="你的化名" placeholder-class="inkHint" confirm-type="next" bindconfirm="focusTitle" aria-label="化名" cursor-spacing="64"/>
             <view wx:else class="paperName">{{nick}}</view>
             <input class="paperLine" data-key="badgeTitle" value="{{badgeTitle}}" bindinput="field" focus="{{titleFocus}}" bindblur="blurTitle" maxlength="12" placeholder="下班后的我 · 选填" placeholder-class="inkHint" confirm-type="{{step===1?'next':'done'}}" bindconfirm="nextField" aria-label="名牌上的称号，选填" cursor-spacing="64"/>
@@ -63,7 +63,7 @@
         <view class="fieldLabel">兴趣<text class="fieldMeta">可多选</text></view>
         <view class="cloud topics">
           <view wx:for="{{picks}}" wx:key="label" class="float">
-            <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic">{{item.label}}</button>
+            <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic"><image wx:if="{{paper}}" src="/assets/icons/play-{{item.icon}}.svg"/>{{item.label}}</button>
           </view>
         </view>
         <view class="fieldLabel">职业或身份<text class="fieldMeta">{{cloudTest?'仅审核':'同场可见'}}</text></view>
@@ -126,18 +126,18 @@
             <button class="yearArt" bindtap="firstSheet" hover-class="sleeveDown" aria-label="{{first.title}}，{{first.tagline}}查看详情">
               <image wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="scene" class="sleeveImage {{scene.id}} {{first.id===scene.id?'active':''}}" src="{{scene.photo}}" mode="aspectFill"/>
               <view class="sleeveTint"/>
-              <view wx:if="{{first.onsite}}" class="livePlace">{{first.city}} · {{first.area}}　限 {{first.capacity}} 人</view>
+              <view wx:if="{{first.onsite}}" class="livePlace"><image src="/assets/icons/pin.svg"/>{{first.city}} · {{first.area}}<text class="stubDot"/>限 {{first.capacity}} 人</view>
               <view class="coverCaption">
                 <view wx:if="{{!first.onsite}}" class="coverPlace">{{first.depositFen?first.tagline:first.date+' '+first.day+' · '+first.area}}</view>
                 <view class="coverName">{{first.title}}</view>
                 <view wx:if="{{first.onsite}}" class="liveTagline">{{first.tagline}}</view>
               </view>
-              <view class="coverDetails">详情<image class="chev" src="/assets/icons/next.svg"/></view>
+              <view class="coverDetails">详情<image class="chev" src="/assets/icons/rise.svg"/></view>
             </button>
             <view wx:if="{{first.onsite}}" class="liveOptions">
               <button wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="slot" class="liveOption {{first.id===slot.id?'picked':''}}" aria-pressed="{{first.id===slot.id}}" data-id="{{slot.id}}" bindtap="selectSession">
-                <view class="bar"><text>{{slot.date}} · {{slot.day}}</text><view class="seal" wx:if="{{first.id===slot.id}}"><image src="/assets/icons/check.svg"/></view></view>
-                <view class="bar"><text>{{slot.short}}</text><text>{{slot.status||'¥'+slot.fee}}</text></view>
+                <view class="bar"><text class="liveDate">{{slot.date}}</text>{{slot.day}}<view class="seal"><image wx:if="{{first.id===slot.id}}" src="/assets/icons/check.svg"/></view></view>
+                <view class="bar"><text>{{slot.short}}</text><text class="{{slot.status?'ticketState':''}}">{{slot.status||'¥'+slot.fee}}</text></view>
                 <view class="liveWhen">{{slot.area}} · {{slot.hours}}</view>
               </button>
             </view>

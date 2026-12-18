@@ -3,7 +3,7 @@ page{background:#fff;color:#29241f;font:16px/1.5 -apple-system,BlinkMacSystemFon
 button{box-sizing:border-box;letter-spacing:inherit;margin:0;width:auto;color:inherit;font-size:inherit;font-weight:inherit;line-height:1.45;padding:0;background:transparent;border:0}
 button::after{border:0}
 button.button-hover,.pressed{opacity:.82;transform:scale(.985)}
-.primary,.soft,.act,.toolButton{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:11px 16px;font-size:15px;font-weight:550;line-height:1.4;border-radius:12px}
+.primary,.soft,.act,.toolButton{display:inline-flex;justify-content:center;align-items:center;gap:7px;min-height:44px;max-width:100%;padding:11px 16px;font-size:15px;font-weight:550;line-height:1.4;border-radius:15px}
 .primary{color:#fff;background:var(--accent,#213c32);box-shadow:none}
 .soft,.act,.toolButton{background:var(--soft,#f4f5f0);color:var(--ink,#27372e)}
 .act,.toolButton{font-size:14px;padding:9px 13px}
@@ -130,12 +130,12 @@ textarea.input{height:105px;line-height:1.6}
 
 /* Keep the optional palettes, with one neutral default across event types. */
 .page.theme0,.page.theme0 .yearSlide{
- --accent:#191919;--ink:#191919;--night:#191919;--muted:#666;--soft:#f7f7f7;
- --line:rgba(0,0,0,.13);--tint:#fafafa;--leaf:#f2f2f2;--mark:#191919
+ --accent:#242520;--ink:#242520;--night:#242520;--muted:#6d6c66;--soft:#f6f6f3;
+ --line:rgba(46,42,30,.095);--tint:#fbfaf7;--leaf:#f3f4ef
 }
-.page .group,.page .input{border-radius:12px}
+.page .group,.page .input{border-radius:15px}
 .page .modeCount{background:#f2f2f2;color:#333}
-.page .switchTab.chosen::before{height:2px;background:var(--ink)}
+.page .switchTab.chosen::before{height:3px;background:var(--mark,var(--ink));bottom:2px}
 .page .primary[disabled]{color:#888;background:#eee}
 @media(prefers-reduced-motion:no-preference){
  .primary,.soft,.act,.switchTab{transition:background-color .2s ease,color .2s ease,opacity .2s ease}

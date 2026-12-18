@@ -1,6 +1,6 @@
 .mine{padding:12px 16px calc(28px + env(safe-area-inset-bottom))}
-.identity{padding:4px 0;color:var(--ink)}
-.initial{width:62px;height:62px;border-radius:50%;background:var(--soft);flex:none}
+.identity{padding:10px 1px 3px;color:var(--ink)}
+.initial{width:62px;height:62px;border-radius:50%;background:var(--soft);flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
 .identity .row{gap:12px}
 .identity .act{flex:none;font-size:13px;gap:5px;border-radius:24px;background:var(--soft)}
 .identity .act .toolIcon{width:15px;height:15px}
@@ -12,20 +12,20 @@
 .mine .section{margin:26px 0 10px}
 .mine button.cell,.mine button.row{width:100%;text-align:left}
 .mine button.cell{font-size:15px}
-.mine .section-title{font-size:17px;font-weight:600}
+.mine .section-title{font-size:19px;font-weight:630}
 .profileLink .chev{margin-left:6px;vertical-align:middle}
-.mine .plan{font-size:15px;padding:14px 12px;font-weight:600;background:var(--soft);border-radius:14px;gap:8px}
-.mine .plan .small-image{width:46px;height:46px;border-radius:9px;flex:none}
+.mine .plan{font-size:15px;padding:11px 12px;font-weight:600;background:var(--soft);border-radius:18px;gap:8px}
+.mine .plan .small-image{width:52px;height:55px;border-radius:13px;flex:none}
 .mine .empty{min-height:60px;font-size:14px;font-weight:500}
 .mine .payTrip,.mine .fastTicket{display:flex;align-items:center;justify-content:center;flex:none;background:var(--ink);color:var(--paper,#fff);border-radius:12px;padding:0 13px;min-height:44px;font-size:14px;font-weight:500}
 .mine .fastTicket .toolIcon{filter:brightness(0) invert(1)}
-.quickMenu{margin-top:22px}
+.quickMenu{margin-top:17px}
 .mine .menuItem{min-height:56px;font-size:15px;font-weight:500}
-.quickMenu .toolIcon{width:19px;height:19px}
+.quickMenu .toolIcon{width:18px;height:18px;padding:7px;border-radius:11px;background:var(--soft)}
 .menuItem+.menuItem{border-top:1px solid var(--line)}
 .plan+.plan{margin-top:8px}
-.plan .sub{margin-top:3px;font-size:12px;font-weight:400}
-.state{font-size:12px;padding:5px 9px;border-radius:16px;background:var(--soft);color:var(--muted);flex:none;font-weight:500}
+.plan .location{display:inline-block;margin-left:6px}.plan .sub{margin-top:3px;font-size:12px;font-weight:400}
+.state{font-size:12px;padding:7px 10px;border-radius:20px;background:white;color:var(--ink);flex:none;font-weight:500}
 .petName{font:italic 21px Georgia,serif}
 .personaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .option{border:1px solid transparent;border-radius:16px;display:grid;justify-items:center;padding:6px 0;font-size:12px;background:var(--soft)}
@@ -73,7 +73,7 @@
 .jade .offerFacts{background:#f2f7f5}.jade .bonus{color:#28665b}.jade .access{background:#214d44}
 .partner .used{background:transparent;color:var(--muted)}
 .walletHint{font-size:12px;text-align:center;color:#806e61;margin:15px 0 6px}
-@media(max-width:350px){.vip{padding:13px 15px}.vip .access,.fastTicket{padding:0 10px}.mine button.tripInfo{gap:7px}.shopPic{width:48px;height:46px}}
+@media(max-width:365px){.plan .location{display:block;margin:0}.vip{padding:13px 15px}.vip .access,.fastTicket{padding:0 10px}.mine button.tripInfo{gap:7px}.shopPic{width:48px;height:46px}}
 @media(max-height:625px){.mine .shopLine,.partner .offerFacts{padding:7px 12px}.partner{margin:9px 0}.walletHint{margin:0}}
 @media(prefers-reduced-motion:no-preference){.partner,.vip{animation:walletIn .22s ease-out}}
 @keyframes walletIn{from{opacity:.3;transform:translateY(5px)}}
