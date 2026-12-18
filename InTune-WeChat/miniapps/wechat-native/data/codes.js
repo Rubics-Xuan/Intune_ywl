@@ -1,5 +1,5 @@
 // Offline demo only. The camera opens event invitations, never private vouchers or URLs.
-const sites={bar26:'B',spa26:'S'}
+const sites={bar26:'B',spa26:'S',off26:'O',tea26:'T'}
 function encode(kind,site,code){
   return Object.prototype.hasOwnProperty.call(sites,site)?'INTUNE.D:'+kind+':'+sites[site]+':'+code:''
 }
@@ -14,8 +14,9 @@ function benefit(b,token,now){
   return encode(b.peerId?'D':'S',b.site,Math.floor(now/60000).toString(36)+':'+token.code)
 }
 function invitationPath(value){
-  const match=/^INTUNE\.D:I:([BS]):(host|r[a-z0-9]{12})$/.exec(value)
-  return match?'/pages/event/index?id='+(match[1]==='B'?'bar26':'spa26')+'&via='+match[2]:''
+  const match=/^INTUNE\.D:I:([BSTO]):(host|r[a-z0-9]{12})$/.exec(value)
+  const id=match&&Object.keys(sites).find(k=>sites[k]===match[1])
+  return id?'/pages/event/index?id='+id+'&via='+match[2]:''
 }
 let reading=false
 function scan(){

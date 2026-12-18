@@ -1,4 +1,4 @@
-<view wx:if="{{!routing}}" class="page register {{theme}} {{seasonal?'yearEntry':''}} {{seasonal?event.cover.tone:loginOpen?first.cover.tone:''}} stage{{step}} {{event?'fromInvite':showDeck&&step<0?'featured':''}}">
+<view wx:if="{{!routing}}" class="page register {{theme}} {{seasonal?'yearEntry':''}} {{seasonal?event.cover.tone:loginOpen?first.cover.tone:''}} stage{{step}} {{event?'fromInvite':showDeck&&step<0?'featured':''}} {{seasonal&&paper?'paperForm':''}}">
   <view wx:if="{{cloudPanel}}" class="yearPane">
     <image class="small-image" src="{{event.photo}}" mode="aspectFill"/>
     <view class="formTitle">{{event.title}} · {{cloudLabel}}</view>
@@ -7,6 +7,7 @@
     <view wx:if="{{operator&&record}}">
       <image class="yourFace" mode="aspectFit" src="data:image/{{record.format}};base64,{{record.photo}}"/>
       <view>{{record.nick}} · {{record.industry}}</view>
+      <view wx:if="{{event.onsite&&record.badgeTitle}}" class="sub">名牌称号 · {{record.badgeTitle}}</view>
       <view>{{record.bio}}</view>
       <text user-select="true" class="sub">{{record.link}}</text>
       <view class="formActions">
@@ -23,13 +24,36 @@
     <view class="progress">
       <button wx:if="{{showExit&&(step===1||step===4)}}" class="back" bindtap="back" aria-label="返回"><image class="chev" src="/assets/icons/next.svg"/></button>
       <view class="sessionName">{{profileOnly?'编辑名片':event.title}}</view>
-      <text class="stepCount">{{step>3?'确认':step+' / 3'}}</text>
+      <button wx:if="{{paper&&step===4}}" class="act" bindtap="editYear"><image class="toolIcon" src="/assets/icons/edit.svg"/>编辑</button>
+      <text wx:else class="stepCount">{{step>3?'确认':step+' / 3'}}</text>
     </view>
+    <view wx:if="{{paper&&step<4}}" class="meter"><view style="width:{{step*100/3}}%"/></view>
     <view class="yearPane">
-      <view class="formTitle">{{step===1?'同场名片':step===2?'兴趣与身份':step===3?(profileOnly?'个人照片':'照片与隐私'):'确认名片'}}</view>
+      <view class="bar">
+        <view class="formTitle">{{paper&&step===1?'怎么称呼你？':step===1?'同场名片':step===2?'兴趣与身份':step===3?(profileOnly?'个人照片':'照片与隐私'):'确认名片'}}</view>
+        <button wx:if="{{paper&&step>=3&&!cloudTest&&!profileOnly}}" class="flip" bindtap="flipCard"><image class="toolIcon" src="/assets/icons/deck.svg"/>{{publicCard?'看纸名牌':'同场预览'}}</button>
+        <button wx:elif="{{paper&&step===2}}" class="topicPet" bindtap="playPet" aria-label="逗一逗 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+      </view>
+      <block wx:if="{{paper&&(step===1||step>=3&&!publicCard)}}">
+        <view class="paperStub">
+          <view class="grow">
+            <view class="paperMark">OFF DUTY　{{cloudTest?'测试名牌':profileOnly?'名牌模板':'现场名牌'}}</view>
+            <input wx:if="{{step===1}}" class="paperName" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="你的化名" placeholder-class="inkHint" confirm-type="next" bindconfirm="focusTitle" aria-label="化名" cursor-spacing="64"/>
+            <view wx:else class="paperName">{{nick}}</view>
+            <input class="paperLine" data-key="badgeTitle" value="{{badgeTitle}}" bindinput="field" focus="{{titleFocus}}" bindblur="blurTitle" maxlength="12" placeholder="下班后的我 · 选填" placeholder-class="inkHint" confirm-type="{{step===1?'next':'done'}}" bindconfirm="nextField" aria-label="名牌上的称号，选填" cursor-spacing="64"/>
+          </view>
+          <button class="paperPet" bindtap="playPet" aria-label="逗一逗 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+        </view>
+        <view class="ideas" wx:if="{{step===1}}">
+          <image src="/assets/icons/twinkle.svg"/>
+          <button wx:for="{{badgeIdeas}}" wx:key="*this" data-label="{{item}}" bindtap="pickBadge" aria-pressed="{{item===badgeTitle}}" class="{{item===badgeTitle?'picked':''}}">{{item===badgeTitle?'✓':'+'}} {{item}}</button>
+        </view>
+      </block>
       <block wx:if="{{step===1}}">
-        <view class="fieldLabel">化名</view>
-        <input class="formInput" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" confirm-type="next" bindconfirm="nextField" aria-label="化名" cursor-spacing="28"/>
+        <block wx:if="{{!paper}}">
+          <view class="fieldLabel">化名</view>
+          <input class="formInput" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" confirm-type="next" bindconfirm="nextField" aria-label="化名" cursor-spacing="28"/>
+        </block>
         <view class="fieldLabel bar">自我介绍<text class="fieldMeta">{{bio.length}} / 70</text></view>
         <textarea class="formInput bioInput" focus="{{writing}}" bindblur="releaseField" data-key="bio" value="{{bio}}" bindinput="field" maxlength="70" placeholder="最近喜欢做什么？" aria-label="自我介绍" cursor-spacing="50"/>
         <button class="exampleLine" bindtap="sampleLine" wx:if="{{!bio}}"><text>用示例</text><view class="grow">{{line}}</view></button>
@@ -42,20 +66,22 @@
             <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic">{{item.label}}</button>
           </view>
         </view>
-        <view class="fieldLabel">身份<text class="fieldMeta">{{cloudTest?'仅审核':'同场可见'}}</text></view>
-        <input class="formInput" aria-label="身份，同场可见" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如产品设计、研究生" cursor-spacing="35"/>
+        <view class="fieldLabel">职业或身份<text class="fieldMeta">{{cloudTest?'仅审核':'同场可见'}}</text></view>
+        <input class="formInput" aria-label="{{cloudTest?'身份，仅审核':'身份，同场可见'}}" confirm-type="{{usingSample?'done':'next'}}" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如产品设计、研究生" cursor-spacing="35"/>
         <view class="fieldLabel bar">社交主页<text class="fieldMeta grow">不公开</text><button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'用示例'}}</button></view>
         <input class="formInput" data-key="profileLink" aria-label="社交主页，不公开" wx:if="{{!usingSample}}" focus="{{writing}}" bindblur="releaseField" bindinput="field" value="{{profileLink}}" placeholder="{{industry===reuse&&reuse?'沿用已核验主页':'小红书、LinkedIn 或脉脉链接'}}" maxlength="300" cursor-spacing="60"/>
         <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>示例主页</view>
         <view class="fieldMeta formNote">{{cloudTest?'测试链接将提交至云端':'仅供模拟核验，不保存链接'}}</view>
       </block>
       <block wx:else>
-        <view class="portrait">
-
+        <view class="portrait {{paper?'livePreview':''}}" wx:if="{{!paper||publicCard}}">
           <view class="row">
-            <image class="yourFace" src="{{photo&&(profileOnly||eventPhoto)?photo:'/assets/p'+persona+'.png'}}" mode="{{photo&&(profileOnly||eventPhoto)?'aspectFill':'aspectFit'}}"/>
+            <view class="previewFace">
+              <image class="yourFace" src="{{photo&&(profileOnly||eventPhoto)?photo:'/assets/p'+persona+'.png'}}" mode="{{photo&&(profileOnly||eventPhoto)?'aspectFill':'aspectFit'}}"/>
+              <image wx:if="{{paper}}" class="privacyMark" src="/assets/icons/{{photo&&eventPhoto?'eye':'lock'}}.svg"/>
+            </view>
             <view class="grow"><view class="h2">{{nick}}</view><view class="sub">{{industry}} · {{topics[0]}}</view></view>
-            <button wx:if="{{step===4}}" class="progressEnd" bindtap="editYear" aria-label="编辑资料"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
+            <button wx:if="{{step===4&&!paper}}" class="progressEnd" bindtap="editYear" aria-label="编辑资料"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
           </view>
           <view class="words">{{bio}}</view>
         </view>
@@ -68,10 +94,10 @@
           <button class="{{!eventPhoto?'picked':''}}" aria-pressed="{{!eventPhoto}}" data-mode="match" bindtap="visibility"><image src="/assets/icons/lock.svg"/>互选后可见</button>
           <button class="{{eventPhoto?'picked':''}}" aria-pressed="{{eventPhoto}}" data-mode="event" bindtap="visibility"><image src="/assets/icons/eye.svg"/>本场可见</button>
         </view>
-        <view class="sub yearHint">{{cloudTest?'请选示例图，仅供云端审核':profileOnly?'更换照片后，各场恢复互选后可见':eventPhoto?'仅本场确认参加的人可见真人照':'互选前显示虚拟头像'}}</view>
+        <view class="sub yearHint">{{cloudTest?'请选示例图，仅供云端审核':profileOnly?'更换照片后，各场恢复互选后可见':paper&&!publicCard?'照片只用于线上名片，不印在名牌上':eventPhoto?'仅本场确认参加的人可见真人照':paper?'互选前，大家看到的是你的 incho':'互选前显示虚拟头像'}}</view>
         <checkbox-group wx:if="{{step===3}}" bindchange="consent">
           <label class="consent"><view class="nativeChoice"><checkbox value="adult" checked="{{adult}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{adult?'checked':''}}"><image wx:if="{{adult}}" src="/assets/icons/check.svg"/></view>我已满 18 岁</label>
-          <label class="consent"><view class="nativeChoice"><checkbox value="ok" checked="{{consent}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{consent?'checked':''}}"><image wx:if="{{consent}}" src="/assets/icons/check.svg"/></view>{{cloudTest?'同意上传测试名片、照片和主页至云端审核':'同意模拟核验照片和主页，不作宣传'}}</label>
+          <label class="consent"><view class="nativeChoice"><checkbox value="ok" checked="{{consent}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{consent?'checked':''}}"><image wx:if="{{consent}}" src="/assets/icons/check.svg"/></view>{{cloudTest?(paper?'同意上传测试名片、称号、照片和主页至云端审核':'同意上传测试名片、照片和主页至云端审核'):'同意模拟核验照片和主页，不作宣传'}}</label>
         </checkbox-group>
         <view wx:elif="{{!profileOnly}}" class="linePick"><image class="toolIcon" src="/assets/icons/ticket.svg"/><view class="grow">{{event.title}}<view class="sub">{{event.time}} · {{event.area}}</view></view></view>
       </block>
@@ -86,7 +112,7 @@
   </block>
   <block wx:elif="{{step<0}}">
     <view class="welcomeTop">
-      <view wx:if="{{showDeck&&poster.year}}" class="brandName">InTune</view>
+      <view wx:if="{{showDeck&&poster.year}}" class="brandName">{{first.onsite?'下班去哪儿？':'InTune'}}</view>
       <button wx:else class="companion" bindtap="openCompanion" aria-label="打开我的 incho">
         <image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/>incho
       </button>
@@ -96,17 +122,26 @@
     <block wx:if="{{showDeck}}">
       <swiper class="welcomeDeck {{poster.year?'yearDeck':''}}" circular="{{deck.length>1}}" current="{{cardIndex}}" duration="315" easing-function="easeOutCubic" bindchange="swipeCard">
         <swiper-item wx:for="{{deck}}" wx:key="key">
-          <view wx:if="{{item.event&&poster.year}}" class="yearSlide {{first.cover.tone}}">
+          <view wx:if="{{item.event&&poster.year}}" class="yearSlide {{first.cover.tone}} {{first.onsite?'liveDeck':''}}">
             <button class="yearArt" bindtap="firstSheet" hover-class="sleeveDown" aria-label="{{first.title}}，{{first.tagline}}查看详情">
-              <image wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="scene" class="sleeveImage {{first.id===scene.id?'active':''}}" src="{{scene.photo}}" mode="aspectFill"/>
+              <image wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="scene" class="sleeveImage {{scene.id}} {{first.id===scene.id?'active':''}}" src="{{scene.photo}}" mode="aspectFill"/>
               <view class="sleeveTint"/>
+              <view wx:if="{{first.onsite}}" class="livePlace">{{first.city}} · {{first.area}}　限 {{first.capacity}} 人</view>
               <view class="coverCaption">
-                <view class="coverPlace">{{first.depositFen?first.tagline:first.date+' '+first.day+' · '+first.area}}</view>
+                <view wx:if="{{!first.onsite}}" class="coverPlace">{{first.depositFen?first.tagline:first.date+' '+first.day+' · '+first.area}}</view>
                 <view class="coverName">{{first.title}}</view>
+                <view wx:if="{{first.onsite}}" class="liveTagline">{{first.tagline}}</view>
               </view>
               <view class="coverDetails">详情<image class="chev" src="/assets/icons/next.svg"/></view>
             </button>
-            <button wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="slot" class="sessionPick {{first.id===slot.id?'highlight':''}}" aria-pressed="{{first.id===slot.id}}" data-id="{{slot.id}}" bindtap="selectSession">
+            <view wx:if="{{first.onsite}}" class="liveOptions">
+              <button wx:for="{{poster.sessions}}" wx:key="id" wx:for-item="slot" class="liveOption {{first.id===slot.id?'picked':''}}" aria-pressed="{{first.id===slot.id}}" data-id="{{slot.id}}" bindtap="selectSession">
+                <view class="bar"><text>{{slot.date}} · {{slot.day}}</text><view class="seal" wx:if="{{first.id===slot.id}}"><image src="/assets/icons/check.svg"/></view></view>
+                <view class="bar"><text>{{slot.short}}</text><text>{{slot.status||'¥'+slot.fee}}</text></view>
+                <view class="liveWhen">{{slot.area}} · {{slot.hours}}</view>
+              </button>
+            </view>
+            <button wx:for="{{poster.sessions}}" wx:if="{{!first.onsite}}" wx:key="id" wx:for-item="slot" class="sessionPick {{first.id===slot.id?'highlight':''}}" aria-pressed="{{first.id===slot.id}}" data-id="{{slot.id}}" bindtap="selectSession">
               <view class="when">{{slot.date}}<view>{{slot.day}}</view></view>
               <view class="grow"><view class="sessionTitle">{{slot.title}}<view class="seal" wx:if="{{first.id===slot.id}}"><image src="/assets/icons/check.svg"/></view></view>
                 <view class="sub">{{slot.area}} · {{slot.hours}}</view>
@@ -115,7 +150,7 @@
               <view class="price"><text wx:if="{{slot.depositFen&&!slot.status}}" class="sub">定金 </text>{{slot.status||'¥'+slot.fee}}<view wx:if="{{!slot.status}}" class="sub">{{slot.taken}} / {{slot.capacity}} 人</view></view>
             </button>
             <button class="primary wide yearJoin" bindtap="firstAction">{{poster.action}}</button>
-            <view class="yearHint sub">{{poster.ended?'本场已结束':poster.status?'查看本场安排':first.depositFen?'人工审核通过后，再付定金锁位':'审核通过后再付款'}}</view>
+            <view class="yearHint sub">{{poster.ended?'本场已结束':poster.status?'查看本场安排':first.onsite?first.includes+' · 审核后模拟付款':first.depositFen?'人工审核通过后，再付定金锁位':'审核通过后再付款'}}</view>
           </view>
           <view wx:else class="invitation {{index===cardIndex?'front':''}} {{item.event?'':'pastime'}}">
             <button wx:if="{{item.event}}" class="sleeve" bindtap="firstSheet" hover-class="sleeveDown" aria-label="查看{{first.title}}活动详情，{{poster.when}}，{{first.city}}{{first.area}}">

@@ -216,10 +216,6 @@
 .jade .yearArt .sleeveTint{background:linear-gradient(0deg,#09211fa6,transparent 49%),linear-gradient(36deg,#0c302c99,transparent 68%)}
 .jade .yearArt .sleeveLabel{background:#13383263}
 
-
-
-
-.yearCopy{margin-top:13px;font:500 14px/1.45 -apple-system,"PingFang SC",sans-serif;letter-spacing:0}
 .sessionPick{display:flex;align-items:center;text-align:left;gap:15px;background:var(--soft);border:1px solid transparent;border-radius:18px;width:100%;padding:clamp(10px,1.9vh,16px) 16px;font-weight:600;line-height:1.4}
 .sessionPick.highlight{border-color:#be6849;background:#fff5ee}
 .sessionPick .sub,.when view,.yearHint{font:400 12px/1.45 -apple-system,"PingFang SC",sans-serif;color:#746961}
@@ -245,38 +241,19 @@
 .loginSession{background:var(--tint);border-radius:18px;padding:12px;font-weight:600;margin-bottom:13px}
 .loginSession .sub{font-weight:400;margin-top:3px}
 .loginSession .small-image{width:58px;height:58px;border-radius:13px}
-.bioSlide{position:relative;display:flex;align-items:flex-end;overflow:hidden;border-radius:20px;height:clamp(104px,19vh,166px);padding:15px 20px;box-sizing:border-box;background:#493c35;color:white;margin-bottom:14px}
-.bioSlide view{position:relative;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bioSlide .sleeveTint{position:absolute;background:linear-gradient(transparent,#170d04cf)}
 .sessionName{display:flex;align-items:center;min-height:32px;font-size:13px;line-height:1.4;font-weight:560;color:var(--accent)}
-.yearEntry .signatureCard{background:var(--tint);border-radius:22px;box-shadow:0 6px 24px #37241008}
-.yearEntry .signatureBody:focus-within .signatureField{border-color:var(--accent)}
-.yearEntry .signatureField{border-color:var(--line)}
 .yearEntry .progress .back{background:var(--tint)}
 .yearEntry .progress .beats{position:absolute;left:50%;transform:translateX(-50%)}
 .yearEntry .beats .on,.topics .bubble.chosen{background:var(--accent)}
 .yearPane{flex:1;display:flex;justify-content:center;flex-direction:column;padding:12px 0 16px}
-.say,.linePick,.photoAdd{display:flex;align-items:center;gap:10px}
-.say{margin:0 0 18px;font-size:clamp(17px,5.2vw,23px);font-weight:610}
-.say .progressEnd{background:var(--leaf);border-radius:16px}
-.yearCover{width:100%;height:clamp(115px,28vh,260px);display:block}
-.yourLine{box-sizing:border-box;background:transparent;resize:none;width:100%;padding:15px 0;min-height:78px;line-height:1.6}
-.linePick,.work{padding:14px 16px;background:var(--tint);border-radius:18px;margin-top:14px;color:var(--night)}
+.linePick,.photoAdd{display:flex;align-items:center;gap:10px}
+.linePick{padding:14px 16px;background:var(--tint);border-radius:18px;margin-top:14px;color:var(--night)}
 .linePick{box-sizing:border-box;width:100%;text-align:left;font-size:14px;min-height:52px}
-.work{padding:12px 18px}
-.work view{font-size:14px;font-weight:550}
-.work text{font-weight:400;font-size:12px;margin-left:8px;color:var(--muted)}
-.work .bar{gap:0;margin-top:10px}
-.work input{width:100%;background:transparent;height:46px;font-size:15px;color:var(--ink)}
-.lineInfo{margin-top:14px;height:52px;font-size:12px;color:var(--muted);text-align:right}
-.work .sampleBadge{font-weight:500;color:var(--accent);height:46px}
-.work input:first-of-type{border-bottom:1px solid var(--line)}
 .linkSample{background:#fff;border-radius:22px;min-height:40px;font-size:13px;padding:9px 14px;color:var(--accent)}
 .topics{margin:4px 0 9px}
 .topics .float{width:calc(25% - 7px)}
 .topics .bubble{width:100%;border:0;padding:11px clamp(12px,4.4vw,20px)}
 .portrait{border-radius:22px;background:var(--tint);overflow:hidden}
-.portrait .yearCover{height:clamp(80px,17.5vh,162px)}
 .portrait .row{margin:10px 16px 0;position:relative}
 .portrait .h2{font:640 20px/1.35 -apple-system,"PingFang SC",sans-serif;margin:0}
 .yourFace{flex:none;width:68px;height:68px;border-radius:50%;background:#fff;border:3px solid var(--tint);margin-top:-31px}
@@ -304,12 +281,11 @@
 
  .price{font-size:15px}.when view{font-size:11px}
  .yearFoot,.yearFoot .framePick{height:30px;min-height:30px}
- .yearSlide .sleeveLabel{padding:5px 9px;top:12px}
  .yearEntry .sampleRow{gap:3px}
  .yearEntry .sample{padding:2px}
  .photoAdd{padding:0 8px;font-size:12px}
  .yearEntry .kind button{font-size:14px}
- .yearPane{padding:9px 0}.say{margin:0 0 10px}
+ .yearPane{padding:9px 0}
  .yearEntry .sampleRow,.yearEntry .kind{margin-top:8px}
  .yearEntry .consent{min-height:36px;font-size:12px}
  .yearHint{font-size:11px}.yourFace{width:52px;height:52px}
@@ -317,7 +293,7 @@
  .topics .bubble{font-size:13px;padding:9px 12px}
 }
 @media(prefers-reduced-motion:no-preference){
- .yearPane .signatureCard,.portrait,.work,.bioSlide,.seal,.sampleBadge{animation:appear .22s ease-out}
+ .portrait,.seal,.sampleBadge{animation:appear .22s ease-out}
  .yearArt .sleeveImage{transition:opacity .28s ease,transform .2s ease}
 
  .yearJoin{transition:background-color .22s ease}
@@ -326,21 +302,11 @@
  .sessionPick{transition:background .18s,border-color .18s}
 }
 
-@media(max-height:645px){.bioSlide{display:none}}
-@media(max-height:585px){
-
-
- .yearCopy{margin-top:6px}
-}
 @media(max-height:555px){
  .yearPane{padding:4px 0}
- .yearEntry .say .progressEnd,.yearEntry .say .peticon{width:30px;height:30px}
- .yearCover{height:94px}.portrait .yearCover{height:46px}
- .yourLine{padding:9px 0;min-height:54px}
  .yearEntry .kind button{min-height:36px}
  .yearEntry .consent{min-height:33px}
  .yearEntry .yearHint{margin:3px 0}
- .lineInfo{height:44px;margin-top:8px}
  .linePick{padding:11px 13px;min-height:44px;margin-top:8px}
 }
 
@@ -428,4 +394,112 @@
  .yearEntry .yearPane{padding:8px 0 12px}
  .fieldLabel{margin-top:10px}
  .yearEntry .portrait{margin-top:10px}
+}
+
+/* One palette carries from the invitation ticket to the printed badge. */
+.page.register .liveDeck,.page.register.paperForm{--ink:#2b231f;--accent:#ae3c27;--leaf:#fff2e7;--paper:#ffdfc2;--muted:#78665b;--tone-ink:var(--ink);--form-radius:15px}
+.page.register .liveDeck.jade,.page.register.paperForm.jade{--ink:#173c36;--accent:#236758;--leaf:#edf7f2;--paper:#d7efe6;--muted:#536c65}
+.register .liveDeck{gap:10px}
+.register .liveDeck .yearArt{border-radius:24px;margin:0}
+.liveDeck .sleeveImage.off26{width:120%;left:-20%}
+.liveDeck .yearArt .sleeveTint{background:linear-gradient(#180f062f,transparent 30%,#130c0840 55%,#150e09c7)}
+.livePlace,.liveDeck .coverDetails{position:absolute;display:flex;align-items:center;background:#170e0959;border:1px solid #ffffff40;border-radius:24px;font-size:12px;line-height:19px;padding:6px 12px;backdrop-filter:blur(12px)}
+.livePlace{left:15px;top:15px;background:#170e0980}
+.liveDeck .coverDetails{bottom:21px;right:15px;padding-right:9px}
+.liveDeck .coverName{font-size:clamp(32px,9.4vw,42px);letter-spacing:-1px;font-weight:670}
+.liveTagline{font-size:14px;margin-top:5px}
+.liveOptions{display:flex;gap:10px;margin:3px 0}
+.liveOption{flex:1;min-width:0;text-align:left;padding:14px;background:#f8f7f5;color:#5e544e;border:1px solid transparent;border-radius:17px;font-size:13px;font-variant-numeric:tabular-nums}
+.liveOption.picked{background:var(--leaf);border-color:var(--accent);color:var(--accent)}
+.liveOption .bar{gap:4px}
+.liveOption .bar+.bar{margin:7px 0 3px;font-weight:630;font-size:16px;color:var(--ink)}
+.liveOption .bar+.bar text+text{font-size:14px}
+.liveWhen{font-size:12px;white-space:nowrap}
+.register .yearSlide.liveDeck .yearJoin{border-radius:17px;min-height:52px}
+.liveDeck .yearArt .coverCaption{right:84px}
+.meter{height:3px;background:var(--leaf);border-radius:5px;overflow:hidden}
+.meter view{height:100%;background:var(--accent);border-radius:inherit}
+.paperStub{display:flex;align-items:center;gap:13px;position:relative;border-radius:18px;background:var(--paper);margin:12px 0 6px;padding:14px 17px}
+.paperMark{font-size:11px;letter-spacing:1px;font-weight:630;color:var(--accent)}
+.paperName{min-height:42px;line-height:1.35;width:100%;font-size:24px;font-weight:650;margin-top:5px;display:flex;align-items:center;word-break:break-all}
+.paperLine{font-size:15px;min-height:37px;width:100%;border-top:1px solid #5b321922}
+.inkHint{color:#6e5541;font-weight:480}
+.paperPet{flex:none;display:flex;border-left:1px dashed #5842334a;padding:12px 0 12px 12px}
+.paperPet image{width:58px;height:58px}
+.paperStub::before,.paperStub::after{position:absolute;content:"";height:14px;width:14px;border-radius:50%;right:79px;top:-7px;background:#fff}
+.paperStub::after{top:auto;bottom:-7px}
+.ideas,.flip,.ideas button{display:flex;align-items:center;gap:6px;font-size:13px}
+.flip{color:var(--accent);min-height:44px}
+.ideas image{width:20px;height:18px;filter:brightness(.8)}
+.ideas button{background:var(--tone-bg);border-radius:24px;min-height:36px;padding:0 13px}
+.ideas .picked,.paperForm .topics .bubble.chosen{color:var(--accent);background:var(--leaf);box-shadow:inset 0 0 0 1px var(--accent)}
+.paperForm .bioInput{height:94px}
+.paperForm .linkSample{background:var(--leaf);color:var(--accent);padding:0 12px;min-height:34px;text-decoration:none}
+.paperForm .exampleLine text{text-decoration:none;color:var(--accent)}
+.paperForm .bar .toolIcon{filter:grayscale(1)}
+.paperForm .sampleRow .photoAdd{background:var(--leaf);color:var(--accent)}
+.paperForm .kind{border-radius:18px}
+.paperForm .kind .picked{border-radius:14px}
+.paperForm .formActions button{border-radius:15px}
+.topicPet{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:16px;background:var(--leaf)}
+.topicPet image{width:36px;height:36px}
+.paperForm .formInput:focus-within{border-color:var(--accent);background:var(--leaf)}
+.paperForm .livePreview{margin-top:10px;border-radius:19px;background:linear-gradient(124deg,var(--paper),var(--leaf));color:var(--ink)}
+.livePreview .previewFace{position:relative;line-height:0}
+.livePreview .privacyMark{position:absolute;right:-3px;bottom:-2px;width:12px;height:12px;padding:4px;background:white;border-radius:50%;box-shadow:0 1px 5px #18110c12}
+.livePreview .words{line-height:1.5}
+.paperForm .livePreview .yourFace{width:54px;height:54px}
+.paperForm .kind .picked{box-shadow:0 1px 4px #37251413}
+.paperForm .sampleRow{display:flex;flex-wrap:nowrap}
+.paperForm .sampleRow .sample{padding:0;min-width:0;flex:0 1 44px}
+.paperForm .sampleRow .kicker,.paperForm .sampleRow .photoAdd{flex:none}
+.paperForm .sampleRow .sample image{height:clamp(32px,9vw,38px);width:clamp(32px,9vw,38px)}
+.paperForm .sample.isChosen{border-color:transparent}
+.paperForm .sample.isChosen image{box-shadow:0 0 0 2px white,0 0 0 3.5px var(--accent)}
+.paperForm .exampleLine{margin-top:5px;gap:9px;line-height:1.45}
+.paperForm .exampleLine text{border-radius:14px;font-size:12px;font-weight:600;padding:4px 10px;background:var(--leaf)}
+@media(min-height:690px){
+ .paperForm .fieldLabel{margin-top:clamp(20px,3.4vh,34px);margin-bottom:8px}
+ .paperForm .paperStub{margin-top:18px;padding-top:20px;padding-bottom:20px;margin-bottom:12px}
+ .paperForm .livePreview{margin:15px 0 5px;padding:5px}
+ .paperForm .yearHint{margin:12px 0 16px}
+ .paperForm .kind{margin-top:21px}
+ .paperForm .formInput.bioInput{height:clamp(98px,15vh,122px)}
+}
+@media(prefers-reduced-motion:no-preference){
+ .paperStub{animation:coverIn .25s ease-out}
+ .paperForm .topics .bubble.chosen,.ideas .picked{animation:pick .23s ease-out}
+ .liveOption{transition:background .2s,border-color .2s}
+ .meter view{transition:width .26s ease}
+}
+@media(max-width:354px),(max-height:650px){
+ .register .liveDeck{gap:6px}
+ .liveOption{font-size:12px;padding:9px 10px}
+ .liveTagline{font-size:12px}
+ .liveDeck .coverCaption{left:14px;bottom:14px}
+ .liveDeck .coverDetails{bottom:14px}
+ .paperStub{margin-top:6px;padding:10px 14px}
+ .paperStub::before,.paperStub::after{right:66px}
+ .paperPet image{width:48px;height:48px}
+ .ideas button{font-size:12px;padding:0 10px}
+ .paperName{font-size:21px}
+ .paperLine{font-size:14px}
+ .paperForm .sampleRow{margin-top:6px}
+ .paperForm .kind{margin-top:7px}
+ .paperForm .yearHint{margin:5px 0}
+ .paperForm .feeNote{margin-bottom:6px}
+ .paperForm .yearPane{padding:4px 0 8px}
+ .paperForm .consent{font-size:13px}
+ .paperForm .sampleRow .photoAdd{gap:4px;font-size:12px;padding:0 6px}
+ .paperForm .livePreview .yourFace{width:44px;height:44px}
+ .paperForm .livePreview .row{margin-top:10px}
+ .paperForm .livePreview .words{margin:7px 14px 11px}
+ .paperForm .livePreview{margin-top:6px}
+ .paperForm .paperPet{padding:6px 0 6px 12px}
+ .paperForm .bioInput{height:80px}
+ .paperForm .fieldLabel{margin-top:8px}
+}
+@media(max-width:366px){
+ .liveOption{padding:9px}
+ .liveWhen{font-size:11px}
 }

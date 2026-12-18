@@ -26,3 +26,14 @@
 .yearBill .sum .priceDue{font:650 23px/1.25 sans-serif;color:var(--accent,#ae4c2c)}
 .yearBill .benefit{text-align:center}
 @media(max-width:350px),(max-height:600px){.summary{gap:10px;margin-top:10px}.billPhoto{width:60px;height:70px}.summary .billDetail,.yearBill .benefit{font-size:12px}.yearBill .primary{margin-top:10px}}
+.onSiteBill .primary{background:var(--night,#30231e);border-radius:16px}
+.onSiteBill .summary{font-size:17px}
+.onSiteBill .summary .billPhoto{height:76px}
+.onSiteBill .summary .billDetail{overflow-wrap:anywhere}
+.onSiteBill .charges{margin:14px 0;background:linear-gradient(115deg,var(--tint,#fff4e9),var(--leaf,#fedabb))}
+.onSiteBill .methods{margin-top:7px}
+.onSiteBill .methods .billOption{background:transparent}
+.onSiteBill .methods .billOption:first-child{background:var(--soft,#f7f5f2);color:var(--ink)}
+.onSiteBill .paymentFail{color:#9b3c23}
+.onSiteBill .billInfo{flex:1;min-width:0}
+.onSiteBill .charges{margin-bottom:8px}

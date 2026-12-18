@@ -5,6 +5,24 @@ const booking=require('./booking')
 const {people}=require('./catalog')
 const {topicIn}=require('./outings')
 const sets={
+  // Last two flags opt into this session's photo and the on-site matcher, respectively.
+  off26:[
+    [5,'Leo','软件工程师','科技 音乐','白天写代码，晚上在小乐队打鼓。','哪首歌一响，你就觉得下班了？',false,true],
+    [9,'晚晴','杂志编辑','摄影 旅行','拍完一卷胶片再回家，每次都绕路。','你有一张舍不得删的照片吗？',true,true],
+    [13,'见川','建筑师','散步 摄影','喜欢绕远路，找胡同里还亮灯的小店。','你走过最有趣的夜路是哪条？',false,true],
+    [6,'小屿','交互设计','咖啡 科技','给独立咖啡店画地图，刚攒够二十家。','想给我的地图加一个坐标吗？',false,true],
+    [7,'柚子','字幕译者','阅读 创作','想把喜欢的电影台词做成冰箱贴。','最近有什么电影让你想二刷？',false,true],
+    [16,'舟舟','音乐老师','音乐 散步','把学生课间哼的旋律编成了一首歌。','你小时候最爱哼哪首歌？',true,true],
+    [8,'栗栗','陶艺师','创作 咖啡','给朋友捏了一套怎么放都不倒的茶杯。','你喜欢怎样的杯子？',false,false]
+  ],
+  tea26:[
+    [3,'小满','产品设计','咖啡 旅行','在大理拜师学泡茶，第一杯泡得像咖啡。','旅行时你喝过最特别的东西是什么？',false,true],
+    [4,'阿远','纪录片剪辑','摄影 散步','夕阳落在茶汤里的时候，拍到了小月亮。','你见过最美的倒影在哪里？',true,true],
+    [11,'丘丘','景观设计','散步 阅读','爱看旧地图，知道两棵藏在胡同里的古树。','散步时你会留意什么？',false,true],
+    [15,'鹿鸣','独立开发','科技 创作','想做一个会把茶叶舒展过程画出来的时钟。','你最想让哪个瞬间慢下来？',false,true],
+    [2,'南音','声音剪辑','音乐 旅行','采了一段山里的雨声，打算配着焙茶听。','你会带哪种声音回家？',false,true],
+    [18,'安树','插画师','创作 摄影','画了十二只猫，打算做一套茶席垫。','如果请猫来喝茶，你想点哪一壶？',true,false]
+  ],
   bar26:[
     [5,'Leo','AI 开发','科技 音乐','每天写代码，下班去听现场爵士。','你最想听哪首歌的现场版？'],
     [9,'Momo','品牌策划','摄影 旅行','出门带一卷胶片，喜欢老店的霓虹灯。','东四有哪块招牌最值得拍？',true],
@@ -23,16 +41,20 @@ const sets={
   ]
 }
 function roster(e){
-  return (sets[e?.id]||[]).map(([n,name,job,topics,story,opener,open],i)=>{
+  return (sets[e?.id]||[]).map(([n,name,job,topics,story,opener,open,here],i)=>{
     const base=people.find(p=>p.id===String(n))
-    return {id:e.id+'-'+n,eventId:e.id,name,job,story,opener,tags:topics.split(' '),open:!!open,
-      incho:base.incho,face:n===3?'/assets/10.jpg':n===4?'/assets/16.jpg':base.face,age:base.age,area:e.city+' · '+e.area,photos:[],meeting:opener,
-      quote:i%2?'好呀！那天我打算早到一会儿。':'很高兴认识你！你也是一个人来吗？'}
+    const face=e.onsite?base.face:n===3?'/assets/10.jpg':n===4?'/assets/16.jpg':base.face
+    const quote=e.onsite?(i%2?'好呀，我也想听听你的故事。':'好呀，那我们当面聊？'):
+      (i%2?'好呀！那天我打算早到一会儿。':'很高兴认识你！你也是一个人来吗？')
+    return {id:e.id+'-'+n,eventId:e.id,name,job,story,opener,tags:topics.split(' '),open:!!open,here,
+      incho:(e.id==='off26'&&({6:3,16:14})[n])||base.incho,
+      face,age:base.age,area:e.city+' · '+e.area,photos:[],meeting:opener,quote}
   })
 }
 function access(s,e){
   if(!launch.isLaunch(e)||!s.adult||!s.registered||s.timeChanges?.[e.id]?.pending)return ''
   const state=s.applications[e.id]
+  if(e.onsite&&(s.floor?.[e.id]?.ended||!launch.active(e)))return ''
   if(!['approved','arrived'].includes(state))return ''
   if(Date.now()>=e.end+(state==='arrived'?86400000:0))return ''
   if(booking.receipt(s,e.id))return 'full'
@@ -67,7 +89,8 @@ function cards(s,e,query=''){
     const photo=linked||p.open
     // Do not send private image paths or review data to the page.
     return {id:p.id,name:p.name,job:p.job,incho:p.incho,tags:p.tags,story:p.story,photo:photo?p.face:'',
-      liked,linked,reason:(common?'你们都喜欢'+common+'。':'')+'聊聊'+hook+'？',
+      ...(e.onsite&&s.applications[e.id]==='arrived'&&launch.active(e)?{here:!!p.here,common:common||''}:{}),
+      liked,linked,reason:(common?'你们都喜欢'+common+'。':'')+(e.onsite?p.opener:'聊聊'+hook+'？'),
       score:shared.length*4+(s.photoPreference&&p.tags.includes('摄影')?3:0)}
   }).sort((a,b)=>b.score-a.score)
   if(topic)list.sort((a,b)=>Number(b.tags.includes(topic))-Number(a.tags.includes(topic)))
@@ -84,7 +107,7 @@ function respond(s,e,id,action){
   if(action==='like'&&!likes[id]){
     likes[id]=true
     // Leo and Xiaoman have already opted in, regardless of the viewer's ranking.
-    if(id!=='bar26-5'&&id!=='spa26-3')return 'sent'
+    if(!['bar26-5','spa26-3','off26-5','tea26-3'].includes(id))return 'sent'
     action='return'
   }
   if(action!=='return'||!likes[id])return ''

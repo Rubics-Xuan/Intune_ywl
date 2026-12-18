@@ -9,7 +9,7 @@
   </view>
 </view>
 <block wx:if="{{tab==='matches'}}">
-  <view wx:for="{{matches}}" wx:key="id" class="matchCard {{item.event==='spa26'?'jade':''}}">
+  <view wx:for="{{matches}}" wx:key="id" class="matchCard {{item.event==='spa26'||item.event==='tea26'?'jade':''}}">
     <button wx:if="{{item.cover}}" class="pairEvent" data-id="{{item.event}}" bindtap="ticket" aria-label="{{item.place}} · {{item.pass}}">
       <image class="meetPhoto" src="{{item.photo}}" mode="aspectFill"/>
       <view class="bar"><view><text>{{item.date}}</text>{{item.place}}</view><view class="row"><image class="toolIcon" src="/assets/icons/ticket.svg"/>{{item.pass}}</view></view>

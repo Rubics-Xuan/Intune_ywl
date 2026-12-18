@@ -29,12 +29,15 @@ async function rebuildMedia() {
   const sharp = require('sharp')
   const images = [
     ['bar-night','design/year-end/bar-night.png',780],
+    ['tea-room','design/tea-room.png',740],
+    ['hutong','design/scenes/hutong.jpg',638],
+    ['photo-walk','design/scenes/photo-walk.jpg',608],
     ['spa-night','design/year-end/spa-night.png',780],
     ['shanghai', 'shanghai-map.png', 840, 600],
     ['beijing', 'maps/beijing.png', 691, 620],
     ['shenzhen', 'maps/shenzhen.png', 686, 620]
   ]
-  for (let i = 19; i <= 35; i++) images.push([String(i), 'portraits/' + i + '.jpg', 520])
+  for (let i = 19; i <= 35; i++) images.push([String(i), 'portraits/' + i + '.jpg', [31,32,34].includes(i)?422:520])
   for (const [name, original, width, height] of images) {
     const dest = path.join(root, 'assets', name + '.jpg')
     const source = sharp(path.join(repo, original))

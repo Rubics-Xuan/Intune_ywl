@@ -1,0 +1,11 @@
+<view wx:if="{{mutual.length}}" class="connections">
+  <view class="bar connectedHead" wx:if="{{recap}}"><text>{{night.id==='tea26'?'一起喝茶的朋友':'这一晚认识的人'}}</text><text class="sub">{{mutual.length}} 位</text></view>
+  <view wx:for="{{mutual}}" wx:key="id" class="row continueGuest">
+    <button class="row grow chatLink" data-id="{{item.id}}" bindtap="continueChat">
+      <image class="friendFace" src="{{item.photo}}" mode="aspectFill"/>
+      <view class="grow">{{item.name}}<view class="sub">{{item.topic}}</view></view>
+      <view class="row toChat">{{item.known?'接着聊':'打个招呼'}}<image class="chev" src="/assets/icons/next.svg"/></view>
+    </button>
+    <button wx:if="{{visit&&visit.step<3&&item.here}}" class="row toChat" data-id="{{item.id}}" bindtap="startClink">碰杯</button>
+  </view>
+</view>

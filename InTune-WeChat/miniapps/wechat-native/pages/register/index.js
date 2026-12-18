@@ -17,7 +17,7 @@ function featuredEvent(state){
 function invitation(first,s){
   if(!first)return null
   const status=store.admission(s,first),year=launch.isLaunch(first)
-  const sessions=year?launch.series.map(row=>{
+  const sessions=year?launch.sessions(first).map(row=>{
     const e=store.event(row.id,s)
     return {...e,status:store.admission(s,e)||(!launch.active(e)?'已结束':'')}
   }):[]
@@ -27,6 +27,25 @@ function invitation(first,s){
 }
 function topicPills(selected){
   return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map(label=>({label,on:selected.includes(label)}))
+}
+
+// Only use the guest's public intro and chosen interests for printed title ideas.
+function badgeIdeas(bio,topics){
+  const ideas=[]
+  for(const text of [topics.join(' '),bio]){
+    for(const [pattern,title] of [
+      [/胶片|拍照|摄影|街拍/,'胶片散步家'],[/旅行|旅游|远足/,'周末出逃家'],
+      [/音乐|歌|唱片|黑胶/,'歌单收藏家'],[/读|书/,'书店常客'],
+      [/咖啡|手冲/,'业余咖啡师'],[/散步|骑行/,'街角探险家'],
+      [/茶/,'泡茶学徒'],[/创作|写作|画画/,'灵感收集员'],[/科技|代码|AI/i,'好奇心玩家']
+    ])if(pattern.test(text))ideas.push(title)
+  }
+  return Array.from(new Set([...ideas,'日落收藏家','夜宵侦探'])).slice(0,2)
+}
+
+function sampleIntro(event){
+  if(event.onsite)return event.cover.tone==='jade'?'旅行回家后，喜欢泡壶茶整理照片。':'最近在用胶片机拍下班路上的小店。'
+  return event.short==='酒吧'?'最近在收集黑胶唱片。':event.opening
 }
 
 const {moments,welcomeCards:allCards}=require('../../data/openings')
@@ -84,20 +103,52 @@ Page({
       const editable=!r.closed&&['none','revision'].includes(r.status)
       this.setData({busy:false,cloudPanel:!editable,usingSample:false,step:editable?1:-1,version:r.version,
         cloudLabel:r.closed&&['none','revision'].includes(r.status)?'报名已结束':cloudSignup.labels[r.status],
-        nick:'',bio:'',photo:'',industry:'',profileLink:'',topics:[],picks:topicPills([]),adult:false,consent:false})
+        nick:'',bio:'',photo:'',industry:'',profileLink:'',topics:[],picks:topicPills([]),adult:false,consent:false,
+        badgeTitle:'',badgeIdeas:editable&&this.data.paper?badgeIdeas('',[]):[],persona:0,titleFocus:false,publicCard:false})
     }catch(err){
-      if(!this.disposed)this.setData({busy:false,error:cloudSignup.errors[err.message]||'连接失败，请重试或查询进度'})
+      if(!this.disposed)this.setData({record:null,busy:false,error:cloudSignup.errors[err.message]||'连接失败，请重试或查询进度'})
     }
   },
   onLoad(q = {}) {
     if(q.cloud==='1'){
       const event=launch.series.find(e=>e.id===q.event)||launch.feature
       this.setData({cloudTest:true,operator:q.review==='1',cloudPanel:true,seasonal:true,theme:'theme0',event,request:{total:event.fee},
-        cloudLabel:q.review==='1'?'主理人审核':'云端报名联调',line:event.opening,topics:[],picks:topicPills([]),industry:'',profileLink:''})
+        cloudLabel:q.review==='1'?'主理人审核':'云端报名联调',line:event.onsite?sampleIntro(event):event.opening,
+        paper:!!event.onsite,record:null,badgeTitle:'',badgeIdeas:[],topics:[],picks:topicPills([]),industry:'',profileLink:''})
       return
     }
     const s=store.snapshot(), explicitEdit=q.edit==='1'
     this.root=getCurrentPages().length===1
+    // Custom DevTools compile targets are isolated from real phone accounts.
+    if(this.root&&store.inRehearsal()&&q.floorDemo&&!s.registered){
+      const scene=launch.live.find(e=>e.id===q.floorDemo&&launch.active(e))
+      if(scene){
+        const guest={...s,registered:true,adult:true,name:'阿禾',avatar:'/assets/7.jpg',persona:4,
+          bio:'下班后随身带一台胶片机。',interest:'摄影',roles:['设计'],
+          proofs:{kind:'在职',selfie:'已通过',status:'已通过'},
+          yearProfile:{industry:'设计',topics:['摄影','旅行'],reviewed:true},
+          badgeTitles:{[scene.id]:'胶片散步家'}}
+        if(booking.apply(guest,scene)&&booking.review(guest,scene,'approved')&&
+          booking.checkout(guest,'ticket',scene,'微信支付')&&booking.arrive(guest,scene)){
+          store.save(guest)
+          this.setData({routing:true})
+          this.reopen()
+          return
+        }
+      }
+    }
+    // Keep a clean simulator build and explicit invitations independent of ticket recovery.
+    if(this.root&&!q.event&&!q.invite&&!q.season&&!q.preview&&!explicitEdit&&!store.inRehearsal()&&s.registered){
+      const tickets=launch.live.filter(e=>launch.active(e)&&['approved','arrived'].includes(s.applications[e.id])&&booking.receipt(s,e.id))
+      const resume=tickets.find(e=>e.id===s.currentEvent)||tickets.find(e=>s.applications[e.id]==='arrived')||tickets[0]
+      if(resume){
+        s.currentEvent=resume.id;s.openCircle=true
+        store.save(s)
+        this.setData({routing:true})
+        this.reopen()
+        return
+      }
+    }
     this.preview=q.preview==='1'
     const previous=getCurrentPages().slice(-2,-1)[0]?.route
     this.fromEvent=!!q.event&&previous==='pages/event/index'
@@ -193,7 +244,7 @@ Page({
     this.setData({...backdrop,loginOpen:true,loginId:id})
   },
   startYear(id,editing=false,profileOnly=false){
-    const s=store.snapshot(),event=profileOnly?launch.feature:store.event(id,s)
+    const s=store.snapshot(),event=profileOnly?launch.current(s)||launch.feature:store.event(id,s)
     if(!launch.isLaunch(event))return
     if(!profileOnly&&!s.applications[id]&&!launch.start(s,event)){this.done();return}
     const ready=booking.ready(s,event)
@@ -208,11 +259,15 @@ Page({
     const nick=draft?.nick??(s.registered?s.name:'')
     const bio=draft?.bio??s.bio
     const photo=draft?.photo??s.avatar??''
+    const paper=!!event.onsite&&!this.data.cloudTest
+    const badgeTitle=pending?.badgeTitle??(!profileOnly?s.badgeTitles?.[id]:null)??s.yearProfile?.badgeTitle??''
     // Keep private verification input off disk, including while resuming drafts.
+    this.manualLink=''
     this.savedOpening={nick:this.data.nick,bio:this.data.bio,photo:this.data.photo,persona:this.data.persona,
       consent:this.data.consent,proof:this.data.proof,selfie:this.data.selfie}
     this.setData({showExit:this.root,event,profileOnly,first:event,firstOpen:false,seasonal:true,showDeck:false,error:'',step,
-      line:event.short==='酒吧'?'最近在收集黑胶唱片。':event.opening,
+      paper,badgeTitle,badgeIdeas:paper?badgeIdeas(bio,topics):[],publicCard:paper&&step===3&&!profileOnly,titleFocus:false,
+      line:sampleIntro(event),
       usingSample:false,writing:false,nick,bio,industry,photo,topics,picks:topicPills(topics),persona:pending?.persona??s.persona,
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
       eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||''})
@@ -221,16 +276,18 @@ Page({
   },
   saveYear(){
     const d=this.data
-    if(d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
+    if(d.cloudTest||d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
     const s=store.snapshot()
     const {nick,bio,industry,topics,photo,persona,eventPhoto}=d
-    s.yearDrafts={...s.yearDrafts,[d.event.id]:{nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step}}
+    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step}
+    if(d.paper)draft.badgeTitle=d.badgeTitle
+    s.yearDrafts={...s.yearDrafts,[d.event.id]:draft}
     store.save(s)
   },
   yearBack(){
     const d=this.data
     if(d.step>1&&d.step<4){
-      this.setData({step:d.step-1,error:'',writing:false})
+      this.setData({step:d.step-1,error:'',writing:false,titleFocus:false})
       wx.pageScrollTo?.({scrollTop:0,duration:0})
       return
     }
@@ -239,24 +296,41 @@ Page({
     if(this.fromEvent||d.profileOnly){this.done();return}
     const s=store.snapshot()
     this.changed=false
+    this.manualLink=''
     this.setData({...this.savedOpening,step:-1,event:null,seasonal:false,showDeck:true,poster:invitation(d.first,s),error:'',profileLink:'',request:null})
   },
-  sampleLine(){this.setData({bio:this.data.line,error:''})},
-  nextField(){if(!this.data.usingSample||this.data.step===1)this.setData({writing:true})},
+  sampleLine(){
+    const {line,paper,topics}=this.data
+    this.setData({bio:line,error:'',...(paper?{badgeIdeas:badgeIdeas(line,topics)}:{})})
+  },
+  pickBadge(e){
+    const label=e.currentTarget.dataset.label
+    this.changed=true
+    this.setData({badgeTitle:this.data.badgeTitle===label?'':label})
+    this.playPet()
+  },
+  focusTitle(){this.setData({titleFocus:true})},
+  blurTitle(){this.setData({titleFocus:false})},
+  flipCard(){this.setData({publicCard:!this.data.publicCard})},
+  nextField(){
+    if(this.data.step===1||this.data.step===2&&!this.data.usingSample)this.setData({writing:true})
+  },
   releaseField(){if(this.data.writing)this.setData({writing:false})},
   sampleLink(){
     const usingSample=!this.data.usingSample
-    this.setData({usingSample,profileLink:usingSample?'https://www.xiaohongshu.com/user/profile/intune-demo':'',
+    if(usingSample)this.manualLink=this.data.profileLink
+    this.setData({usingSample,profileLink:usingSample?'https://www.xiaohongshu.com/user/profile/intune-demo':this.manualLink||'',
       writing:!usingSample,consent:false,error:''})
   },
   topic(e){
     const label=e.currentTarget.dataset.label,t=this.data.topics
     const topics=t.includes(label)?t.filter(x=>x!==label):t.concat(label)
-    this.setData({topics,picks:topicPills(topics),error:'',persona:this.data.edit?this.data.persona:personaFor(topics.join(' '))})
+    this.setData({topics,picks:topicPills(topics),error:'',persona:this.data.edit?this.data.persona:personaFor(topics.join(' ')),
+      ...(this.data.paper?{badgeIdeas:badgeIdeas(this.data.bio,topics)}:{})})
   },
   visibility(e){
     this.changed=true
-    this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',error:''})
+    this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',publicCard:!!this.data.paper,error:''})
   },
   yearValid(last){
     const d=this.data
@@ -295,9 +369,10 @@ Page({
     const kind=/在读|学生|研究生/.test(industry)?'学生':'在职'
     Object.assign(s,{name:d.nick.trim(),bio:d.bio.trim(),roles:[industry],adult:true,persona:d.persona,
       interest:topicIn(topics.join(' '))||topics[0],registered:true,avatar:d.photo,
-      yearProfile:{industry,topics,reviewed:true},
+      yearProfile:{industry,topics,reviewed:true,badgeTitle:d.paper?d.badgeTitle.trim():s.yearProfile?.badgeTitle||''},
       proofs:{kind,selfie:'已通过',status:'已通过'}})
     if(s.identity?.label!==(kind==='学生'?'在读':'在职'))s.identity={label:kind==='学生'?'在读':'在职',visible:false}
+    if(d.paper&&!d.profileOnly)s.badgeTitles={...s.badgeTitles,[id]:s.yearProfile.badgeTitle}
     if(!d.profileOnly){
       s.eventPhotos={...s.eventPhotos,[id]:d.eventPhoto}
       launch.stage(s,e,'verified')
@@ -310,6 +385,7 @@ Page({
     delete s.openingCard
     store.save(s)
     this.applied=true
+    this.manualLink=''
     this.setData({profileLink:''})
     this.done()
   },
@@ -446,6 +522,8 @@ Page({
     const patch={[key]:e.detail.value,error:'',inviteError:''}
     if(this.data.seasonal){
       if(key==='industry'||key==='profileLink')patch.consent=false
+      if(key==='badgeTitle')this.changed=true
+      if(key==='bio'&&this.data.paper)patch.badgeIdeas=badgeIdeas(patch.bio,this.data.topics)
       commit(this,patch)
     }else if(key==='custom'||key==='bio')this.bubbles(patch)
     else commit(this,patch)
@@ -553,7 +631,8 @@ Page({
   },
   changePhoto(photo){
     if(this.disposed)return
-    if(photo!==this.data.photo)this.setData({photo,selfie:false,consent:false,eventPhoto:!this.data.photo&&!!this.data.eventPhoto,error:''})
+    if(photo!==this.data.photo)this.setData({photo,selfie:false,consent:false,eventPhoto:!this.data.photo&&!!this.data.eventPhoto,error:'',
+      ...(this.data.paper&&!this.data.profileOnly&&!this.data.cloudTest?{publicCard:true}:{})})
   },
   keepPhoto(path){
     if(this.data.cloudTest||this.preview || store.inRehearsal()){this.changePhoto(path);return}
@@ -595,7 +674,8 @@ Page({
     if(d.seasonal){
       if(d.step===3){if(!this.leaving)this.submitYear();return}
       if(d.step<3&&this.yearValid(d.step)){
-        this.advance({step:d.step+1,error:'',writing:false})
+        this.advance({step:d.step+1,error:'',writing:false,titleFocus:false,
+          publicCard:d.step===2&&d.paper&&!d.cloudTest&&!d.profileOnly})
       }
       return
     }

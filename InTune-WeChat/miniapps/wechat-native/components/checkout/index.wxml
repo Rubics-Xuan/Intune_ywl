@@ -1,8 +1,8 @@
-<view wx:if="{{bill}}" class="checkout {{year?'yearBill':''}}">
+<view wx:if="{{bill}}" class="checkout {{year?'yearBill':''}} {{onsite?'onSiteBill':''}}">
   <view class="billhead"><text class="billCaption">{{bill.kind==='pro'?'会员订阅':'确认订单'}}</text><text>{{year?'内测 · 不扣款':'模拟结账'}}</text></view>
   <view wx:if="{{year}}" class="summary">
     <image class="billPhoto" src="{{photo}}" mode="aspectFill"/>
-    <view>{{bill.title}}<view class="billDetail">{{bill.detail}}</view><view class="billDetail">{{bill.depositFen?includes:'单人票 · 含'+includes}}</view></view>
+    <view class="billInfo">{{bill.title}}<view class="billDetail">{{bill.detail}}</view><view class="billDetail">{{bill.depositFen?includes:'单人票 · 含'+includes}}</view></view>
   </view>
   <block wx:else>
     <view class="billTitle">{{bill.title}}</view><view class="billDetail">{{bill.detail}}</view>
@@ -13,7 +13,7 @@
     <view class="chargeRow" wx:if="{{bill.invite}}"><text>邀请卡礼遇</text><text>−¥{{bill.invite}}</text></view>
     <view class="chargeRow sum"><text>{{bill.depositFen?'本场定金':'合计'}}</text><text class="priceDue">¥{{bill.total}}</text></view></view>
   <block wx:if="{{year}}">
-    <view class="benefit">{{retry?'支付未完成，席位保留期内可重试。':bill.depositFen?'仅限本场，付定金后可查看同场名片。':'付款后可进入同场互动，签到后开通 VIP。'}}</view>
+    <view class="benefit {{retry?'paymentFail':''}}" role="status">{{retry?(deadline?'支付未完成 · '+deadline:'支付未完成，席位保留期内可重试。'):onsite?'付款后生成入场码，签到前可退票。':bill.depositFen?'仅限本场，付定金后可查看同场名片。':'付款后可进入同场互动，签到后开通 VIP。'}}</view>
     <button class="primary wide" bindtap="confirm">{{retry?'重新模拟支付':bill.depositFen?'模拟支付定金':'模拟微信支付'}}</button>
     <view class="methods">
       <button class="billOption" bindtap="cancel">暂不付款</button>

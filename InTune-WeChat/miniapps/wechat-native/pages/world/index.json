@@ -1,6 +1,7 @@
 {
   "navigationStyle": "custom",
   "usingComponents": {
+    "ticket-qr": "/components/qr/index",
     "incho-edge": "/components/incho/index",
     "native-sheet": "/components/sheet/index",
     "chat-sheet": "/components/chat/index",

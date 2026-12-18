@@ -91,8 +91,9 @@ function checkout(ev,e,record=true){
   assert.equal(store.snapshot().orders.filter(o=>o.eventId===e.id&&o.status==='complete').length,1)
   assert.ok(ev.data.pass)
 }
-for(const e of launch.series){
-  const other=launch.series.find(x=>x.id!==e.id)
+// Exercise the original invitation links and deposit rules independently of the new floor tests.
+for(const e of launch.sessions(launch.feature)){
+  const other=launch.sessions(e).find(x=>x.id!==e.id)
   land('/pages/register/index')
   const browse=mount('pages/world')
   browse.switchSession(tap({id:e.id}))
@@ -439,9 +440,9 @@ action('cancel');assert.equal(chat.data.trips.length,0)
 assert.ok(!chat.data.messages.some(m=>m.trips?.length))
 say('好');assert.equal(chat.data.pay,false)
 chat.schedule();assert.equal(chat.data.pay,true)
-now=launch.feature.end+1;assert.equal(launch.current(store.snapshot()).id,'spa26')
+now=launch.feature.end+1;assert.equal(launch.current(store.snapshot()).id,'tea26')
 const next=land('/pages/register/index')
-assert.equal(next.data.first.id,'spa26')
+assert.equal(next.data.first.id,'tea26')
 assert.equal(next.data.poster.sessions[0].status,'已结束')
 next.selectSession(tap({id:'bar26'}))
 assert.ok(next.data.poster.ended)

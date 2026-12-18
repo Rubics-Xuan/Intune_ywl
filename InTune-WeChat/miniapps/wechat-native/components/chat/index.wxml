@@ -1,5 +1,5 @@
 <import src="../../templates/person.wxml"/>
-<native-sheet open="{{true}}" bindclose="close" title="{{peer.name}}">
+<native-sheet open="{{true}}" bindclose="close" title="{{peer.name||''}}">
   <perk-pass wx:if="{{benefit}}" benefit="{{benefit}}" bindback="hideBenefit"/>
   <mock-checkout wx:elif="{{checkingOut}}" kind="pro" bindpaid="paid" bindcancel="cancelCheckout"/>
   <view wx:elif="{{peer && cardOpen}}" class="{{eventTitle?'sharedPair':''}}">

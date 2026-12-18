@@ -16,6 +16,7 @@ async function request(action,d){
   const data={action,eventId:d.event.id}
   if(action==='review')Object.assign(data,{record:d.record._id,version:d.record.version,decision:d.decision})
   if(action==='submit'){
+    if(d.event.onsite)data.badgeTitle=d.badgeTitle?.trim()||''
     const {nick,bio,industry,topics,profileLink,adult,consent,version}=d
     Object.assign(data,{nick,bio,industry,topics,profileLink,adult,consent,version,photo:await photoData(d.photo)})
   }

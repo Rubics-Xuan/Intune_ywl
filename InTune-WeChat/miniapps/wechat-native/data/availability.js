@@ -7,7 +7,7 @@ const week={
   '深圳':{'7':'六日','11':'日','12':'六日','15':'六','16':'六日'}
 }
 function slots(id) {
-  if(/^(bar|spa)26-/.test(id))return {'周六':['10:00','15:00','17:00','19:00'],'周日':['15:00','17:00','19:00']}
+  if(/^(bar|spa|off|tea)26-/.test(id))return {'周六':['10:00','15:00','17:00','19:00'],'周日':['15:00','17:00','19:00']}
   const city=Object.keys(week).find(c=>week[c][id])
   const days=city?week[city][id]:''
   const result={}

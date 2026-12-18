@@ -20,13 +20,40 @@ const encore={
   intro:'在公共休息区碰面，喝茶、聊天，想泡汤就去。带好换洗衣物，泡汤区请勿拍照。',
   host:'先在一楼前台旁的茶桌集合，主理人会分发手牌。'
 }
-const series=[feature,encore]
+// Separate IDs keep the first two nights' deposits and photo grants isolated.
+const off={
+  id:'off26',onsite:true,short:'餐吧',title:'下班快乐',city:'北京',publicGuestIds:[],area:'三里屯',place:'Brunch 餐吧（示例）',
+  day:'周五',time:'12月25日 18:00',date:'12.25',hours:'18:00–21:00',
+  start:Date.parse('2026-12-25T18:00:00+08:00'),end:Date.parse('2026-12-25T21:00:00+08:00'),
+  photo:'/assets/bar-night.jpg',tags:['音乐','摄影','创作'],fee:149,capacity:30,taken:18,includes:'入场与指定饮品一杯',
+  cover:{tone:'amber',label:'下班快乐',lines:['Off','Duty']},
+  opening:'想给今天的下班路配一首什么歌？',tagline:'切回人类，来喝一杯。',
+  intro:'进门领一张自己的名牌。去窗边碰杯，或带上盲盒卡认识新朋友。座位随意，也有无酒精饮品。',
+  host:'在门口海报旁出示入场码，领取名牌。',
+  tables:['窗边 01 桌','唱片 02 桌','长廊 03 桌','吧台 04 桌'],
+  perks:[{item:'指定饮品一杯',terms:'吧台 · 可选无酒精饮品'},{item:'分享小食一份',terms:'吧台 · 出示名牌兑换'}]
+}
+const tea={
+  id:'tea26',onsite:true,short:'茶馆',title:'茶间漫游',city:'北京',publicGuestIds:[],area:'什刹海',place:'湖畔茶馆（示例）',
+  day:'周六',time:'12月26日 15:00',date:'12.26',hours:'15:00–18:00',
+  start:Date.parse('2026-12-26T15:00:00+08:00'),end:Date.parse('2026-12-26T18:00:00+08:00'),
+  photo:'/assets/tea-room.jpg',tags:['旅行','阅读','咖啡'],fee:199,capacity:12,taken:8,includes:'茶席与当季茶点',
+  cover:{tone:'jade',label:'围炉喝茶',lines:['Slow','Tea']},
+  opening:'想带哪本书来交换？',tagline:'围一桌热茶，慢慢认识。',
+  intro:'在湖边落座，开一壶热茶。和同桌聊聊最近的旅行，或交换一本读到一半的书。中途换桌也好。',
+  host:'在茶室入口出示入场码，找茶席旁的名牌架。',
+  tables:['听雨 01 桌','临窗 02 桌','望湖 03 桌'],
+  perks:[{item:'当季茶点一碟',terms:'茶席 · 凭名牌领取'},{item:'随行茶包一份',terms:'前台 · 离开前领取'}]
+}
+const live=[off,tea],previous=[feature,encore]
+const series=live.concat(previous)
+function sessions(e){return e?.onsite?live:previous}
 function isLaunch(e){return series.some(item=>item.id===e?.id)}
 function active(e=feature){return Date.now()<e.end}
 function current(s){
-  return series.find(e=>e.id===s.currentEvent && active(e)) || series.find(e=>active(e))
+  return series.find(e=>e.id===s.currentEvent && active(e)) || live.find(e=>active(e))
 }
-function canShow(s,e){return active(e)||!!s.applications[e.id]}
+function canShow(s,e){return (e.onsite&&active(e))||!!s.applications[e.id]}
 function source(s,e){return s.campaigns?.[e.id]}
 function stage(s,e,key,via){
   if(!isLaunch(e))return
@@ -49,7 +76,7 @@ function start(s,e){
 function share(s,e){
   s.outgoing=s.outgoing||{}
   if(!s.outgoing[e.id])s.outgoing[e.id]='r'+Array.from({length:12},()=>Math.floor(Math.random()*36).toString(36)).join('')
-  return {title:'年末下班 · '+e.date+' '+e.title+'，一起去吗？',imageUrl:e.photo,
+  return {title:(e.onsite?'':'年末下班 · ')+e.date+' '+e.title+'，一起去吗？',imageUrl:e.photo,
     path:'/pages/event/index?id='+e.id+'&via='+s.outgoing[e.id]}
 }
-module.exports={feature,encore,series,current,source,canShow,isLaunch,active,stage,start,share}
+module.exports={feature,encore,series,sessions,live,current,source,canShow,isLaunch,active,stage,start,share}

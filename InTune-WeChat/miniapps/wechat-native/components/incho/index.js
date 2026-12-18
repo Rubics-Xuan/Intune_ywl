@@ -1,4 +1,5 @@
 const circle=require('../../data/circle')
+const floor=require('../../data/floor')
 const launch=require('../../data/launch')
 const store=require('../../data/store')
 const commit=require('../../data/render')
@@ -28,6 +29,20 @@ Component({
       const s=store.snapshot(),peer=store.person(id,s)||null
       this.savedDraft=''
       commit(this,{...this.context(s),panel:typeof panel==='string'?panel:'assistant',peer,contact:null,history:[],draft:'',offered:false,editing:-1,anchor:'',learnedOpen:false})
+    },
+    onsiteHint(id){
+      const s=store.snapshot(), night=store.event(this.data.eventId,s)
+      const live=this.data.atCircle&&floor.view(s,night)
+      if(!live){this.open();return}
+      const person=id?live.people.find(p=>p.id===id):live.people[0]
+      this.open()
+      const task=live.step===1||live.step===2
+      const text=id&&person?'可以问问 '+person.name+'「'+person.reason.replace(/^你们都喜欢[^。]+。/,'')+'」':
+        task&&person?'找 '+person.name+' 试试。'+person.why:live.step===3?'三格集齐了。聊得来的人，在「匹配」里还能找到。':
+        live.step===0?'到'+live.table+'领卡就好，想坐哪儿都行。':'可以换一张，或者先歇一会儿。'
+      const show=person&&(task||id)
+      this.intros={id:night.id,wanted:'',seen:show?[person.id]:[]}
+      this.setData({history:[{who:'incho',text}],contact:show?{id:person.id,name:person.name,incho:person.incho}:null})
     },
     toggle(){
       const id=this.data.peerId
@@ -64,6 +79,7 @@ Component({
       const outing=!!this.data.peer || !!parsed.hour || !!parsed.period || parsed.stop || parsed.negative || !!day || !!topic || /想去|想拍|想听|找个|推荐|活动|去哪里/.test(raw)
       const night=store.event(this.data.eventId,s)
       const atEvent=!note&&!this.data.peer&&this.data.atCircle&&launch.isLaunch(night)
+      const live=atEvent&&floor.view(s,night)
       const more=atEvent&&this.intros?.id===night.id&&/换一?[个人位]|下一个|再来|还有谁|再推荐/.test(raw)
       const looking=atEvent&&(more||/谁|认识|找个人|打招呼|推荐个人|同场的[人朋友]/.test(raw))
       if(atEvent&&/入场码|入场券|出示门票|打开门票|签到码/.test(raw)&&circle.access(s,night)==='full'&&s.applications[night.id]==='approved'){
@@ -72,18 +88,24 @@ Component({
         return
       }
       patch.contact=null
-      if(looking){
+      if(live&&/领卡|桌号|哪桌|哪一桌|坐哪|名牌/.test(raw)){
+        answer='名牌在入口，去'+live.table+'拿任务卡，之后想坐哪儿都行。'
+      }else if(live&&/兑换|奖励|到店礼|领饮品/.test(raw)){
+        answer=live.gifts.map(g=>g.name+' · '+(g.used?'已兑换':g.locked?'连成一线后解锁':g.item+'，'+g.terms)).join('。')||'这场没有设置兑换。'
+      }else if(live&&!looking&&/bingo|任务|盲盒|盖章/i.test(raw)){
+        answer=live.task|| (live.step===3?'三格都集齐了，去看看你的 Bingo 礼吧。':'在 Bingo 台拆开盲盒，聊两件小事就能连成一线。')
+      }else if(looking){
         const wanted=topic||(/旅行|旅游|旅途/.test(raw)&&!parsed.negative?'旅行':'')||(more&&!parsed.negative?this.intros.wanted:'')
         if(!more||this.intros.wanted!==wanted)this.intros={id:night.id,wanted,seen:[]}
         const scope=circle.access(s,night)
-        const people=circle.cards(s,night,wanted).filter(p=>
+        const people=(live?live.people:circle.cards(s,night,wanted)).filter(p=>
           (!wanted||p.tags.includes(wanted))&&!p.tags.includes(parsed.excludedTopic)&&!this.intros.seen.includes(p.id))
         const person=people.find(p=>!p.liked&&!p.linked)||people[0]
         patch.offered=false
         if(person){
           this.intros.seen.push(person.id)
           patch.contact={name:person.name,incho:person.incho,id:person.id}
-          answer=person.name+'。'+person.reason
+          answer=person.name+'。'+(person.why||person.reason)
         }else if(!scope){
           answer='等这场开放同场名片，我再帮你找。'
         }else{

@@ -6,6 +6,9 @@
         <button wx:for="{{sessions}}" wx:key="id" class="switchTab {{item.selected?'chosen':''}}" data-id="{{item.id}}" bindtap="switchSession" hover-start-time="0" aria-label="{{item.date}} {{item.short}}场" aria-pressed="{{item.selected}}">{{item.short}}场</button>
       </view>
     </view>
+    <block wx:if="{{visit}}"><include src="./onsite.wxml"/></block>
+    <block wx:elif="{{recap}}"><include src="./recap.wxml"/></block>
+    <block wx:else>
     <button class="poolTicket {{!access?'tall':''}}" bindtap="showNightDetails" hover-start-time="0" aria-label="{{night.title}}，{{night.date}} {{night.day}}，{{night.area}}，{{night.hours}}，查看详情">
       <image wx:for="{{sessions}}" wx:key="id" class="frame {{item.selected?'onStage':''}}" src="{{item.photo}}" mode="aspectFill"/>
       <view class="poolFade"/>
@@ -28,15 +31,17 @@
         {{nextTitle}}<text wx:if="{{access==='preview'}}">¥{{roomPrice}}</text>
       </button>
     </view>
+    <view wx:if="{{night.onsite && stage==='approved' && access==='full'}}" class="floorSoon">签到后开启 Bingo 台与现场匹配器</view>
+    </block>
     <view wx:if="{{access==='preview'}}" class="topicPreview">
       <view class="poolHeading">本场话题</view>
       <view class="circleTopics"><text wx:for="{{night.tags}}" wx:key="*this">{{item}}</text></view>
       <view class="topicPrompt">{{night.opening}}</view>
       <view class="sub">确认参加后可看同场名片，互选后可私聊。</view>
     </view>
-    <block wx:elif="{{access==='full'}}">
+    <block wx:elif="{{access==='full'&&!recap}}">
       <view class="poolHeading">
-        <text>同场名片</text><view class="samplePill">内测 · {{night.taken+1}} / {{night.capacity}} 人</view>
+        <text>同场名片</text><view class="samplePill">{{night.onsite?'报名':'内测'}} · {{night.taken+1}} / {{night.capacity}} 人</view>
       </view>
       <view class="circleGrid">
         <button wx:for="{{roster}}" wx:key="id" data-id="{{item.id}}" class="circleCard {{item.linked||item.liked?'marked':''}}" hover-start-time="0" bindtap="meet" aria-label="看{{item.name}}的名片">
@@ -49,14 +54,14 @@
           <view class="circleTopics"><text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text></view>
         </button>
       </view>
-      <view wx:if="{{notice&&focus.liked&&!sheet}}" class="notice bar" role="status"><text>已向 {{focus.name}} 表达兴趣</text><button data-action="cancel" bindtap="react">撤回</button></view>
+      <view wx:if="{{notice&&focus.liked&&!sheet&&lane!=='match'}}" class="notice bar" role="status"><text>已向 {{focus.name}} 表达兴趣</text><button data-action="cancel" bindtap="react">撤回</button></view>
       <view class="quietPool">{{roster.length?'只展示自愿公开的同场名片':'还没有公开的同场名片'}}</view>
-      <button wx:if="{{featuredGuest}}" class="quietHelp" bindtap="suggestGuest">帮我找兴趣相近的人</button>
+      <button wx:if="{{featuredGuest&&!visit}}" class="quietHelp" bindtap="suggestGuest">帮我找兴趣相近的人</button>
     </block>
-    <block wx:else>
+    <block wx:elif="{{!recap}}">
       <view class="quietPool">{{paused?'请先确认新的活动时间':stage==='arrived'?'同场名册已收起，互选的朋友在「匹配」里':'确认参加后可看同场名片，互选后可私聊。'}}</view>
     </block>
-    <button class="exploreLink" bindtap="explore">浏览更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
+    <button wx:if="{{!recap||!nightLive}}" class="exploreLink" bindtap="explore">浏览更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
   </block>
   <block wx:else>
   <view class="switcher tabHead">
@@ -217,11 +222,31 @@
    <view class="pairPics"><image class="myCircle" src="{{myFace}}" mode="aspectFill"/><image class="theirCircle" src="{{pair.photo}}" mode="aspectFill"/><image class="between" src="/assets/icons/twinkle.svg" mode="aspectFit"/></view>
    <view class="pairLine">现在可以看到彼此的照片</view>
    <view class="pairQuote">{{pair.reason}}</view>
-   <button class="matchGo" bindtap="matches">打个招呼</button>
+   <view class="row pairOptions">
+     <button class="matchGo" bindtap="matches">打个招呼</button>
+     <button wx:if="{{pair.here&&visit&&visit.step<3}}" class="matchGo" data-id="{{pair.id}}" bindtap="startClink">见面碰杯</button>
+   </view>
    <button class="matchLater" bindtap="dismissPair">继续逛逛</button>
  </view>
  <native-sheet open="{{!!sheet}}" bindclose="close">
- <block wx:if="{{sheet==='person' && focus}}">
+ <block wx:if="{{sheet==='reward' && gift}}">
+   <view class="claimPanel">
+     <view class="sub">{{night.title}} · {{gift.name}}</view>
+     <view class="h2">{{gift.item}}</view>
+     <block wx:if="{{!gift.used&&gift.code}}">
+       <ticket-qr value="{{'INTUNE.D:G:'+night.id+':'+gift.code}}"/>
+       <view class="rewardNumber">{{gift.code}}</view>
+       <view class="sub">{{gift.terms}} · 限本场使用一次</view>
+       <button class="primary wide claimPrize" bindtap="redeemGift">模拟店员核销</button>
+       <view class="giftState">演示码 · 不可用于实际兑换</view>
+     </block>
+     <block wx:else>
+       <view class="rewardDone">✓ 已兑换</view>
+       <button class="primary wide" bindtap="close">回到现场</button>
+     </block>
+   </view>
+ </block>
+ <block wx:elif="{{sheet==='person' && focus}}">
    <view class="meetHead">
      <image class="meetPic {{focus.photo?'picOn':''}}" src="{{focus.photo||'/assets/tap'+focus.incho+'.png'}}" mode="{{focus.photo?'aspectFill':'aspectFit'}}"/>
      <view class="grow"><view class="meetName">{{focus.name}}</view><view class="meetTags">{{focus.job}} · {{night.short}}场</view></view>
@@ -262,4 +287,4 @@
    <view class="sampleNote">示例名片</view>
  </block>
  <mock-checkout wx:elif="{{sheet==='pro'}}" kind="pro" bindpaid="paid" bindcancel="close"/></native-sheet>
- <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/><incho-edge wx:if="{{!threadId&&!pair}}" at-circle="{{showNight}}" bindticket="showNightTicket" bindguest="agentGuest" bindtalk="openThread" id="agent" bindupdate="refresh" bindouting="agentOuting" event-id="{{(showNight?night.id:feature.id)||''}}" peer-id="{{(showNight?'':deckOpen?(matched.id||peer.id):expanded)||''}}" persona="{{persona}}"/></view>
+ <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/><incho-edge wx:if="{{!threadId&&!pair}}" at-circle="{{showNight&&!recap}}" bindticket="showNightTicket" bindguest="agentGuest" bindtalk="openThread" id="agent" bindupdate="refresh" bindouting="agentOuting" event-id="{{(showNight?night.id:feature.id)||''}}" peer-id="{{(showNight?'':deckOpen?(matched.id||peer.id):expanded)||''}}" persona="{{persona}}"/></view>

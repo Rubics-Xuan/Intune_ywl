@@ -2,12 +2,12 @@ const store = require('../../data/store')
 const booking = require('../../data/booking')
 const launch = require('../../data/launch')
 Component({
-  properties:{kind:String, eventId:String},
+  properties:{kind:String, eventId:String, deadline:String},
   data:{method:'微信支付', methods:['微信支付','支付宝']},
   lifetimes:{
     attached(){
       const state=store.snapshot(),event=store.event(this.data.eventId,state)
-      this.setData({bill:booking.quote(state,this.data.kind,event),year:launch.isLaunch(event),includes:event?.includes||'',photo:event?.photo||''})
+      this.setData({bill:booking.quote(state,this.data.kind,event),year:launch.isLaunch(event),onsite:!!event?.onsite,includes:event?.includes||'',photo:event?.photo||''})
     },
     detached(){this.dismissed=true}
   },

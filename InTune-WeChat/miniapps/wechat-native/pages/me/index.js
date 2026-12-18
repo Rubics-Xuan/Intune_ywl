@@ -20,6 +20,7 @@ Page({
   refresh(){
     const s=store.snapshot(),source=store.person(s.memorySource,s)
     const programs=store.events(s).filter(e=>s.applications[e.id]).map(e=>({...e,status:store.admission(s,e),
+      onFloor:e.onsite&&launch.active(e)&&s.applications[e.id]==='arrived'&&!s.floor?.[e.id]?.ended,
       canPay:launch.isLaunch(e)&&launch.active(e)&&!s.recaps?.[e.id]&&!s.timeChanges?.[e.id]?.pending&&
         booking.needsTicket(s,e)&&circle.access(s,e)==='preview',
       showPass:launch.isLaunch(e)&&launch.active(e)&&s.applications[e.id]==='approved'&&
@@ -42,7 +43,7 @@ Page({
       }
     }
     const fastEntry=programs.find(p=>p.showPass && p.id===activeSite)||programs.find(p=>p.showPass)
-    const homeSite=shops.find(shop=>shop.id===s.vip?.eventId)||shops[0]
+    const homeSite=shops.find(shop=>shop.id===s.vip?.eventId)||null
     commit(this,{fastEntry:fastEntry||null,homeSite,relay:relay||null,sessions,preview:preview||null,showPhoto:!!s.eventPhotos?.[preview?.id],
       vip:s.vip||null,origin:store.event(s.vip?.eventId)?.title||'',shops,pairs,topics:s.yearProfile?.topics||[],
       orders,nextEvent:nextEvent||null,pending:!!nextEvent,publicLine:s.bio||s.roles.join(' · '),inviteCode:booking.internalCode,expires:s.pro?new Date(s.proUntil).toLocaleDateString():'',theme:store.theme(s),name:s.name,initial:s.name.slice(0,1),bio:s.bio,city:s.city,avatar:s.avatar||'',registered:s.registered,openingCard:!!s.openingCard,roles:s.roles,
@@ -71,6 +72,7 @@ Page({
   },
   showCode(e){
     const {site,index}=e.currentTarget.dataset
+    if(!site&&index==null){this.wallet();return}
     const benefit=site?{site}:this.data.pairs[index]
     if(venue.pass(store.snapshot(),benefit))this.setData({benefit,sheet:'code'})
   },
@@ -112,7 +114,14 @@ Page({
   previewProfile(e){if(this.data.registered)this.open(e);else this.register()},
   checkout(e){wx.navigateTo({url:'/pages/event/index?id='+e.currentTarget.dataset.id+'&checkout=1'})},
   memory(){this.close();this.selectComponent('#agent').open('notes')},
-  openEvent(e){wx.navigateTo({url:'/pages/event/index?id='+e.currentTarget.dataset.id})},
+  openEvent(e){
+    const id=e.currentTarget.dataset.id,s=store.snapshot()
+    if(store.event(id,s)?.onsite&&s.applications[id]==='arrived'&&s.floor?.[id]){
+      s.currentEvent=id;s.openCircle=true;store.save(s)
+      this.world();return
+    }
+    wx.navigateTo({url:'/pages/event/index?id='+id})
+  },
   openThread(e){this.setData({threadId:e.detail.id||e.currentTarget.dataset.id})},
   closeThread(){this.setData({threadId:''});this.refresh()},
   // A separate in-memory trial for the simulator, never the device store.

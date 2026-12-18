@@ -42,7 +42,7 @@ Page({
         const event=store.event(t.eventId,s),draft=store.draft(id)
         if(!event)return null
         matches.push({id,updated:t.updated,name:p.name,face:p.face,job:p.job,story:p.story,
-          place:event.title,photo:event.photo,date:event.date,pass:s.applications[event.id]==='arrived'?'票根':s.timeChanges?.[event.id]?.pending?'确认改期':circle.access(s,event)==='full'?'入场码':'活动详情',
+          place:event.title,photo:event.photo,date:event.date,pass:s.applications[event.id]==='arrived'?(event.onsite&&event.end>Date.now()&&!s.floor?.[event.id]?.ended?'回到现场':'票根'):s.timeChanges?.[event.id]?.pending?'确认改期':circle.access(s,event)==='full'?'入场码':'活动详情',
           event:event.id,duo:shops.find(p=>p.id===event.id)?.duo,
           tags:p.tags.join(' · '),draft:!!draft&&draft!==t.opener,
           opener:draft||(!t.messages.length?t.opener:'')})
@@ -54,6 +54,10 @@ Page({
         preview:store.draft(id)?'［草稿］'+store.draft(id):t.date==='confirmed' && t.messages.length===(t.confirmedAtMessage??t.trips?.[t.trips.length-1]?.after)?'约好了 · '+t.when+' · '+t.where:last?last.text:t.eventId?'已互选，打个招呼吧':t.context?'同场 · '+t.context.title:p.quote}
     }).filter(Boolean)
     matches.sort((a,b)=>Number(b.id===this.focus)-Number(a.id===this.focus)||b.updated-a.updated)
+    // Group by the most recent match in each session so every portrait sits
+    // under the correct event, even when recent conversations interleave.
+    const order=[...new Set(matches.map(m=>m.event))]
+    matches.sort((a,b)=>order.indexOf(a.event)-order.indexOf(b.event))
     const shown=new Set()
     for(const m of matches){
       m.cover=!shown.has(m.event)
@@ -117,6 +121,11 @@ Page({
   closeThread(){this.render(store.snapshot(),{threadId:''})},
   ticket(e){
     const id=e.currentTarget.dataset.id
+    if(this.data.matches.some(m=>m.event===id&&(m.pass==='回到现场'||m.pass==='票根'&&store.event(id)?.onsite))){
+      const s=store.snapshot()
+      s.currentEvent=id;s.openCircle=true;store.save(s)
+      this.world();return
+    }
     const ticket=this.data.matches.some(m=>m.event===id&&m.pass==='入场码')
     wx.navigateTo({url:'/pages/event/index?id='+id+(ticket?'&pass=1':'')})
   },

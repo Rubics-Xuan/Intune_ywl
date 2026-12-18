@@ -75,7 +75,9 @@
 .sharedPair .photoPair,.sharedPair .personHeading text,.sharedPair .personSheet>.sub,.sharedPair .personLine:last-child{display:none}
 
 .inbox .meeting,.inbox .firstHello{background:none;box-shadow:none;padding:10vh 12px 16px;text-align:center}
-.inbox .matchCard{--match:var(--ink);--wash:var(--soft);padding:16px 0 20px;border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.inbox .matchCard{border-radius:20px}
+.inbox .matchCard .matchPhoto{width:64px;height:64px}
+.inbox .matchCard .actions{margin-bottom:0}
 .inbox .matchCard .actions button,.inbox .meeting .actions button,.inbox .meeting .primary{border-radius:12px}
 .morePeople,.browseBack{display:flex;align-items:center;min-height:44px;gap:8px;font-size:15px}
 .morePeople{justify-content:center;color:var(--muted);margin:8px auto}

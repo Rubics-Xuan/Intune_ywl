@@ -1,0 +1,25 @@
+<view class="onsite endScene">
+  <button class="namePass keepsake" bindtap="showNightDetails" aria-label="查看{{night.title}}纪念票">
+    <view class="keepsakeArt">
+      <image src="{{night.photo}}" class="frame" mode="aspectFill"/>
+      <view class="memoryTint"/>
+      <view class="memoryTop bar"><text>{{night.date}}　{{night.day}}</text><text class="stampEnd">已下班</text></view>
+      <view class="memoryPlace"><view>{{night.title}}</view>{{night.area}} · {{night.hours}}</view>
+    </view>
+    <view class="perforation"/>
+    <view class="stubBody row">
+      <view class="grow">
+        <view class="badgeMeta">纪念票根 <text>N° {{keepsake.num}}</text></view>
+        <view class="stubName">{{keepsake.name}}</view>
+        <view class="stubLabel" wx:if="{{keepsake.title}}">{{keepsake.title}}</view>
+      </view>
+      <view class="memoInk">
+        <image class="memoArt" src="/assets/icons/{{night.id==='tea26'?'teacup':'cheers'}}.svg" mode="aspectFit"/>
+        <text wx:if="{{keepsake.step===3}}">BINGO</text>
+      </view>
+    </view>
+  </button>
+  <include src="./friends.wxml"/>
+  <button class="memberVisit row" bindtap="toMember"><image class="toolIcon" src="/assets/icons/pass.svg"/><text class="grow">同频会员</text>会员权益<image class="chev" src="/assets/icons/next.svg"/></button>
+  <button wx:if="{{nightLive}}" class="resumePlay" bindtap="afterParty"><image class="toolIcon" src="/assets/icons/refresh.svg"/>回到现场演练</button>
+</view>
