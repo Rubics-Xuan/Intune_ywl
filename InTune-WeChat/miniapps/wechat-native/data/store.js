@@ -94,6 +94,8 @@ function events(state) {
 }
 function person(id,state) {
   if(mode()!=='empty' && /^(bar|spa|off|tea)26-/.test(id))return circle.contact(state||snapshot(),id)
+  const snap=state||snapshot()
+  for(const group of Object.values(snap.liveContacts||{}))if(group[id])return group[id]
   return people().find(item => item.id === id)
 }
 function event(id,state) { return events(state).find(item => item.id === id) }

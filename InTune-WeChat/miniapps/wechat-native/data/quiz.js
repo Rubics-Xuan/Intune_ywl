@@ -1,6 +1,6 @@
 // Adaptive scenario quiz: intent split -> energy -> pace -> follow-up -> interests + inline follow-ups.
 const interests = [
-  { v: 'wine', t: '小酌微醺', topic: '咖啡', want: '探店', sub: { title: '喝酒偏好', opts: [{ v: 'tipsy', t: '微醺即停', tag: '微醺即停' }, { v: 'whisky', t: '精酿 / 威士忌', tag: '品鉴派' }, { v: 'na', t: '无酒精饮品', tag: '无酒精友好' }] } },
+  { v: 'wine', t: '咖啡 / 小酌', topic: '咖啡', want: '探店', sub: { title: '平时更常喝什么？', opts: [{ v: 'tipsy', t: '微醺即停', tag: '微醺即停' }, { v: 'whisky', t: '精酿 / 威士忌', tag: '品鉴派' }, { v: 'brew', t: '手冲咖啡', tag: '手冲咖啡' }, { v: 'na', t: '无酒精饮品', tag: '无酒精友好' }] } },
   { v: 'live', t: 'Livehouse 现场', topic: '音乐', want: '换歌单', sub: { title: '喜欢的音乐类型', opts: [{ v: 'indie', t: '独立 / 摇滚', tag: '独立摇滚' }, { v: 'rnb', t: 'R&B / 爵士', tag: 'R&B爵士' }, { v: 'pop', t: '华语流行', tag: '华语流行' }] } },
   { v: 'art', t: '看展 / 逛书店', topic: '阅读', want: '看展', tag: '看展书店' },
   { v: 'walk', t: '散步 / Citywalk', topic: '散步', want: '徒步', tag: 'Citywalk' },
@@ -96,7 +96,7 @@ function buildBio(ans) {
   const ints = (ans.interests || []).map(v => {
     const it = interests.find(x => x.v === v)
     const sub = it?.sub?.opts.find(x => x.v === ans['sub_' + v])
-    return sub ? (v === 'wine' ? '小酌' + sub.t : v === 'live' ? sub.t + '现场' : sub.t) : it.t
+    return sub ? (v === 'live' ? sub.t + '现场' : sub.t) : it.t
   }).join('和')
   return (e + '的' + p + (ints ? '，喜欢' + ints : '') + (f ? '，' + f + '。' : '。')).slice(0, 70)
 }

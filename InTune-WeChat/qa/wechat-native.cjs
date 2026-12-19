@@ -295,12 +295,9 @@ console.log('PASS shared activity, invalid link recovery, late discount, return 
   assert.equal(profile.data.proposal,'');profile.extract();profile.accept()
   profile.save();assert.match(profile.data.error,/年龄/)
   Object.assign(profile.data,{age:28,gender:'女',seeks:'男',interest:'摄影'})
-  const origSwitch=wx.switchTab,origPages=global.getCurrentPages
-  global.getCurrentPages=()=>[home];wx.switchTab=o=>{origSwitch(o);o.success?.()}
-  profile.save();wx.switchTab=origSwitch;global.getCurrentPages=origPages
-  assert.equal(lastRoute,'/pages/world/index');assert.ok(home.data.deckOpen)
-  assert.ok(home.data.peer && home.data.cards.every(p=>p.gender==='男'))
-  assert.equal(home.focusId,undefined)
+  profile.save()
+  assert.equal(lastRoute,'back')
+  assert.equal(store.snapshot().dateCard.seeks,'男')
   store.startConversation(id)
   const talk=widget('chat',{peerId:id})
   talk.opener();assert.ok(talk.data.draft);assert.equal(store.snapshot().threads[id].messages.length,0)

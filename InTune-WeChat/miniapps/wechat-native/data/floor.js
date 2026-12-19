@@ -140,6 +140,8 @@ function verify(s,e,index,guestId,code){
   const hadLine=winning(marksOf(row))>=0
   row.solved[+index]=guestId
   row.toasts={...row.toasts,[+index]:{id:guestId,label:rule.label}}
+  if(!s.threads[guestId])s.threads[guestId]={updated:Date.now(),messages:[],date:'',opener:p.opener,eventId:e.id,viaCode:true}
+  delete s.hidden?.[guestId]
   syncStep(row)
   const marks=marksOf(row)
   return marks.length===9?'full':!hadLine&&winning(marks)>=0?'bingo':'ok'

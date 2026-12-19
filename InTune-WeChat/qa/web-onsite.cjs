@@ -74,14 +74,14 @@ async function run() {
     const css = await fetch(base + '/style.css').then(r => r.text())
     const indexHtml = await fetch(base + '/').then(r => r.text())
     assert.match(indexHtml, /<header class="top"><span class="logo">InTune<em>同频<\/em><\/span>/)
-    for (const stale of ['下班后的三小时', '15 秒看懂今晚怎么玩', '先领第 1 杯', '进入今晚现场', '>?</span>玩法']) {
+    for (const stale of ['下班后的三小时', '15 秒看懂今晚怎么玩', '先领第 1 杯', '进入今晚现场', '>?</span>玩法', '歇会儿']) {
       assert.ok(!appJs.includes(stale), `stale copy should be removed: ${stale}`)
     }
     for (const copy of [
-      '第一杯已含在套餐里', '向吧台出示到店礼即可领取',
+      '第一杯已含在套餐里', '出示到店礼即可领取',
       '换同频码，点亮九宫格', '找到符合题目的朋友，输入 TA 的 4 位同频码',
-      '连线赢第二杯', '任意连成一线得第二杯饮品，九格全满得双人同行券',
-      '下一页', '去领第一杯', '<span class="guideQ">?</span>指南'
+      '连线赢第二杯', '任意连成一线得', '九格全满得',
+      '下一页', '去领第一杯', '到店茶点已备好', '连线赢随行茶包', '去领茶点', '<span class="guideQ">?</span>指南'
     ]) assert.ok(appJs.includes(copy), `missing copy: ${copy}`)
     for (const anim of ['gScenePlay', 'gDotPlay', 'gFill', '15s infinite', 'guideFill']) {
       assert.ok(!css.includes(anim), `auto-carousel CSS should be removed: ${anim}`)
@@ -103,6 +103,7 @@ async function run() {
           removeItem: k => storage.delete(k)
         },
         document: { getElementById: el },
+        confirm: () => true,
         fetch: (p, opts) => fetch(base + p, opts)
       }
       vm.createContext(sandbox)

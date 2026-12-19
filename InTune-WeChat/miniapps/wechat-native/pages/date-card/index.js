@@ -38,6 +38,6 @@ Page({
       !gender?'请选择自己的性别。':!seeks?'请选择希望认识的人。':!interest?'选一个想分享的兴趣。':''
     if(error){this.setData({error});return}
     const s=store.snapshot();s.dateCard={age,gender,seeks,interest,story:story.trim(),meeting:meeting.trim()};s.interest=interest;s.adult=true
-    store.save(s);wx.switchTab({url:'/pages/world/index',success:()=>{const stack=getCurrentPages();stack[stack.length-1].enterDeck({currentTarget:{dataset:{}}})}})
+    store.save(s);wx.showToast?.({title:'已保存',icon:'success'});wx.navigateBack({fail:()=>wx.switchTab({url:'/pages/me/index'})})
   }
 })

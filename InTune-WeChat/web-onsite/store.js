@@ -38,7 +38,7 @@ function createStore({ file = '', eventId = 'off26', staffPin = '8866', persist 
       const profile = cleanProfile({
         nick: name, bio: row.bio || `${name}的下班同频名片`, industry: row.industry || '互联网',
         school: row.school || '', home: row.home || '', mbti: row.mbti || '', sign: row.sign || '',
-        pace: row.pace || '', energy: row.energy || '',
+        pace: row.pace || '', energy: row.energy || '', want: row.want || '',
         topics: Array.isArray(row.topics) ? row.topics : [],
         interests: Array.isArray(row.interests) ? row.interests : [],
         tags: Array.isArray(row.tags) ? row.tags : []
@@ -149,11 +149,17 @@ function createStore({ file = '', eventId = 'off26', staffPin = '8866', persist 
   function seedDemo() {
     if (state.guests.length) return { ok: true, total: state.guests.length }
     const { roster } = require('../miniapps/wechat-native/data/circle')
+    const tagOf = q => [
+      { tipsy: '微醺即停', indie: '独立摇滚', banter: '接梗搭子', host: '组局达人' }[q?.drink],
+      { indie: '独立摇滚' }[q?.music],
+      { banter: '接梗搭子', host: '组局达人' }[q?.vibe]
+    ].filter(Boolean)
     const rows = roster(event).filter(p => p.here).map((p, i) => ({
       name: p.name, phoneTail: String(1001 + i), bio: p.story, industry: p.field || p.job,
-      school: p.school, home: p.home, mbti: p.mbti, sign: p.sign, topics: p.tags
+      school: p.school, home: p.home, mbti: p.mbti, sign: p.sign, topics: p.tags,
+      pace: p.quiz?.pace, energy: p.quiz?.energy, want: p.want, tags: [...new Set(tagOf(p.quiz))]
     }))
-    rows.push({ name: '阿禾', phoneTail: '1025', bio: '周五能说走就走的直球选手，喜欢小酌微醺即停', industry: '科技', school: '清华', home: '四川', mbti: 'INFP', sign: '射手', pace: 'direct', energy: 'go', topics: ['摄影'] })
+    rows.push({ name: '阿禾', phoneTail: '1025', bio: '周五能说走就走的直球选手，喜欢小酌微醺即停', industry: '科技', school: '清华', home: '四川', mbti: 'INFP', sign: '射手', pace: 'direct', energy: 'go', want: '看展', topics: ['摄影'], tags: ['直球主动', '微醺即停'] })
     return importGuests(rows)
   }
   return { importGuests, login, checkin, board, verify, redeem, markGuideSeen, seedDemo, byToken, state: () => state }

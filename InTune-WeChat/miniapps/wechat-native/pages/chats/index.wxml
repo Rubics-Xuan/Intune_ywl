@@ -16,19 +16,19 @@
       <button class="row personRow" data-id="{{item.id}}" bindtap="showCard" aria-label="看{{item.name}}的名片">
         <image class="matchPhoto" src="{{item.face}}" mode="aspectFill"/>
         <view class="grow">
-          <view class="bar"><text>{{item.name}}</text><text class="matchSource">已互选 ›</text></view>
+          <view class="bar"><text>{{item.name}}</text><text class="matchSource">{{item.source}}</text></view>
           <view class="sub">{{item.job}} · {{item.tags}}</view>
         </view>
       </button>
       <view class="friendLine">{{item.story}}</view>
       <view class="actions">
         <button class="primary" data-id="{{item.id}}" bindtap="match">{{item.draft?'继续写':item.opener?'打招呼':'继续聊'}}</button>
-        <button class="soft" data-id="{{item.id}}" data-offer="{{true}}" bindtap="match">同行礼遇 ›</button>
+        <button wx:if="{{item.offerLabel}}" class="soft" data-id="{{item.id}}" data-offer="{{true}}" bindtap="match">{{item.offerLabel}}</button>
       </view>
     </view>
     <view wx:if="{{!matches.length}}" class="empty">
-      <view class="h2">还没有互选</view>
-      <view class="quietline">现场聊得来，互相点「想认识」就能开聊。</view>
+      <view class="h2">还没有认识的朋友</view>
+      <view class="quietline">现场交换同频码，或互相点「想认识」就能开聊。</view>
       <button class="primary" bindtap="world">去看活动</button>
     </view>
   </block>
@@ -60,7 +60,7 @@
     <button wx:if="{{undoId}}" class="act" bindtap="undo">已删除 · 撤销</button>
     <view wx:if="{{!rows.length}}" class="empty">
       <view class="h2">{{search?'没有找到':'暂无私聊'}}</view>
-      <view class="quietline">{{search?'换个关键词试试':'互选之后，在这里接着聊。'}}</view>
+      <view class="quietline">{{search?'换个关键词试试':'认识新朋友后，在这里接着聊。'}}</view>
       <button wx:if="{{search}}" class="act" bindtap="search">清除搜索</button>
       <button wx:else class="primary" bindtap="world">去看活动</button>
     </view>

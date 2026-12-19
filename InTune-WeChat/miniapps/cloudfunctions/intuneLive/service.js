@@ -47,27 +47,42 @@ function buildRules(me, guests) {
     return Object.keys(c).sort((a, b) => c[b] - c[a])[0] || ''
   }
   const sch = me.school || top('school'), home = me.home || top('home'), field = me.industry || top('industry')
-  const artMap = { 摄影: 'photo', 音乐: 'song', 创作: 'art', 科技: 'code', 旅行: 'trip', 阅读: 'book', 咖啡: 'cup', 散步: 'walk' }
+  const artMap = { 摄影: 'photo', 音乐: 'song', 创作: 'art', 科技: 'code', 旅行: 'trip', 阅读: 'book', 咖啡: 'cup', 散步: 'walk', 看展: 'art', 徒步: 'walk', 探店: 'cup', 换歌单: 'song', 聊AI: 'code', 约咖啡: 'cup' }
+  const paceLabel = { direct: '直球选手', slow: '慢热观察', banter: '接梗搭子', action: '行动派', deep: '深度对话', flow: '感觉至上' }[me.pace] || '同频节奏'
+  const energyLabel = { go: '说走就走', home: '规律早鸟', vibe: '看感觉续摊' }[me.energy] || '同频电量'
   const personal = [
     sch && { id: 'school', label: me.school ? '同校校友' : sch + '校友', desc: me.school ? '找到和你同校的校友' : `找到毕业于「${sch}」的朋友`, art: 'book', ok: g => g.profile.school === sch, fact: g => `TA 毕业于「${sch}」` },
+    me.pace && { id: 'pace', label: paceLabel, desc: '找到和你相处节奏一致的人', art: 'trip', ok: g => g.profile.pace === me.pace, fact: () => '你们相处节奏一致' },
     home && { id: 'home', label: me.home ? '同乡老乡' : home + '老乡', desc: me.home ? '找到你的同乡' : `找到来自「${home}」的朋友`, art: 'trip', ok: g => g.profile.home === home, fact: g => `TA 来自「${home}」` },
+    me.energy && { id: 'energy', label: energyLabel, desc: '找到和你社交电量相近的人', art: 'walk', ok: g => g.profile.energy === me.energy, fact: () => '你们的社交电量很合拍' },
     field && { id: 'field', label: '同行伙伴', desc: `找到「${field}」同行`, art: 'code', ok: g => g.profile.industry === field, fact: g => `TA 在「${field}」行业` },
     me.mbti && { id: 'mbti', label: '同为' + me.mbti, desc: `找到同为 ${me.mbti} 的人`, art: 'cup', ok: g => g.profile.mbti === me.mbti, fact: g => `TA 也是 ${me.mbti}` },
-    me.sign && { id: 'sign', label: '同星座', desc: `找到同为「${me.sign}」的人`, art: 'photo', ok: g => g.profile.sign === me.sign, fact: g => `TA 是「${me.sign}」` },
-    me.pace && { id: 'pace', label: me.pace === 'direct' ? '直球选手' : me.pace === 'slow' ? '慢热同频' : '同频节奏', desc: '找到和你相处节奏一致的人', art: 'song', ok: g => g.profile.pace === me.pace, fact: () => '你们相处节奏一致' },
-    me.energy && { id: 'energy', label: me.energy === 'home' ? '规律早鸟' : '同频电量', desc: '找到和你作息电量相近的人', art: 'walk', ok: g => g.profile.energy === me.energy, fact: () => '你们的社交电量很合拍' }
+    me.sign && { id: 'sign', label: '同星座', desc: `找到同为「${me.sign}」的人`, art: 'photo', ok: g => g.profile.sign === me.sign, fact: g => `TA 是「${me.sign}」` }
   ].filter(Boolean)
+  const hasTag = (g, tag) => (g.profile.tags || []).includes(tag)
+  const myTags = new Set(me.tags || [])
+  const sceneRules = [
+    ['微醺即停', 'cup'], ['手冲咖啡', 'cup'], ['独立摇滚', 'song'], ['接梗搭子', 'art'], ['组局达人', 'photo'], ['双向直球', 'trip']
+  ].map(([tag, art]) => ({
+    id: 's_' + tag, label: tag, desc: `找到「${tag}」的朋友`, art, mine: myTags.has(tag) ? 1 : 0,
+    ok: g => hasTag(g, tag), fact: () => `TA 也是「${tag}」`
+  }))
+  const wantLabels = { 看展: '想找人看展', 徒步: '想周末徒步', 探店: '想找饭搭子', 换歌单: '想换歌单', 聊AI: '想聊AI', 约咖啡: '想约咖啡' }
+  const wantRules = Object.entries(wantLabels).map(([w, label]) => ({
+    id: 'w_' + w, label, desc: `找到「${label}」的朋友`, art: artMap[w] || 'cup', mine: me.want === w ? 1 : 0,
+    ok: g => g.profile.want === w, fact: () => `TA 今晚也想「${w}」`
+  }))
   const tagRules = enums.topics.map(t => ({
-    id: 't_' + t, label: '喜欢' + t, desc: `找到喜欢「${t}」的人`, art: artMap[t] || 'cup',
+    id: 't_' + t, label: '喜欢' + t, desc: `找到喜欢「${t}」的人`, art: artMap[t] || 'cup', mine: (me.topics || []).includes(t) ? 1 : 0,
     ok: g => (g.profile.topics || []).includes(t), fact: () => `TA 喜欢「${t}」`
   }))
-  const interestRules = [...new Set(guests.flatMap(g => g.profile.interests || []))].slice(0, 4).map((w, i) => ({
-    id: 'i_' + shortHash(w).slice(0, 6), label: w.length <= 5 ? w : w.slice(0, 5), desc: `找到也喜欢「${w}」的人`, art: 'cup',
+  const interestRules = [...new Set(guests.flatMap(g => g.profile.interests || []))].slice(0, 4).map(w => ({
+    id: 'i_' + shortHash(w).slice(0, 6), label: w.length <= 5 ? w : w.slice(0, 5), desc: `找到也喜欢「${w}」的人`, art: 'cup', mine: 0,
     ok: g => (g.profile.interests || []).includes(w), fact: () => `TA 也喜欢「${w}」`
   }))
-  const all = [...personal, ...interestRules, ...tagRules]
+  const all = [...personal, ...interestRules, ...tagRules, ...sceneRules, ...wantRules]
   const valid = all.filter(r => guests.some(g => r.ok(g)))
-  valid.sort((a, b) => Number(b.id === 'school' || b.id === 'pace') - Number(a.id === 'school' || a.id === 'pace'))
+  valid.sort((a, b) => Number(b.id === 'school' || b.id === 'pace') - Number(a.id === 'school' || a.id === 'pace') || (b.mine || 0) - (a.mine || 0))
   return valid.slice(0, 9)
 }
 

@@ -129,8 +129,8 @@ const actions={
     s.floor[event.id].lane='bingo'
     store.save(s)
     wx.vibrateShort?.({type:'light',fail(){}})
-    if(res==='full')wx.showToast({title:'九格集满！双人同行券已解锁',icon:'none'})
-    else if(res==='bingo')wx.showToast({title:'连线成功！第二杯已解锁',icon:'none'})
+    if(res==='full')wx.showToast({title:'九格全满！'+(event.perks?.[2]?.item||'Plus 大奖')+'已解锁',icon:'none'})
+    else if(res==='bingo')wx.showToast({title:'连线成功！'+(event.perks?.[1]?.item||'Bingo 礼')+'已解锁',icon:'none'})
     refresh(this,s,{lane:'bingo',palId:'',meetCode:'',...(this.data.sheet==='cell'?{sheet:'cell',cellIndex:idx}:{})})
   },
   restBingo(){
@@ -192,8 +192,10 @@ const actions={
     try{
       const res=await cloudLive.request({action:'verifyCell',eventId,cellIndex,guestUid,code})
       wx.vibrateShort?.({type:'light',fail(){}})
-      if(res.full)wx.showToast({title:'九格全满！解锁 Plus 大奖',icon:'none'})
-      else if(res.line>=0)wx.showToast({title:'连线成功！解锁 Bingo 礼',icon:'none'})
+      const plusItem=res.gifts?.find(g=>g.kind==='plus')?.item||'Plus 大奖'
+      const bingoItem=res.gifts?.find(g=>g.kind==='bingo')?.item||'Bingo 礼'
+      if(res.full)wx.showToast({title:'九格全满！'+plusItem+'已解锁',icon:'none'})
+      else if(res.line>=0)wx.showToast({title:'连线成功！'+bingoItem+'已解锁',icon:'none'})
       const remoteVisit=await liveFloor.sync(null,eventId)
       if(!this.disposed)refresh(this,store.snapshot(),{remoteVisit,lane:'bingo',palId:'',meetCode:'',sheet:'cell',cellIndex})
     }catch(err){
@@ -215,11 +217,12 @@ const actions={
   redeemGift(){
     const {night,gift,sheet}=this.data
     if(!gift?.code||sheet!=='reward')return
-    if(this.data.visit?.remote){this.redeemRemote(night.id,gift.kind);return}
+    const remote=!!this.data.visit?.remote
     wx.showModal({
       title:'请店员确认核销',content:'核销后礼券将标记为已使用。',confirmText:'确认核销',cancelText:'再等等',
       success:({confirm})=>{
         if(!confirm)return
+        if(remote){this.redeemRemote(night.id,gift.kind);return}
         const s=store.snapshot()
         if(floor.redeem(s,store.event(night.id,s),gift.kind,gift.code)){
           store.save(s)

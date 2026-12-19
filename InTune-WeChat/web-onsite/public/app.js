@@ -91,7 +91,6 @@ function render() {
         <div class="giftPills">
           ${gifts.map(g => `<button class="giftPill ${g.locked ? 'isLocked' : g.used ? 'isUsed' : 'isReady'}" onclick="openGift('${g.kind}')">${g.used ? esc(g.name) + ' ✓' : g.locked ? (g.kind === 'bingo' ? '连线得礼' : '全满 Plus') : esc(g.name) + ' ›'}</button>`).join('')}
         </div>
-        <button class="textBtn" onclick="toast('先放下手机聊聊，进度已保存')">歇会儿</button>
       </div>
     </div>
     ${rec ? `<div class="box"><div class="boxHead"><span class="muted" style="font-weight:650">同频推荐</span><span class="muted">去聊聊看</span></div>
@@ -125,8 +124,9 @@ async function verifyGuest() {
   try {
     const res = await api('/api/verify', { cellIndex, guestId: palId, code: meetCode })
     palId = ''; meetCode = ''
-    if (res.full) toast('九格全满！解锁 Plus 大奖')
-    else if (res.line >= 0) toast('连线成功！解锁 Bingo 礼')
+    const itemOf = k => res.gifts?.find(g => g.kind === k)?.item || ''
+    if (res.full) toast('九格全满！' + (itemOf('plus') || 'Plus 大奖') + '已解锁')
+    else if (res.line >= 0) toast('连线成功！' + (itemOf('bingo') || 'Bingo 礼') + '已解锁')
     view = await api('/api/board', {})
     render(); sheet = 'cell'; renderSheet()
   } catch (e) {
@@ -135,11 +135,13 @@ async function verifyGuest() {
 }
 function openGift(kind) {
   const g = view.gifts.find(x => x.kind === kind)
-  if (!g || g.used) return
-  if (g.locked) { toast(kind === 'plus' ? '九格全满后解锁 Plus 大奖' : '连成任意一线解锁 Bingo 礼'); return }
+  if (!g) return
+  if (!g.used && g.locked) { toast(kind === 'plus' ? '九格全满后解锁 Plus 大奖' : '连成任意一线解锁 Bingo 礼'); return }
   gift = g; sheet = 'gift'; renderSheet()
 }
 async function redeemGift() {
+  if (!gift || gift.used) return
+  if (!confirm('请店员确认核销，核销后不可撤回')) return
   const pin = document.getElementById('staffPin')?.value.trim() || ''
   try {
     await api('/api/redeem', { kind: gift.kind, staffPin: pin })
@@ -152,15 +154,18 @@ async function redeemGift() {
 function renderSheet() {
   let out = ''
   if (guideOpen) {
+    const tea = view?.event?.id === 'tea26'
+    const bingoItem = view?.gifts?.find(g => g.kind === 'bingo')?.item || '第二杯饮品'
+    const plusItem = (view?.gifts?.find(g => g.kind === 'plus')?.item || 'Plus 大奖').replace(/^Plus [^·]+·\s*/, '')
     const scene = guideStep === 0
-      ? `<div class="gScene"><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><img class="gCup" src="/assets/icons/play-cup.svg"/><img class="gPet gpB" src="/assets/p9.png"/></div><div class="gHead">第一杯已含在套餐里</div><div class="gSub">向吧台出示到店礼即可领取</div></div>`
+      ? `<div class="gScene"><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><img class="gCup" src="/assets/icons/play-cup.svg"/><img class="gPet gpB" src="/assets/p9.png"/></div><div class="gHead">${tea ? '到店茶点已备好' : '第一杯已含在套餐里'}</div><div class="gSub">向${tea ? '店员' : '吧台'}出示到店礼即可领取</div></div>`
       : guideStep === 1
       ? `<div class="gScene"><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><div class="gCode">${esc(view?.me?.code || '')}</div><img class="gPet gpB" src="/assets/p5.png"/></div><div class="gHead">换同频码，点亮九宫格</div><div class="gSub">找到符合题目的朋友，输入 TA 的 4 位同频码</div></div>`
-      : `<div class="gScene"><div class="gArt"><div class="gMiniGrid"><div>✓</div><div>✓</div><div>✓</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="gLine"></div></div></div><div class="gHead">连线赢第二杯</div><div class="gSub">任意连成一线得第二杯饮品，九格全满得双人同行券</div></div>`
+      : `<div class="gScene"><div class="gArt"><div class="gMiniGrid"><div>✓</div><div>✓</div><div>✓</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="gLine"></div></div></div><div class="gHead">${tea ? '连线赢随行茶包' : '连线赢第二杯'}</div><div class="gSub">任意连成一线得${esc(bingoItem)}，九格全满得${esc(plusItem)}</div></div>`
     out = `<div class="guideMask" onclick="if(event.target===this){closeGuide()}"><div class="guideCard">
       <div class="guideStage">${scene}</div>
       <div class="guideDots">${[0, 1, 2].map(i => `<button class="gDot ${guideStep === i ? 'on' : ''}" aria-label="指南第 ${i + 1} 页" onclick="setGuideStep(${i})"></button>`).join('')}</div>
-      <button class="cta guideCta" onclick="nextGuide()">${guideStep < 2 ? '下一页' : '去领第一杯'}</button></div></div>`
+      <button class="cta guideCta" onclick="nextGuide()">${guideStep < 2 ? '下一页' : tea ? '去领茶点' : '去领第一杯'}</button></div></div>`
   } else if (sheet === 'cell') {
     const cell = view.board[cellIndex]
     const q = cellQuery.trim()
@@ -180,9 +185,11 @@ function renderSheet() {
     out = `<div class="mask" onclick="if(event.target===this){sheet='';renderSheet()}"><div class="sheet" style="max-height:none"><div class="grip"></div>
       <div class="muted" style="color:var(--accent);font-weight:650">${esc(gift.name)}</div>
       <div class="qTitle" style="font-size:23px;margin-top:4px">${esc(gift.item)}</div>
-      <div class="rewardCode">${esc(gift.code)}</div>
-      <div class="field"><label>请吧台/店员输入 4 位核销码完成兑换</label><input id="staffPin" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="店员核销码"/></div>
-      <button class="cta" onclick="redeemGift()">确认核销</button></div></div>`
+      ${gift.used
+        ? `<div class="rewardCode" style="font:600 18px -apple-system,sans-serif;letter-spacing:0;color:#236B52">✓ 已领取</div><button class="cta light" onclick="sheet='';render()">完成</button>`
+        : `<div class="rewardCode">${esc(gift.code)}</div>
+      <div class="field"><label>请店员输入 4 位核销码完成兑换</label><input id="staffPin" class="input" type="password" inputmode="numeric" maxlength="4" placeholder="店员核销码"/></div>
+      <button class="cta" onclick="redeemGift()">确认核销</button>`}</div></div>`
   }
   document.getElementById('sheetRoot').innerHTML = out
 }

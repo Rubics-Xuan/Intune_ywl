@@ -40,10 +40,13 @@ Page({
       const event=t.eventId?store.event(t.eventId,s):null,draft=store.draft(id)
       if(t.eventId){
         if(!event)return null
+        const arrived=s.applications[event.id]==='arrived'
+        const onsitePerks=arrived&&!!event.onsite&&!!event.perks?.length
         matches.push({id,updated:t.updated,name:p.name,face:p.face,job:p.job,story:p.story,
-          place:event.title,photo:event.photo,date:event.date,pass:s.applications[event.id]==='arrived'?(event.onsite&&event.end>Date.now()&&!s.floor?.[event.id]?.ended?'回到现场':'票根'):s.timeChanges?.[event.id]?.pending?'确认改期':circle.access(s,event)==='full'?'入场码':'活动详情',
-          event:event.id,
-          tags:p.tags.join(' · '),draft:!!draft&&draft!==t.opener,
+          place:event.title,photo:event.photo,date:event.date,pass:arrived?(event.onsite&&event.end>Date.now()&&!s.floor?.[event.id]?.ended?'回到现场':'票根'):s.timeChanges?.[event.id]?.pending?'确认改期':circle.access(s,event)==='full'?'入场码':'活动详情',
+          event:event.id,source:t.viaCode?'现场已认识 ›':'已互选 ›',
+          offerLabel:onsitePerks?'礼券与票根 ›':event.onsite?'':'同行礼遇 ›',
+          tags:(p.tags||[]).join(' · '),draft:!!draft&&draft!==t.opener,
           opener:draft||(!t.messages.length?t.opener:'')})
       }
       if(s.hidden[id]===t.updated)return null
@@ -132,6 +135,7 @@ Page({
     const id=e.currentTarget.dataset.id,s=store.snapshot(),t=s.threads[id]
     if(!t?.eventId||!store.person(id,s))return
     if(e.currentTarget.dataset.offer){
+      if(s.applications[t.eventId]==='arrived'&&store.event(t.eventId)?.perks?.length){this.ticket({currentTarget:{dataset:{id:t.eventId}}});return}
       s.focusBenefit=t.eventId
       store.save(s)
       wx.switchTab({url:'/pages/me/index'})

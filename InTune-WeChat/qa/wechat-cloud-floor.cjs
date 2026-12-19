@@ -134,6 +134,9 @@ async function run() {
   await w.verifyRemote('off26', idx, leo.id, leoTicket.code)
   assert.equal(w.data.cellView.marked, true)
   assert.match(w.data.cellView.unlock.fact, /清华/)
+  assert.equal(store.person(leo.id, store.snapshot()).name, 'Leo')
+  assert.equal(store.snapshot().threads[leo.id].viaCode, true)
+  assert.equal(store.snapshot().floor.off26.solved[idx], leo.id)
 
   // 5. Staff PIN redemption on reward sheet
   w.showGift(tap({ kind: 'welcome' }))
