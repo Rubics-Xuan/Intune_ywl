@@ -16,14 +16,14 @@ function deadline(ms){
 }
 function description(s,e,status,order,closed){
   if(e.onsite&&status==='arrived')return !closed
-    ?['已签到，欢迎入场','Bingo 台和匹配器都在「同场」里。']
-    :['下班纪念票','会员已开通，和互选的朋友接着聊。']
+    ?['已签到','九宫格与现场指南已开启。']
+    :['纪念票根','和聊得来的朋友接着聊。']
   if(status==='arrived')return [(s.name.length>5?'我':s.name+' ')+'已下班','签到成功 · 同频会员已生效']
   if(!launch.active(e))return ['这场活动已结束','下次一起下班。']
   const change=s.timeChanges?.[e.id]
   if(status==='approved'&&change?.pending)return ['开场时间有变','原定 '+change.previous+'，请确认新时间。']
   if(e.onsite){
-    if(status==='pending')return ['申请已送达','等待主理人审核，通过后再付款。']
+    if(status==='pending')return ['报名已提交','资料审核中，通过后再付款。']
     if(status==='approved'&&order)return ['出票成功',e.host]
     if(status==='declined')return ['这次没能安排上','本场未收取费用，可订阅下场同主题局提醒。']
   }

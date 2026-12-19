@@ -9,7 +9,7 @@
     <image class="artImage" src="{{event.photo}}" mode="aspectFill"/><view class="artShade"/>
     <view wx:if="{{seasonal}}" class="dateStub">{{event.date}}<text>{{event.day}}</text></view>
     <view class="artCaption">
-      <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+(event.onsite?event.short:event.area)+' · 内测场':('InTune 主办 · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
+      <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+(event.onsite?event.short+' · '+event.capacity+' 人局':event.area):('InTune · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
       <view class="artTitle">{{event.title}}</view>
     </view>
     <view wx:if="{{seasonal&&status==='arrived'}}" class="stamp">{{event.onsite?'已下班':'已签到'}}</view>
@@ -83,12 +83,12 @@
   </button>
   <view wx:if="{{canShowPass&&event.onsite}}" class="ticketPerk">
     <image mode="aspectFit" src="/assets/icons/{{event.id==='tea26'?'teacup':'cheers'}}.svg"/>
-    <view class="grow">{{event.includes}}<view class="receiptLine">内测票 ¥{{order.total}} · 未扣款</view></view>
-    <button class="miniAction" bindtap="late" aria-pressed="{{late}}">{{late?'撤回晚到':'我会晚到'}}</button>
+    <view class="grow">{{event.includes}}<view class="receiptLine">已出票 ¥{{order.total}}</view></view>
+    <button class="miniAction" bindtap="late" aria-pressed="{{late}}">{{late?'取消晚到':'我会晚到'}}</button>
   </view>
   <view wx:elif="{{pass&&status==='approved'&&!change.pending&&!closed}}" class="welcomeHost">
-    <view wx:if="{{seasonal}}">{{event.includes}}<view class="receiptLine">{{order.depositFen?'定金 ¥'+order.total:'内测票'}} · 未实际扣款</view></view>
-    <view wx:else>{{event.host||'到入口找拿着 incho 立牌的主理人。'}}</view>
+    <view wx:if="{{seasonal}}">{{event.includes}}<view class="receiptLine">已出票 ¥{{order.total}}</view></view>
+    <view wx:else>{{event.host}}</view>
     <button class="act" bindtap="late">{{late?'已标晚到 · 撤回':'我会晚到'}}</button>
   </view>
   <button wx:if="{{canShowPass&&!locked&&!event.onsite}}" class="shareRow" bindtap="shareCard">
@@ -98,7 +98,7 @@
   <view wx:if="{{seasonal&&!applied}}" class="intro">
     <view class="row"><image src="/assets/icons/note.svg" class="toolIcon"/>{{event.tagline}}</view>
     <view class="sub">{{event.intro}}</view>
-    <view wx:if="{{event.onsite}}" class="arrivalPath"><image src="/assets/icons/pass.svg"/>领名牌<text/>自由落座<text/>可选 Bingo</view>
+    <view wx:if="{{event.onsite}}" class="arrivalPath"><image src="/assets/icons/pass.svg"/>扫码签到<text/>领同频码<text/>九宫格破冰</view>
   </view>
   <view wx:elif="{{!seasonal||status!=='arrived'}}" class="{{canShowPass&&event.onsite?'ticketTools':''}}">
     <button wx:if="{{canShowPass&&event.onsite&&!locked}}" class="shareRow" bindtap="shareCard">
@@ -112,9 +112,9 @@
   </view>
   <view wx:if="{{storyOpen&&(!seasonal||applied&&status!=='arrived')}}" class="storyBody">{{event.intro}}
     <view wx:if="{{seasonal}}">{{event.depositFen?'':'含'}}{{event.includes}} · 限 {{event.capacity}} 人。独自来或邀朋友，各自报名。</view>
-    <view wx:if="{{!registered}}">报名需先完成名片和模拟认证。</view>
+    <view wx:if="{{!registered}}">报名需先填写名片。</view>
   </view>
-  <view wx:if="{{seasonal&&!applied&&!closed}}" class="terms">{{event.onsite?'审核后模拟付款 · 不扣款 · 签到前可退':event.depositFen?'主理人审核通过后再付定金，仅限本场':'审核通过后付款 · 内测可在签到前模拟退票'}}</view>
+  <view wx:if="{{seasonal&&!applied&&!closed}}" class="terms">{{event.onsite?'审核通过后付款 · 签到前可退':event.depositFen?'审核通过后再付定金':'审核通过后付款 · 签到前可退'}}</view>
   <block wx:if="{{guests.length}}">
     <view class="guestHead">同场的人<text class="sub" wx:if="{{!seasonal}}">示例</text>
       <button wx:if="{{sharedEntry||seasonal&&applied}}" class="more" bindtap="world">更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
@@ -192,7 +192,7 @@
     <mock-checkout wx:if="{{sheet==='checkout'}}" kind="ticket" event-id="{{event.id}}" deadline="{{event.onsite?detail[1]:''}}" bindpaid="paid" bindcancel="close"/>
     <block wx:elif="{{seasonal&&(admissionPayload||invitePayload)}}">
       <view class="scanPass {{admissionPayload&&event.onsite?'admitSlip':''}}">
-        <view class="scanLabel {{admissionPayload?'privateLabel':''}}">{{admissionPayload?'个人入场码 · 演示码':'邀朋友一起下班'}}</view>
+        <view class="scanLabel {{admissionPayload?'privateLabel':''}}">{{admissionPayload?'个人入场码':'邀请朋友'}}</view>
         <view class="scanHead"><image src="{{event.photo}}" mode="aspectFill"/><view>{{event.title}}
           <view class="sub">{{event.time}} · {{admissionPayload?event.place:event.area}}</view></view>
         </view>
