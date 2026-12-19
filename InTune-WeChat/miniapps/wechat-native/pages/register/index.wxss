@@ -512,7 +512,7 @@
  .page.paperForm .topics .bubble{font-size:13px;gap:3px}
  .paperForm .topics image{width:18px;height:18px}
 }
-.bfGrid{gap:10px}.bfGrid>*{flex:1;min-width:0}
+.bfGrid{gap:10px}.bfGrid .formInput{flex:1;min-width:0}
 .quizCard{margin-top:18px;padding:16px 15px;border-radius:20px;background:#fffdf9;border:1px solid #f0e3d6;--qAccent:#b14e2c;--qSoft:#fbf0e9}
 .jade .quizCard{--qAccent:#236253;--qSoft:#eef7f3;background:#fbfdfb;border-color:#dceee6}
 .quizHead{margin-bottom:10px}.quizTitle{font-size:14px;font-weight:700;color:var(--qAccent)}
