@@ -45,7 +45,7 @@ function panel(s,night,roster,d){
   const cellView=cell?{...cell,list:q?visit.candidates.filter(p=>p.name.includes(q)||p.job.includes(q)):visit.candidates}:null
   const guideOpen=!!(visit&&(d.guideOpen===true||(d.guideOpen===undefined&&!row?.guideSeen&&!d.sheet)))
   return {
-    guideOpen,guideStep:d.guideStep??-1,remoteVisit:remote,
+    guideOpen,guideStep:d.guideStep??0,remoteVisit:remote,
     stars,seat:stars.findIndex(p=>p.id===pick?.id),cellView,pal:visit?.candidates.find(p=>p.id===d.palId)||null,
     different:contrast?.id||'',otherSide:pick&&pick.id===d.otherSide?d.otherSide:'',
     visit,recap,lane,guestPick:pick||null,suggestionId:pick?.id||'',
@@ -63,8 +63,9 @@ function opposite(visit,id){
   return visit.people.slice(1).reverse().find(p=>p.id!==id&&!p.common)
 }
 const actions={
-  openGuide(){this.render(store.snapshot(),{guideOpen:true,guideStep:-1})},
+  openGuide(){this.render(store.snapshot(),{guideOpen:true,guideStep:0})},
   setGuideStep(e){this.setData({guideStep:Number(e.currentTarget.dataset.step)||0})},
+  nextGuide(){const s=this.data.guideStep??0;if(s<2)this.setData({guideStep:s+1});else this.guideToGift()},
   closeGuide(){
     const s=store.snapshot(),id=this.data.night?.id
     if(id&&s.floor?.[id]){s.floor[id].guideSeen=true;store.save(s)}

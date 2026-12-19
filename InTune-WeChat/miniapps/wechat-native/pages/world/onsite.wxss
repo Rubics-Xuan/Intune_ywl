@@ -103,36 +103,24 @@
 .guideQ{width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:var(--brand);color:#fff;font-size:11px;font-weight:700}
 .guideMask{position:fixed;inset:0;z-index:60;background:rgba(32,25,20,.42);display:flex;align-items:center;justify-content:center;padding:24px}
 .guideCard{width:100%;max-width:340px;background:#fffdf9;border-radius:26px;padding:16px 18px 18px;box-shadow:0 18px 48px rgba(30,20,12,.18)}
-.guideTop{margin-bottom:12px}
-.guideTitle{font-size:15px;font-weight:700}
-.guideSkip{font-size:12px;color:var(--muted);padding:6px 2px}
-.guideStage{position:relative;height:206px;border-radius:20px;background:linear-gradient(160deg,#fdf3ea,#f7ece4);overflow:hidden}
+.guideCard{padding:18px}
+.guideStage{height:210px;border-radius:20px;background:linear-gradient(160deg,#fdf3ea,#f7ece4);overflow:hidden}
 .jade .guideStage{background:linear-gradient(160deg,#eef7f3,#e4f0ea)}
-.gScene{position:absolute;inset:0;padding:20px 14px 14px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;opacity:0;animation:gScenePlay 15s infinite}
-.gs1{animation-delay:5s}.gs2{animation-delay:10s}
-.gArt{height:96px;display:flex;align-items:center;justify-content:center;gap:10px;position:relative;width:100%}
-.gPet{width:62px;height:62px;animation:gBob 2.4s ease-in-out infinite}
-.gpB{animation-delay:-1.2s}
+.gScene{height:100%;padding:20px 16px 16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;box-sizing:border-box}
+.gArt{height:96px;display:flex;align-items:center;justify-content:center;gap:12px;width:100%}
+.gPet{width:62px;height:62px;animation:gBob 2.6s ease-in-out infinite}
+.gpB{animation-delay:-1.3s}
 .gCup{width:40px;height:40px;animation:gCheers 1.8s ease-in-out infinite}
-.gCode{font:700 13px Menlo,monospace;color:var(--brand);background:#fff;padding:8px 10px;border-radius:99px;box-shadow:0 4px 12px rgba(120,70,40,.1)}
-.gHead{font-size:18px;font-weight:720;letter-spacing:-.01em;color:var(--ticketInk)}
-.gSub{font-size:12px;color:var(--muted)}
+.gCode{font:700 18px Menlo,monospace;letter-spacing:.08em;color:var(--brand);background:#fff;padding:8px 12px;border-radius:99px;box-shadow:0 4px 12px rgba(120,70,40,.08)}
+.gHead{font-size:18px;font-weight:700;color:var(--ticketInk)}
+.gSub{font-size:12.5px;line-height:1.55;color:var(--muted)}
 .gMiniGrid{position:relative;display:grid;grid-template-columns:repeat(3,26px);gap:5px;transform:rotate(-6deg)}
 .gMiniGrid view{width:26px;height:26px;border-radius:7px;background:#fff;box-shadow:0 2px 5px rgba(80,50,30,.08);font-size:12px;line-height:26px;text-align:center;color:var(--brand);font-weight:700}
 .gMiniGrid .gLine{position:absolute;left:4px;right:4px;top:11px;height:4px;width:auto;border-radius:4px;background:var(--brand);box-shadow:none;opacity:.45}
-.guideDots{display:flex;justify-content:center;gap:6px;margin:12px 0 8px}
-.gDot{width:7px;height:7px;border-radius:99px;background:#e6dfd6;min-height:7px;padding:0;animation:gDotPlay 15s infinite}
-.gd1{animation-delay:5s}.gd2{animation-delay:10s}
+.guideDots{display:flex;justify-content:center;gap:6px;margin:14px 0}
+.gDot{width:7px;height:7px;border-radius:99px;background:#e6dfd6;min-height:7px;padding:0}
 .gDot.on{width:18px;background:var(--brand)}
-.guideBar{height:3px;background:#f0ebe4;border-radius:3px;overflow:hidden;margin-bottom:14px}
-.guideFill{height:100%;background:var(--brand);animation:gFill 15s linear forwards;transform-origin:left}
 .guideCta{min-height:46px;border-radius:14px;font-size:14px}
-.guideCard.manual .gScene,.guideCard.manual .gDot{animation:none}
-.guideCard.manual .gs0,.guideCard.manual .gs1,.guideCard.manual .gs2{opacity:0}
-.guideCard.manual .guideFill{animation:none;width:100%}
-@keyframes gScenePlay{0%{opacity:0;transform:translateY(6px)}2%{opacity:1;transform:translateY(0)}31%{opacity:1}33.3%,100%{opacity:0}}
-@keyframes gDotPlay{0%,31%{background:var(--brand);width:18px}33.3%,100%{background:#e6dfd6;width:7px}}
-@keyframes gFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes gBob{50%{transform:translateY(-5px)}}
 @keyframes gCheers{25%{transform:rotate(-10deg)}75%{transform:rotate(10deg)}}
 @media(prefers-reduced-motion:reduce){.gScene{animation:none}.gs0{opacity:1}.guideFill{animation:none;width:100%}}

@@ -1,14 +1,11 @@
 <template name="scenarioQuiz">
   <view class="quizCard">
     <view class="bar quizHead">
-      <text class="quizTitle">✦ 同频场景问答</text>
+      <text class="quizStep">{{quizDone?'':'0'+(quizStep+1)+' / 05'}}</text>
       <button wx:if="{{quizDone}}" class="quizReset" bindtap="resetQuiz">重新答</button>
-      <text wx:else class="quizStep">0{{quizStep+1}} / 05</text>
     </view>
     <block wx:if="{{!quizDone}}">
       <view class="quizTrack"><view style="width:{{(quizStep+1)*20}}%"/></view>
-      <view wx:if="{{quizQ.follow}}" class="quizFollow">✦ 顺着你的回答多问一句</view>
-      <view wx:else class="quizKicker">{{quizQ.kicker}}</view>
       <view class="quizQ">{{quizQ.title}}</view>
       <view wx:if="{{quizQ.hint}}" class="quizHint">{{quizQ.hint}}</view>
       <block wx:if="{{quizQ.multi}}">
@@ -21,7 +18,7 @@
             <button wx:for="{{item.opts}}" wx:for-item="o" wx:key="v" data-parent="{{item.parent}}" data-v="{{o.v}}" bindtap="pickQuizSub" class="quizChip {{o.on?'on':''}}">{{o.t}}</button>
           </view>
         </view>
-        <button class="primary wide quizGen" disabled="{{!quizReady}}" bindtap="finishQuiz">生成我的签名 →</button>
+        <button class="primary wide quizGen" disabled="{{!quizReady}}" bindtap="finishQuiz">下一步</button>
       </block>
       <view wx:else class="quizOpts">
         <button wx:for="{{quizQ.options}}" wx:key="v" data-qid="{{quizQ.id}}" data-val="{{item.v}}" bindtap="pickQuiz" class="quizOpt {{quizAns[quizQ.id]===item.v?'on':''}}">
@@ -29,12 +26,11 @@
           <text class="quizDot">{{quizAns[quizQ.id]===item.v?'✓':''}}</text>
         </button>
       </view>
-      <button wx:if="{{quizStep>0}}" class="quizBack" bindtap="backQuiz">‹ 上一题</button>
+      <button wx:if="{{quizStep>0}}" class="quizBack" bindtap="backQuiz">返回上一题</button>
     </block>
     <view wx:else class="quizResult">
-      <view class="quizBio">“{{bio}}”</view>
-      <view class="quizChips"><text wx:for="{{quizTags}}" wx:key="*this" class="quizTag"># {{item}}</text></view>
-      <view class="quizDoneTip">✓ 已自动生成你的名片签名与标签</view>
+      <view class="quizBio">{{bio}}</view>
+      <view class="quizChips"><text wx:for="{{quizTags}}" wx:key="*this" class="quizTag">{{item}}</text></view>
     </view>
   </view>
 </template>
@@ -70,77 +66,66 @@
     </view>
     <view wx:if="{{paper&&step<4}}" class="meter"><view style="width:{{step*100/3}}%"/></view>
     <view class="yearPane">
-      <view class="bar">
-        <view class="formTitle">{{step===1?(paper?(quizDone||manualBio?'你的同频名片':'先花 40 秒聊聊你'):'同场名片'):step===2?(paper?'补充你的日常':'兴趣与身份'):step===3?(profileOnly?'个人照片':paper&&!cloudTest?'照片给谁看？':'照片与隐私'):'确认名片'}}</view>
-        <button wx:if="{{paper&&step>=3&&!cloudTest&&!profileOnly}}" class="flip" bindtap="flipCard"><image class="toolIcon" src="/assets/icons/deck.svg"/>{{publicCard?'看纸名牌':'同场预览'}}</button>
-        <button wx:elif="{{paper&&step===2}}" class="topicPet" bindtap="playPet" aria-label="逗一逗 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+      <view wx:if="{{!(step===1&&paper&&!quizDone&&!manualBio)}}" class="bar">
+        <view class="formTitle">{{step===1?(paper?'你的名片':'同场名片'):step===2?'基本资料':step===3?'照片与隐私':'确认名片'}}</view>
+        <button wx:if="{{paper&&step>=3&&!cloudTest&&!profileOnly}}" class="flip" bindtap="flipCard"><image class="toolIcon" src="/assets/icons/deck.svg"/>{{publicCard?'收起预览':'预览名片'}}</button>
       </view>
       <block wx:if="{{step===1}}">
         <block wx:if="{{paper&&!quizDone&&!manualBio}}">
-          <view class="sub quizIntro">点选 5 道小场景，帮你自动生成名片签名，不用对着空白框想文案。</view>
           <template is="scenarioQuiz"/>
-          <button class="skipQuiz" bindtap="skipQuizToManual">跳过问答，自己写介绍 ›</button>
+          <button class="skipQuiz" bindtap="skipQuizToManual">跳过</button>
         </block>
         <block wx:else>
           <view wx:if="{{quizDone}}" class="quizMiniResult bar">
-            <view class="grow"><view class="quizBioSmall">“{{bio}}”</view><view class="quizChips"><text wx:for="{{quizTags}}" wx:key="*this" class="quizTag"># {{item}}</text></view></view>
+            <view class="grow"><view class="quizBioSmall">{{bio}}</view><view class="quizChips"><text wx:for="{{quizTags}}" wx:key="*this" class="quizTag">{{item}}</text></view></view>
             <button class="quizReset" bindtap="resetQuiz">重答</button>
           </view>
           <block wx:if="{{paper}}">
             <view class="paperStub">
               <view class="grow">
-                <view class="paperMark">{{event.cover.lines[0]}} {{event.cover.lines[1]}}　{{cloudTest?'测试名牌':profileOnly?'名牌模板':'现场名牌'}}</view>
-                <input wx:if="{{step===1}}" type="nickname" class="paperName" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="点这里用微信昵称或填化名" placeholder-class="inkHint" confirm-type="next" bindconfirm="focusTitle" aria-label="化名" cursor-spacing="64"/>
-                <input class="paperLine" data-key="badgeTitle" value="{{badgeTitle}}" bindinput="field" focus="{{titleFocus}}" bindblur="blurTitle" maxlength="12" placeholder="下班后的我 · 选填" placeholder-class="inkHint" confirm-type="done" bindconfirm="nextField" aria-label="名牌上的称号，选填" cursor-spacing="64"/>
+                <input wx:if="{{step===1}}" type="nickname" class="paperName" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" placeholder-class="inkHint" confirm-type="next" bindconfirm="focusTitle" aria-label="化名" cursor-spacing="64"/>
+                <input class="paperLine" data-key="badgeTitle" value="{{badgeTitle}}" bindinput="field" focus="{{titleFocus}}" bindblur="blurTitle" maxlength="12" placeholder="一句话标签（选填）" placeholder-class="inkHint" confirm-type="done" bindconfirm="nextField" aria-label="名牌上的称号，选填" cursor-spacing="64"/>
               </view>
-              <button class="paperPet" bindtap="playPet" aria-label="逗一逗 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+              <button class="paperPet" bindtap="playPet" aria-label="我的 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
             </view>
             <view class="ideas">
-              <image src="/assets/icons/twinkle.svg"/>
-              <button wx:for="{{badgeIdeas}}" wx:key="*this" data-label="{{item}}" bindtap="pickBadge" aria-pressed="{{item===badgeTitle}}" class="{{item===badgeTitle?'picked':''}}">{{item===badgeTitle?'✓':'+'}} {{item}}</button>
+              <button wx:for="{{badgeIdeas}}" wx:key="*this" data-label="{{item}}" bindtap="pickBadge" aria-pressed="{{item===badgeTitle}}" class="{{item===badgeTitle?'picked':''}}">{{item}}</button>
             </view>
           </block>
           <block wx:if="{{!paper}}">
-            <view class="fieldLabel">化名</view>
+            <view class="fieldLabel">称呼</view>
             <input class="formInput" type="nickname" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" confirm-type="next" bindconfirm="nextField" aria-label="化名" cursor-spacing="28"/>
           </block>
           <block wx:if="{{!paper||manualBio}}">
             <view class="fieldLabel bar">自我介绍<text class="fieldMeta">{{bio.length}} / 70</text></view>
-            <textarea class="formInput bioInput" focus="{{writing}}" bindblur="releaseField" data-key="bio" value="{{bio}}" bindinput="field" maxlength="70" placeholder="最近喜欢做什么？" aria-label="自我介绍" cursor-spacing="50"/>
-            <button class="exampleLine" bindtap="sampleLine" wx:if="{{!bio}}"><text>用示例</text><view class="grow">{{line}}</view></button>
+            <textarea class="formInput bioInput" focus="{{writing}}" bindblur="releaseField" data-key="bio" value="{{bio}}" bindinput="field" maxlength="70" placeholder="简单介绍一下自己" aria-label="自我介绍" cursor-spacing="50"/>
+            <button class="exampleLine" bindtap="sampleLine" wx:if="{{!bio}}"><view class="grow">{{line}}</view></button>
           </block>
         </block>
       </block>
       <block wx:elif="{{step===2}}">
-        <view class="fieldLabel">职业或身份<text class="fieldMeta">{{cloudTest?'仅审核':'同场可见'}}</text></view>
-        <input class="formInput" aria-label="{{cloudTest?'身份，仅审核':'身份，同场可见'}}" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如产品设计、研究生" cursor-spacing="35"/>
-        <view class="fieldLabel">兴趣<text class="fieldMeta">可多选</text></view>
+        <view class="fieldLabel">职业</view>
+        <input class="formInput" aria-label="职业" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如：产品经理、研究生" cursor-spacing="35"/>
+        <view class="fieldLabel">兴趣</view>
         <view class="cloud topics">
           <view wx:for="{{picks}}" wx:key="label" class="float">
             <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic"><image wx:if="{{paper}}" src="/assets/icons/play-{{item.icon}}.svg"/>{{item.label}}</button>
           </view>
         </view>
-        <template wx:if="{{!cloudTest&&!quizDone&&!manualBio}}" is="scenarioQuiz"/>
-        <view wx:if="{{!quizDone||cloudTest}}" class="sub quizNeedBio">{{cloudTest?'':'还没生成签名？可在上方点选 5 道题自动生成，或返回上一步手写。'}}</view>
-        <button wx:if="{{!cloudTest}}" class="bonusToggle" bindtap="toggleBonus">{{bonusOpen?'收起选填项 ▲':'选填 · 主页背书与校友/同乡彩蛋 ▼'}}</button>
-        <view wx:if="{{bonusOpen||cloudTest}}">
-          <view class="fieldLabel bar">社交主页<text class="fieldMeta grow">选填 · 不公开</text><button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'用示例'}}</button></view>
-          <input class="formInput" data-key="profileLink" aria-label="社交主页，不公开" wx:if="{{!usingSample}}" bindinput="field" value="{{profileLink}}" placeholder="{{industry===reuse&&reuse?'沿用已核验主页':'小红书、LinkedIn 或脉脉链接'}}" maxlength="300" cursor-spacing="60"/>
-          <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>示例主页</view>
-          <view wx:if="{{!cloudTest}}" class="bonusBox">
-            <view class="fieldMeta bonusTitle">用于现场九宫格找校友/同乡，答对才解锁</view>
-            <view class="bar bfGrid">
-              <input class="formInput" data-key="bpSchool" value="{{bpSchool}}" bindinput="field" maxlength="12" placeholder="毕业院校（选填）"/>
-              <input class="formInput" data-key="bpHome" value="{{bpHome}}" bindinput="field" maxlength="10" placeholder="家乡（选填）"/>
-            </view>
-            <view class="bar bfGrid">
-              <picker class="formInput" range="{{mbtis}}" value="{{bpMbtiIdx}}" data-k="bpMbtiIdx" bindchange="pickBp"><view>MBTI · {{mbtis[bpMbtiIdx]||'选填'}} ›</view></picker>
-              <picker class="formInput" range="{{signs}}" value="{{bpSignIdx}}" data-k="bpSignIdx" bindchange="pickBp"><view>星座 · {{signs[bpSignIdx]||'选填'}} ›</view></picker>
-            </view>
-            <view class="cloud topics bonusWants">
-              <button wx:for="{{wantPills}}" wx:key="*this" class="bubble {{bpWant===item?'chosen':''}}" data-label="{{item}}" bindtap="pickWant">{{item}}</button>
-            </view>
-          </view>
+        <view class="bar bfGrid">
+          <view class="grow"><view class="fieldLabel">毕业院校（选填）</view><input class="formInput" data-key="bpSchool" value="{{bpSchool}}" bindinput="field" maxlength="12" placeholder="院校"/></view>
+          <view class="grow"><view class="fieldLabel">家乡（选填）</view><input class="formInput" data-key="bpHome" value="{{bpHome}}" bindinput="field" maxlength="10" placeholder="家乡"/></view>
+        </view>
+        <view class="bar bfGrid">
+          <view class="grow"><view class="fieldLabel">MBTI（选填）</view><picker class="formInput" range="{{mbtis}}" value="{{bpMbtiIdx}}" data-k="bpMbtiIdx" bindchange="pickBp"><view>{{mbtis[bpMbtiIdx]||'请选择'}} ›</view></picker></view>
+          <view class="grow"><view class="fieldLabel">星座（选填）</view><picker class="formInput" range="{{signs}}" value="{{bpSignIdx}}" data-k="bpSignIdx" bindchange="pickBp"><view>{{signs[bpSignIdx]||'请选择'}} ›</view></picker></view>
+        </view>
+        <view class="fieldLabel bar">社交主页（选填）<button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'填入示例'}}</button></view>
+        <input class="formInput" data-key="profileLink" aria-label="社交主页" wx:if="{{!usingSample}}" bindinput="field" value="{{profileLink}}" placeholder="小红书 / LinkedIn / 脉脉链接" maxlength="300" cursor-spacing="60"/>
+        <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>已填入示例链接</view>
+        <view class="fieldLabel">想找人一起（选填）</view>
+        <view class="cloud topics">
+          <button wx:for="{{wantPills}}" wx:key="*this" class="bubble {{bpWant===item?'chosen':''}}" data-label="{{item}}" bindtap="pickWant">{{item}}</button>
         </view>
       </block>
       <block wx:else>
@@ -175,8 +160,8 @@
     </view>
     <view wx:if="{{step>=3&&!profileOnly&&!cloudTest}}" class="fieldMeta feeNote">{{event.depositFen?'审核通过后付定金 ¥'+request.total+' · 不含饮品':'¥'+request.total+' · 审核通过后付款'}}</view>
     <view wx:if="{{!(step===1&&paper&&!quizDone&&!manualBio)}}" class="formActions">
-      <button wx:if="{{step===2||step===3}}" class="soft" disabled="{{busy}}" bindtap="back">上一步</button>
-      <button wx:if="{{step<4}}" class="primary formNext" loading="{{busy}}" disabled="{{busy}}" data-step="{{step}}" bindtap="next">{{step===3?(cloudTest?'提交云端审核':profileOnly?'保存名片':'确认名片，提交报名'):step===1&&quizDone?'名片没问题，下一步':'下一步'}}</button>
+      <button wx:if="{{step===2||step===3}}" class="soft" disabled="{{busy}}" bindtap="back">返回</button>
+      <button wx:if="{{step<4}}" class="primary formNext" loading="{{busy}}" disabled="{{busy}}" data-step="{{step}}" bindtap="next">{{step===3?(cloudTest?'提交审核':profileOnly?'保存':'提交报名'):'下一步'}}</button>
       <button wx:else class="primary formNext" bindtap="applyAndReturn">确认申请</button>
     </view>
   </block>
@@ -184,7 +169,6 @@
     <view class="welcomeTop">
       <view wx:if="{{showDeck&&poster.year}}" class="brandHeroLite">
         <view class="brandName">InTune<em>同频</em></view>
-        <view class="brandSloganLite">下班后的三小时，留给同频的人。</view>
       </view>
       <button wx:else class="companion" bindtap="openCompanion" aria-label="打开我的 incho">
         <image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/>incho
@@ -222,11 +206,10 @@
               </view>
               <view class="price"><text wx:if="{{slot.depositFen&&!slot.status}}" class="sub">定金 </text>{{slot.status||'¥'+slot.fee}}<view wx:if="{{!slot.status}}" class="sub">{{slot.taken}} / {{slot.capacity}} 人</view></view>
             </button>
-            <button class="primary wide yearJoin {{first.onsite&&!poster.status?'wxEnterBtn':''}}" bindtap="firstAction">{{first.onsite&&!poster.status?'微信一键进入 · 40 秒创建名片':poster.action}}</button>
-            <view class="yearHint sub">{{poster.ended?'本场已结束':poster.status?'查看本场安排':first.onsite?first.includes+' · 审核通过后再付款':'审核通过后再付款'}}</view>
+            <button class="primary wide yearJoin" bindtap="firstAction">{{first.onsite&&!poster.status?'进入':poster.action}}</button>
             <view wx:if="{{first.onsite}}" class="landingLinks bar">
               <button bindtap="firstSheet">活动详情</button>
-              <button bindtap="quickFloor">直接体验现场九宫格 ›</button>
+              <button bindtap="quickFloor">现场预览</button>
             </view>
           </view>
           <view wx:else class="invitation {{index===cardIndex?'front':''}} {{item.event?'':'pastime'}}">
@@ -390,11 +373,10 @@
       <view wx:elif="{{!returning}}" class="firstNote">完成名片和认证后，再确认申请</view>
     </block>
   </native-sheet>
-  <native-sheet open="{{loginOpen}}" title="微信快捷进入" bindclose="closeLogin">
-    <view class="loginHeading">微信快捷进入</view>
+  <native-sheet open="{{loginOpen}}" title="微信登录" bindclose="closeLogin">
     <view class="row loginSession"><image class="small-image" src="{{first.photo}}" mode="aspectFill"/><view class="grow">{{first.title}}<view class="sub">{{first.date}} · {{first.hours}} · {{first.area}}</view></view></view>
-    <view class="loginNote">先点选 5 道小场景生成你的同频名片；审核通过前不收取任何费用。</view>
-    <view class="loginActions"><button class="soft" bindtap="closeLogin">再想想</button><button class="primary" bindtap="confirmLogin">进入，开始聊聊 →</button></view>
+    <view class="loginNote">审核通过后再付款</view>
+    <view class="loginActions"><button class="soft" bindtap="closeLogin">取消</button><button class="primary" bindtap="confirmLogin">登录</button></view>
   </native-sheet>
   <native-sheet open="{{inviteOpen}}" title="收下内测邀请" bindclose="closeInvite"><view class="h2">收下内测邀请</view>
     <input class="nameInput" placeholder="输入邀请人发来的口令" maxlength="24" value="{{inviteText}}" data-key="inviteText" bindinput="field" bindconfirm="invitation"/>

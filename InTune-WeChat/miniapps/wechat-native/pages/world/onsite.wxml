@@ -15,7 +15,7 @@
       <text class="bingoTitle">真人九宫格</text>
       <view class="row headRight">
         <text class="bingoCount">{{visit.full?'九格全满 ✓':visit.solvedCount+' / 9'}}</text>
-        <button class="guideEntry" bindtap="openGuide" aria-label="查看 15 秒玩法导览"><text class="guideQ">?</text>玩法</button>
+        <button class="guideEntry" bindtap="openGuide" aria-label="查看现场指南"><text class="guideQ">?</text>指南</button>
       </view>
     </view>
     <view class="playGrid">
@@ -70,44 +70,39 @@
 
   <view class="demoFoot"><button bindtap="afterParty">模拟散场</button></view>
 
-  <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll">
-    <view class="guideCard {{guideStep>=0?'manual':''}}">
-      <view class="bar guideTop">
-        <text class="guideTitle">15 秒看懂今晚怎么玩</text>
-        <button class="guideSkip" bindtap="closeGuide">跳过</button>
-      </view>
+  <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll" bindtap="closeGuide">
+    <view class="guideCard" catchtap="stopScroll">
       <view class="guideStage">
-        <view class="gScene gs0">
+        <view wx:if="{{!guideStep||guideStep===0}}" class="gScene">
           <view class="gArt">
             <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
             <image class="gCup" src="/assets/icons/play-cup.svg" mode="aspectFit"/>
             <image class="gPet gpB" src="/assets/p9.png" mode="aspectFit"/>
           </view>
-          <view class="gHead">第 1 杯，已在套餐里啦</view>
-          <view class="gSub">点下方「到店礼」，去吧台直接领</view>
+          <view class="gHead">第一杯已含在套餐里</view>
+          <view class="gSub">向吧台出示「到店礼」即可领取</view>
         </view>
-        <view class="gScene gs1">
+        <view wx:elif="{{guideStep===1}}" class="gScene">
           <view class="gArt">
             <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
-            <view class="gCode">8739 ⇄ 5027</view>
+            <view class="gCode">{{visit.code}}</view>
             <image class="gPet gpB" src="/assets/p5.png" mode="aspectFit"/>
           </view>
-          <view class="gHead">去聊真人，问 TA 要同频码</view>
-          <view class="gSub">点格子选人，输对 4 位码盖章解锁</view>
+          <view class="gHead">换同频码，点亮九宫格</view>
+          <view class="gSub">找到符合题目的朋友，输入 TA 的 4 位同频码</view>
         </view>
-        <view class="gScene gs2">
+        <view wx:else class="gScene">
           <view class="gArt">
             <view class="gMiniGrid"><view>✓</view><view>✓</view><view>✓</view><view/><view/><view/><view/><view/><view/><view class="gLine"/></view>
           </view>
-          <view class="gHead">连成一线，再请喝第 2 杯！</view>
-          <view class="gSub">9 格全满再得 Plus 双人同行券</view>
+          <view class="gHead">连线赢第二杯</view>
+          <view class="gSub">任意连成一线得第二杯饮品，九格全满得双人同行券</view>
         </view>
       </view>
       <view class="guideDots">
-        <button wx:for="{{[0,1,2]}}" wx:key="*this" data-step="{{index}}" bindtap="setGuideStep" class="gDot gd{{index}} {{guideStep===index?'on':''}}"/>
+        <button wx:for="{{[0,1,2]}}" wx:key="*this" data-step="{{index}}" bindtap="setGuideStep" class="gDot {{guideStep===index?'on':''}}"/>
       </view>
-      <view class="guideBar"><view class="guideFill"/></view>
-      <button class="primary wide guideCta" bindtap="guideToGift">知道了，先领第 1 杯 →</button>
+      <button class="primary wide guideCta" bindtap="nextGuide">{{guideStep<2?'下一页':'去领第一杯'}}</button>
     </view>
   </view>
 </view>
