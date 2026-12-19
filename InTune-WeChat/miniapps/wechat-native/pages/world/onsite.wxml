@@ -1,138 +1,113 @@
-<!-- Same page, same ticket. A lane expands under the two shortcuts. -->
 <view class="onsite">
-  <button wx:if="{{!lane}}" class="namePass" bindtap="showNightDetails" hover-start-time="0">
-    <view class="passHero">
-      <view class="badgeMeta">{{night.title}}<text>№ {{visit.num}}</text></view>
-      <view class="badgeName">{{visit.name}}</view>
-      <view class="badgeLine">{{visit.title||night.tagline}}</view>
-      <image class="toastArt" mode="aspectFit" src="/assets/icons/{{night.id==='tea26'?'teacup':'cheers'}}.svg"/>
+  <view class="idBar">
+    <view class="grow idWho">
+      <text class="idName">{{visit.name}}</text>
+      <text class="idTable">{{visit.table}}</text>
     </view>
-    <view class="perforation"/>
-    <view class="stubRow"><view class="sealDot">✓</view><text>已签到</text><text class="grow">去{{visit.table}}领卡</text><image class="chev" src="/assets/icons/next.svg"/></view>
-  </button>
-  <button wx:else class="row miniStub" bindtap="showNightDetails">
-    <image src="/assets/icons/{{night.id==='tea26'?'teacup':'cheers'}}.svg" mode="aspectFit"/>
-    <text class="shortName">{{visit.name}}</text><text class="grow">·　{{visit.table}}</text>
-    <text class="stubNo">№ {{visit.num}}</text><image class="chev" src="/assets/icons/next.svg"/>
-  </button>
-  <view class="liveRail {{lane?'railSmall':''}}">
-    <button class="laneTile bingoTile {{lane==='bingo'?'active':''}}" data-lane="bingo" bindtap="toggleLane" hover-start-time="0" aria-expanded="{{lane==='bingo'}}">
-      <view class="laneTop"><text>Bingo 台</text><image class="chev" src="/assets/icons/{{lane?'next':'rise'}}.svg"/></view>
-      <block wx:if="{{!lane}}">
-        <view class="laneHint">{{visit.step===3?'已连线 · 看印章':visit.step===2?'再盖一枚就有礼':'挑个话题'}}</view>
-        <view class="sampler">
-          <view wx:for="{{visit.board}}" wx:key="index" class="tinyCell {{item.marked?'tinyDone':''}}">
-            <image src="{{item.index===4?'/assets/p'+persona+'.png':'/assets/icons/play-'+art[item.index]+'.svg'}}" mode="aspectFit"/>
-          </view>
-        </view>
-      </block>
-    </button>
-    <button class="laneTile matchTile {{lane==='match'?'active':''}}" data-lane="match" bindtap="toggleLane" hover-start-time="0" aria-expanded="{{lane==='match'}}">
-      <view class="laneTop"><text>匹配器</text><view class="signalDot" wx:if="{{pending.length}}"/><image class="chev" src="/assets/icons/{{lane?'next':'rise'}}.svg"/></view>
-      <block wx:if="{{!lane}}">
-        <view class="laneHint">{{pending.length?'等待对方回应':visit.people.length?'认识同场朋友':'看看互选的朋友'}}</view>
-        <view class="planetSample">
-          <image class="sun" src="/assets/tap{{persona}}.png" mode="aspectFit"/>
-          <block wx:for="{{visit.people}}" wx:key="id"><image wx:if="{{index<3}}" class="moon moon{{index}}" src="/assets/p{{item.incho}}.png" mode="aspectFit"/></block>
-        </view>
-      </block>
+    <button class="idCode" bindtap="showNightDetails" hover-start-time="0" aria-label="查看入场凭证">
+      <text class="idCodeLabel">同频码</text>
+      <text class="idCodeNum">{{visit.code}}</text>
     </button>
   </view>
-  <view wx:if="{{lane==='bingo'}}" class="floorPanel game">
-    <block wx:if="{{clink}}">
-      <view class="clinkScene {{clink.side==='both'?'cheered':''}}">
-        <view class="partyLabel">{{visit.label}} · 同屏碰杯</view>
-        <view class="twoPrompt">{{visit.task}}</view>
-        <view class="cupRow">
-          <button wx:for="{{['a','b']}}" wx:key="*this" class="cupSide {{item===clink.side||clink.side==='both'?'raised':''}}" data-side="{{item}}" bindtap="touchCup" hover-start-time="0" aria-label="{{index?clink.name:'我'}}的杯子">
-            <image mode="aspectFit" src="/assets/icons/{{night.id==='tea26'?'play-cup':index?'tall':'short'}}.svg"/>
-            <text>{{item===clink.side?'准备好啦':index?clink.name:'我'}}</text>
-          </button>
-          <image wx:if="{{clink.side==='both'}}" class="clinkSpark" src="/assets/icons/twinkle.svg"/>
-        </view>
-        <view class="tapTip" role="status">{{clink.side==='both'?'碰杯成功，已盖章':clink.side?'再点另一只杯子':'聊完了，各点一杯'}}</view>
-        <button class="linkTask" bindtap="closeClink">{{clink.side==='both'?'看印章':'回到九宫格'}}</button>
+
+  <view class="bingoBox">
+    <view class="bar bingoHead">
+      <text class="bingoTitle">真人九宫格</text>
+      <view class="row headRight">
+        <text class="bingoCount">{{visit.full?'九格全满 ✓':visit.solvedCount+' / 9'}}</text>
+        <button class="guideEntry" bindtap="openGuide" aria-label="查看 15 秒玩法导览"><text class="guideQ">?</text>玩法</button>
       </view>
-    </block>
-    <block wx:else>
-      <view class="bar gameHead">
-        <view class="gameTitle"><view wx:for="{{[1,2,3]}}" wx:key="*this" class="pip {{item<=visit.step?'litPip':''}}"/>{{visit.step===3?'BINGO!':visit.step===2?'差一格连线':'三格连线'}}</view>
-        <view class="laneHint">{{visit.step===3?'已解锁 Bingo 礼':visit.step===2?'试试带星的格子':'签到章已点亮'}}</view>
-      </view>
-      <view class="playGrid {{visit.step===3?'complete':''}}">
-        <button wx:for="{{visit.board}}" wx:key="index" data-action="pick" data-index="{{item.index}}" data-step="{{visit.step}}" bindtap="playCard" hover-start-time="0" aria-label="{{item.label}}{{item.marked?'，已盖章':item.near?'，可连线':''}}" aria-pressed="{{item.selected}}" class="playCell {{item.marked?'inked':''}} {{item.selected?'focusCell':''}} {{item.win?'winner':''}}">
-          <view wx:if="{{item.marked}}" class="inkSeal">
-            <image wx:if="{{item.index===4||item.pal}}" src="/assets/p{{item.pal?item.pal.incho:persona}}.png" mode="aspectFit"/>
-            <view wx:else>✓</view>
-            {{item.label}}
-          </view>
-          <block wx:else>
-            <image wx:if="{{item.near}}" class="starPoint" src="/assets/icons/twinkle.svg"/>
-            <image class="emblem" src="/assets/icons/play-{{art[item.index]}}.svg" mode="aspectFit"/>
-            {{item.label}}
-          </block>
+    </view>
+    <view class="playGrid">
+      <button wx:for="{{visit.board}}" wx:key="index" data-index="{{item.index}}" bindtap="openCell" hover-start-time="0"
+        aria-label="{{item.label}}{{item.marked?'，已找到'+item.pal.name:''}}"
+        class="playCell {{item.marked?'inked':''}} {{item.win?'winner':''}}">
+        <block wx:if="{{item.marked}}">
+          <view class="palMark"><image src="/assets/p{{item.pal.incho}}.png" mode="aspectFit"/></view>
+          <view class="palName">{{item.pal.name}}</view>
+          <view class="cellSub">{{item.label}}</view>
+        </block>
+        <block wx:else>
+          <image class="emblem" src="/assets/icons/play-{{item.art}}.svg" mode="aspectFit"/>
+          <text class="cellLabel">{{item.label}}</text>
+        </block>
+      </button>
+      <view wx:if="{{visit.line>=0}}" class="ribbon run{{visit.line}}"></view>
+    </view>
+    <view class="bar bingoFoot">
+      <view class="giftPills">
+        <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftPill {{item.locked?'isLocked':item.used?'isUsed':'isReady'}}">
+          {{item.used?item.name+' ✓':item.locked?(item.kind==='bingo'?'连线得礼':'全满 Plus'):item.name+' ›'}}
         </button>
-        <view wx:if="{{visit.line>=0}}" class="ribbon run{{visit.line}}"></view>
       </view>
-      <block wx:if="{{visit.step!==3}}">
-        <view class="row challenge">
-          <view class="grow taskTitle" wx:for="{{[visit.task]}}" wx:key="*this">{{item}}</view>
-          <button class="swapTile" data-action="swap" data-step="{{visit.step}}" bindtap="playCard" aria-label="换一题"><image class="toolIcon" src="/assets/icons/refresh.svg"/></button>
-        </view>
-        <view class="actions">
-          <button class="soft partner" data-lane="match" bindtap="toggleLane"><image wx:if="{{guestPick}}" src="/assets/p{{guestPick.incho}}.png" mode="aspectFit"/>匹配器找人</button>
-          <button class="primary" bindtap="startClink">当面碰杯</button>
-        </view>
-        <button class="linkTask" data-action="stamp" data-step="{{visit.step}}" data-index="{{visit.selected}}" bindtap="playCard">聊过了，直接盖章<image class="chev" src="/assets/icons/next.svg"/></button>
-      </block>
-      <block wx:else>
-        <view class="yourLine">{{token}}</view>
-        <button wx:if="{{stamp&&!stamp.used}}" class="primary wide" bindtap="showGift" data-kind="bingo">出示 Bingo 礼</button>
-        <button wx:else class="linkTask" data-lane="match" bindtap="toggleLane">去匹配器看看<image class="chev" src="/assets/icons/next.svg"/></button>
-      </block>
-    </block>
+      <button wx:if="{{lane==='bingo'}}" class="textBtn" bindtap="restBingo">歇会儿</button>
+    </view>
   </view>
-  <view wx:elif="{{lane==='match'}}" class="floorPanel finder">
-    <view wx:for="{{pending}}" wx:key="id" class="sentGuest">
-      <button class="grow row" data-id="{{item.id}}" bindtap="meet"><image class="hintPal" src="/assets/p{{item.incho}}.png" mode="aspectFit"/>{{item.name}} · 等待回应</button>
-      <button class="testReply" data-id="{{item.id}}" bindtap="replyGuest">模拟回应</button>
+
+  <view wx:if="{{guestPick||pending.length||mutual.length}}" class="recBox">
+    <view wx:for="{{pending}}" wx:key="id" class="bar pendingRow">
+      <text class="grow">已向 {{item.name}} 打招呼</text>
+      <button class="textBtn" data-id="{{item.id}}" bindtap="replyGuest">模拟回应</button>
     </view>
     <block wx:if="{{guestPick}}">
-      <view class="skyBox" bindtouchstart="startDial" bindtouchend="endDial">
-        <view class="sky">
-          <view class="ring"/><view class="ring innerRing"/>
-          <view class="beam" style="{{stars[seat].beam}}"/>
-          <button class="station origin" bindtap="suggestGuest" aria-label="问问我的 incho"><image src="/assets/tap{{persona}}.png" mode="aspectFit"/></button>
-          <button wx:for="{{stars}}" wx:key="id" class="station {{index===seat?'lit':''}}" style="{{item.spot}}" data-id="{{item.id}}" bindtap="rotateGuest" hover-start-time="0" aria-label="听听{{item.name}}的故事" aria-pressed="{{index===seat}}">
-            <image src="/assets/p{{item.incho}}.png" mode="aspectFit"/>
-          </button>
-          <view class="dialTip">{{visit.label||'点一个 incho'}}</view>
-          <view class="liveCount">{{seat+1}} / {{stars.length}}</view>
-        </view>
+      <view class="bar recHead">
+        <text class="recLabel">同频推荐</text>
+        <button wx:if="{{visit.people.length>1}}" class="textBtn" bindtap="rotateGuest">换一位</button>
       </view>
-      <view class="miniProfile" wx:for="{{[guestPick]}}" wx:key="id">
-        <view class="row">
-          <button class="peekGuest grow" data-id="{{item.id}}" bindtap="meet">
-            <view class="guestTitle">{{item.name}}<text>{{item.job}}</text></view><image class="chev" src="/assets/icons/next.svg"/>
-          </button>
-          <button class="skipStar" wx:if="{{otherSide}}" bindtap="rotateGuest" data-id="{{stars[0].id}}"><image class="toolIcon" src="/assets/icons/refresh.svg"/>回到首选</button>
-          <button class="skipStar" wx:elif="{{stars.length>1}}" bindtap="rotateGuest" data-contrast="{{!!different}}" data-id="{{different}}"><image class="toolIcon" src="/assets/icons/refresh.svg"/>{{different?'试试反差':'换一位'}}</button>
-        </view>
-        <view class="guestStory">{{item.story}}</view>
-        <button class="matchReason" bindtap="suggestGuest"><image class="hintPal" src="/assets/p{{persona}}.png" mode="aspectFit"/><view class="grow">{{item.why}}</view><image class="chev" src="/assets/icons/next.svg"/></button>
-        <button class="primary wide" data-id="{{item.id}}" bindtap="greetGuest">{{visit.label?'想和 '+item.name+' 玩「'+visit.label+'」':'想认识 '+item.name}}</button>
+      <view class="row recRow">
+        <button class="row grow recPerson" data-id="{{guestPick.id}}" bindtap="meet">
+          <image class="recAvatar" src="/assets/p{{guestPick.incho}}.png" mode="aspectFit"/>
+          <view class="grow">
+            <view class="recName">{{guestPick.name}}<text class="recJob">{{guestPick.job}}</text></view>
+            <view class="recWhy">{{guestPick.why}}</view>
+          </view>
+        </button>
+        <button class="recGo" data-id="{{guestPick.id}}" bindtap="greetGuest">想认识</button>
       </view>
     </block>
-    <view wx:elif="{{!pending.length&&!mutual.length}}" class="taskHint">还没有新朋友到场，先去领张任务卡吧。</view>
-    <button wx:if="{{visit.label}}" class="linkTask" data-lane="bingo" bindtap="toggleLane">回到「{{visit.label}}」<image class="chev" src="/assets/icons/next.svg"/></button>
     <include src="./friends.wxml"/>
   </view>
-  <view wx:if="{{visit.gifts.length}}" class="giftStrip">
-    <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftButton {{item.used?'spent':''}}">
-      <image class="toolIcon" src="/assets/icons/{{item.locked?'lock':item.used?'check':'ticket'}}.svg"/>
-      <view class="grow">{{item.name}}<view class="giftState">{{item.used?'已兑换':item.locked?'连线后解锁':'出示兑换码'}}</view></view>
-      <image wx:if="{{!item.used}}" class="chev" src="/assets/icons/next.svg"/>
-    </button>
+
+  <view class="demoFoot"><button bindtap="afterParty">模拟散场</button></view>
+
+  <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll">
+    <view class="guideCard {{guideStep>=0?'manual':''}}">
+      <view class="bar guideTop">
+        <text class="guideTitle">15 秒看懂今晚怎么玩</text>
+        <button class="guideSkip" bindtap="closeGuide">跳过</button>
+      </view>
+      <view class="guideStage">
+        <view class="gScene gs0">
+          <view class="gArt">
+            <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
+            <image class="gCup" src="/assets/icons/play-cup.svg" mode="aspectFit"/>
+            <image class="gPet gpB" src="/assets/p9.png" mode="aspectFit"/>
+          </view>
+          <view class="gHead">第 1 杯，已在套餐里啦</view>
+          <view class="gSub">点下方「到店礼」，去吧台直接领</view>
+        </view>
+        <view class="gScene gs1">
+          <view class="gArt">
+            <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
+            <view class="gCode">8739 ⇄ 5027</view>
+            <image class="gPet gpB" src="/assets/p5.png" mode="aspectFit"/>
+          </view>
+          <view class="gHead">去聊真人，问 TA 要同频码</view>
+          <view class="gSub">点格子选人，输对 4 位码盖章解锁</view>
+        </view>
+        <view class="gScene gs2">
+          <view class="gArt">
+            <view class="gMiniGrid"><view>✓</view><view>✓</view><view>✓</view><view/><view/><view/><view/><view/><view/><view class="gLine"/></view>
+          </view>
+          <view class="gHead">连成一线，再请喝第 2 杯！</view>
+          <view class="gSub">9 格全满再得 Plus 双人同行券</view>
+        </view>
+      </view>
+      <view class="guideDots">
+        <button wx:for="{{[0,1,2]}}" wx:key="*this" data-step="{{index}}" bindtap="setGuideStep" class="gDot gd{{index}} {{guideStep===index?'on':''}}"/>
+      </view>
+      <view class="guideBar"><view class="guideFill"/></view>
+      <button class="primary wide guideCta" bindtap="guideToGift">知道了，先领第 1 杯 →</button>
+    </view>
   </view>
-  <view class="floorEnd"><text>内测 · {{visit.count}} 位朋友在场</text><button bindtap="afterParty">模拟散场<image class="chev" src="/assets/icons/next.svg"/></button></view>
 </view>

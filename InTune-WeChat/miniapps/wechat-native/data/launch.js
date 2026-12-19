@@ -1,7 +1,7 @@
 // Two independent demo sessions. A shared cover or a referral never grants access.
 const depositFen=1990
 const feature={
-  id:'bar26',short:'酒吧',title:'年末下班酒局',city:'北京',publicGuestIds:[],area:'东四',place:'低调唱片吧',
+  id:'bar26',theme:'bar',short:'酒吧',title:'年末下班酒局',city:'北京',publicGuestIds:[],area:'东四',place:'低调唱片吧',
   day:'周五',time:'12月25日 19:30',date:'12.25',hours:'19:30–23:00',
   start:Date.parse('2026-12-25T19:30:00+08:00'),end:Date.parse('2026-12-25T23:00:00+08:00'),
   photo:'/assets/bar-night.jpg',tags:['音乐','创作'],depositFen,fee:depositFen/100,capacity:30,taken:18,includes:'凭票 8 折 · 饮品另付',
@@ -11,7 +11,7 @@ const feature={
   host:'进门右手边的唱片架旁，找拿着橙色票夹的主理人。'
 }
 const encore={
-  id:'spa26',short:'汤泉',title:'泡汤放空局',city:'北京',publicGuestIds:[],area:'望京',place:'栖雾汤泉',
+  id:'spa26',theme:'spa',short:'汤泉',title:'泡汤放空局',city:'北京',publicGuestIds:[],area:'望京',place:'栖雾汤泉',
   day:'周六',time:'12月26日 15:00',date:'12.26',hours:'15:00–21:00',
   start:Date.parse('2026-12-26T15:00:00+08:00'),end:Date.parse('2026-12-26T21:00:00+08:00'),
   photo:'/assets/spa-night.jpg',tags:['阅读','旅行','咖啡'],fee:399,capacity:14,taken:9,includes:'浴资与茶歇',
@@ -22,7 +22,7 @@ const encore={
 }
 // Separate IDs keep the first two nights' deposits and photo grants isolated.
 const off={
-  id:'off26',onsite:true,short:'餐吧',title:'下班快乐',city:'北京',publicGuestIds:[],area:'三里屯',place:'Brunch 餐吧（示例）',
+  id:'off26',theme:'bistro',onsite:true,short:'餐吧',title:'下班快乐',city:'北京',publicGuestIds:[],area:'三里屯',place:'Brunch 餐吧（示例）',
   day:'周五',time:'12月25日 18:00',date:'12.25',hours:'18:00–21:00',
   start:Date.parse('2026-12-25T18:00:00+08:00'),end:Date.parse('2026-12-25T21:00:00+08:00'),
   photo:'/assets/bar-night.jpg',tags:['音乐','摄影','创作'],fee:149,capacity:30,taken:18,includes:'入场与指定饮品一杯',
@@ -31,10 +31,10 @@ const off={
   intro:'进门领一张自己的名牌。去窗边碰杯，或带上盲盒卡认识新朋友。座位随意，也有无酒精饮品。',
   host:'在门口海报旁出示入场码，领取名牌。',
   tables:['窗边 01 桌','唱片 02 桌','长廊 03 桌','吧台 04 桌'],
-  perks:[{item:'指定饮品一杯',terms:'吧台 · 可选无酒精饮品'},{item:'分享小食一份',terms:'吧台 · 出示名牌兑换'}]
+  perks:[{item:'指定饮品一杯',terms:'已含在套餐 · 吧台领取，可选无酒精'},{item:'第二杯指定饮品',terms:'任意连线解锁 · 吧台领取，可选无酒精'},{item:'Plus 大奖 · 双人同行券',terms:'九格全满专属 · 下次两人同行一人免单'}]
 }
 const tea={
-  id:'tea26',onsite:true,short:'茶馆',title:'茶间漫游',city:'北京',publicGuestIds:[],area:'什刹海',place:'湖畔茶馆（示例）',
+  id:'tea26',theme:'tea',onsite:true,short:'茶馆',title:'茶间漫游',city:'北京',publicGuestIds:[],area:'什刹海',place:'湖畔茶馆（示例）',
   day:'周六',time:'12月26日 15:00',date:'12.26',hours:'15:00–18:00',
   start:Date.parse('2026-12-26T15:00:00+08:00'),end:Date.parse('2026-12-26T18:00:00+08:00'),
   photo:'/assets/tea-room.jpg',tags:['旅行','阅读','咖啡'],fee:199,capacity:12,taken:8,includes:'茶席与当季茶点',
@@ -43,7 +43,7 @@ const tea={
   intro:'在湖边落座，开一壶热茶。和同桌聊聊最近的旅行，或交换一本读到一半的书。中途换桌也好。',
   host:'在茶室入口出示入场码，找茶席旁的名牌架。',
   tables:['听雨 01 桌','临窗 02 桌','望湖 03 桌'],
-  perks:[{item:'当季茶点一碟',terms:'茶席 · 凭名牌领取'},{item:'随行茶包一份',terms:'前台 · 离开前领取'}]
+  perks:[{item:'当季茶点一碟',terms:'茶席 · 凭名牌领取'},{item:'随行茶包一份',terms:'前台 · 任意连线解锁'},{item:'Plus 茶礼一份',terms:'前台 · 九格全满专属'}]
 }
 const live=[off,tea],previous=[feature,encore]
 const series=live.concat(previous)
@@ -60,10 +60,14 @@ function stage(s,e,key,via){
   if(!s.campaigns)s.campaigns={}
   if(!source(s,e)){
     const ref=/^r[a-z0-9]{12}$/.test(via||'')&&via!==s.outgoing?.[e.id]?via:''
-    s.campaigns[e.id]={source:ref?'friend':via==='host'?'host':'home',ref}
+    const ch=!ref&&/^(mp|kol|partner)_[a-z0-9-]{1,20}$/.test(via||'')?via:''
+    s.campaigns[e.id]={source:ref?'friend':via==='host'?'host':ch?'channel':'home',ref,channel:ch}
   }
   const row=source(s,e)
   if(!row[key])row[key]=Date.now()
+}
+function nextSame(e){
+  return series.filter(x=>x.id!==e?.id&&x.theme===e?.theme&&x.city===e?.city&&active(x)).sort((a,b)=>a.start-b.start)[0]||null
 }
 function start(s,e){
   if(!isLaunch(e)||!active(e)||s.applications[e.id])return false
@@ -79,4 +83,4 @@ function share(s,e){
   return {title:(e.onsite?'':'年末下班 · ')+e.date+' '+e.title+'，一起去吗？',imageUrl:e.photo,
     path:'/pages/event/index?id='+e.id+'&via='+s.outgoing[e.id]}
 }
-module.exports={feature,encore,series,sessions,live,current,source,canShow,isLaunch,active,stage,start,share}
+module.exports={feature,encore,series,sessions,live,current,source,canShow,isLaunch,active,stage,start,share,nextSame}

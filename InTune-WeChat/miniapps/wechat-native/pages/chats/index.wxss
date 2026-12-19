@@ -1,84 +1,45 @@
-.options,.orbit,.pulse,.introduction{display:flex;align-items:center}
-.meeting{border-radius:22px;background:radial-gradient(ellipse at 18% 0,#ffe5d1,transparent 46%),radial-gradient(ellipse at 89% 18%,#dcefe9,transparent 47%),linear-gradient(var(--soft),white 66%);padding:0 16px 16px;text-align:center}
-.meeting .orbit::before,.meeting .orbit::after{content:"";position:absolute;width:90%;height:55%;border:1px solid #fff;transform:rotate(-15deg);border-radius:50%;pointer-events:none}
-.meeting .orbit::after{transform:rotate(14deg);opacity:.6}
-.meeting .orbit image,.meeting .orbit .pulse{z-index:1}
-.introName{display:flex;align-items:center;justify-content:center;gap:10px;font-size:24px;font-weight:650;margin:12px 0 15px}
-.introFace{flex:none;width:48px;height:48px;border-radius:50%;border:2px solid white}
-.introName .cardLabel{margin-left:3px;background:#ffffffbd;border:1px solid #22342917}
-.quote{font-size:17px;line-height:1.55;max-width:96%}
-.switchTab .optionalLabel{margin-right:4px}
-.inboxFace,.entry .more{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%}
-.meeting .actions button{border-radius:25px;min-height:47px}
-.orbit{position:relative;justify-content:center;gap:6px;height:clamp(136px,26vh,235px);margin-bottom:2px}
-.orbit image{width:clamp(69px,23vw,98px);height:95px;animation:floatPet 3s ease-in-out infinite}.orbit image:last-child{animation-delay:-1.5s}
-.pulse{gap:5px;margin:0 6px}.pulse view{background:#ae846c;width:5px;height:5px;border-radius:50%;animation:softPulse .55s infinite alternate}
-.pulse view:nth-child(2){animation-delay:.17s}.pulse view:last-child{animation-delay:.34s}.connected .pulse view{animation:none}.connected .pulse view:nth-child(2){background:#a28b60;transform:scale(1.5)}
-.introduction{justify-content:center;flex-direction:column;min-height:clamp(168px,27vh,235px)}
-.meeting .actions{margin-top:8px}.meeting .actions .primary{flex:1.55}.quiet{padding:12vh 10px}
-.lastThread{margin-top:16px;width:100%;padding:14px 16px;border-radius:17px;border:1px solid var(--line);text-align:left}
-.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.entry{position:relative}
-.options{position:absolute;top:1px;bottom:1px;right:0;gap:5px;justify-content:flex-end;padding-left:30px;background:linear-gradient(90deg,transparent,#fff 27px)}
+.options{display:flex;align-items:center;position:absolute;top:1px;bottom:1px;right:0;gap:5px;justify-content:flex-end;padding-left:24px;background:#fff}
 .options .act{background:var(--leaf)}
 .options .danger{background:#fbe9e6;color:#9e382d}
-@media(prefers-reduced-motion:no-preference){
- .options{animation:rowActions .16s ease-out}
- .meeting .introduction,.lastThread,.firstHello{animation:meetIn .18s ease-out}
-}
-@keyframes rowActions{from{opacity:.25;transform:translateX(18px)}}
-@keyframes meetIn{from{opacity:.6;transform:translateY(4px)}}
+.inboxFace,.entry .more{display:flex;align-items:center;justify-content:center;flex:none;border-radius:50%}
+.meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry{position:relative}
 .entry .line-item{gap:10px;padding:13px 0}
 .rowTitle{font-weight:600;gap:6px;flex-wrap:wrap;margin-bottom:3px}
-.rowTitle .sub{font-weight:400;font-size:12px}.clock{margin-left:auto}
-.entry .more{font-size:21px;width:44px;height:44px;color:var(--muted);letter-spacing:1px;margin:0 -10px}
-.lookup{background:var(--soft);margin-bottom:10px;padding:0 16px;border-radius:16px}
-.lookup input{height:44px;font-size:15px;background:transparent}
+.rowTitle .sub{font-weight:400;font-size:12px}
+.clock{margin-left:auto}
+.entry .more{font-size:21px;width:40px;height:40px;color:var(--muted);letter-spacing:1px;margin-right:-8px}
+.lookup{background:var(--soft);margin-bottom:10px;padding:0 16px;border-radius:14px}
+.lookup input{height:42px;font-size:15px;background:transparent}
 .lens{position:relative;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:50%}
 .lens::after{content:"";position:absolute;top:11px;left:9px;width:6px;height:1.5px;transform:rotate(45deg);background:var(--muted)}
-.inbox .empty{padding-top:13vh}
-@keyframes floatPet{50%{transform:translateY(-5px) rotate(3deg)}}
-@keyframes softPulse{from{opacity:.25}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){.orbit image,.pulse view{animation:none}}
+.inbox .empty{padding:10vh 12px 16px;text-align:center}
+.inbox .empty button{margin:10px auto}
 
-.nextMeet{display:block;position:relative;width:100%;height:clamp(140px,24vh,214px);margin:0 0 14px;overflow:hidden;border-radius:19px;color:white;background:var(--accent);text-align:left}
-.meetPhoto,.meetShade{position:absolute;left:0;top:0;width:100%;height:100%}.meetShade{background:linear-gradient(155deg,#0d28191a 4%,#122a21d6 78%)}
-.meetPlace{position:absolute;bottom:17px;left:18px;right:18px;font-size:13px}.meetTitle{font:550 26px/1.4 var(--serif);margin-top:3px}.meetTitle text{font:17px sans-serif}
-.inboxIdea{margin-top:26px}.introTitle{font-weight:600;margin-bottom:5px}.inboxIdea button{width:100%;background:var(--soft);padding:14px 15px;border-radius:16px;font-size:14px;margin-top:10px;text-align:left}
-.firstHello{margin-top:-10vh;color:var(--ink);padding:0 8px}.firstHello .orbit{height:clamp(106px,26vh,235px);margin-bottom:21px}.firstHello button{margin-top:24px}
-@media(max-width:350px){.meeting .actions{margin-right:8px}.inboxIdea .row{padding-right:24px}}
-@media(max-height:600px){.meeting{padding:0 14px 14px}.meeting .orbit{height:105px}.meeting .actions{margin-top:4px}.meeting .quietline{padding:6px 0}.introName{margin:6px 0 8px}}
+.nextMeet{display:block;position:relative;width:100%;height:clamp(130px,22vh,190px);margin:0 0 14px;overflow:hidden;border-radius:18px;color:#fff;background:var(--accent);text-align:left}
+.meetPhoto,.meetShade{position:absolute;inset:0;width:100%;height:100%}
+.meetShade{background:linear-gradient(155deg,#0d28191a 4%,#122a21d6 78%)}
+.meetPlace{position:absolute;bottom:15px;left:16px;right:16px;font-size:12px}
+.meetTitle{font-size:22px;font-weight:600;margin-top:3px}
 
-.matchSource{display:flex;align-items:center;gap:2px;font-size:12px;color:var(--muted);font-weight:400}
-.matchCard{--match:#ae4c2c;--wash:#fff2ea;margin-bottom:16px;padding:16px;border-radius:22px;border:1px solid var(--line);background:#fff;box-shadow:0 8px 24px #49371909;overflow:hidden}
-.matchCard.jade{--match:#28665b;--wash:#ebf6f2}
-.pairEvent{position:relative;display:flex;align-items:center;width:calc(100% + 32px);height:clamp(118px,21vh,168px);margin:-16px -16px 0;background:#543e31;color:#fff}
-.pairEvent .bar{position:absolute;bottom:0;left:0;right:0;padding:36px 16px 34px;background:linear-gradient(transparent,#160f09d9);text-align:left;font-size:19px;font-weight:620}
-.pairEvent text{display:block;font:italic 16px Georgia;margin-bottom:3px}
-.pairEvent .row{font-size:13px;gap:5px;white-space:nowrap;background:#17110d55;border-radius:22px;border:1px solid #ffffff66;padding:8px 10px;align-self:flex-end}
+.matchSource{font-size:12px;color:var(--muted);font-weight:400}
+.matchCard{--match:#a34a2b;--wash:#faf3ed;margin-bottom:14px;padding:15px;border-radius:18px;border:1px solid var(--line);background:#fff;overflow:hidden}
+.matchCard.jade{--match:#236253;--wash:#eef7f3}
+.pairEvent{position:relative;display:flex;align-items:center;width:calc(100% + 30px);height:clamp(110px,19vh,150px);margin:-15px -15px 0;background:#543e31;color:#fff}
+.pairEvent .bar{position:absolute;bottom:0;left:0;right:0;padding:32px 15px 30px;background:linear-gradient(transparent,#160f09d9);text-align:left;font-size:17px;font-weight:620}
+.pairEvent text{display:block;font-size:12px;margin-bottom:2px;opacity:.85}
+.pairEvent .row{font-size:12px;gap:5px;background:#17110d55;border-radius:20px;padding:6px 10px;align-self:flex-end}
 .pairEvent .toolIcon{filter:brightness(0) invert(1)}
-.friendLine{font-size:16px;line-height:1.6;margin:16px 0}
-.suggestion{display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-@media(prefers-reduced-motion:no-preference){.matchCard,.entry{animation:meetIn .18s ease-out}.pairIdea,.personRow,.pairEvent{transition:opacity .15s,transform .15s}}
-.personRow{width:100%;text-align:left;font-size:20px;font-weight:630}
-.pairEvent+.personRow{margin-top:10px;overflow:visible;position:relative}
-.matchCard .bar{gap:4px;flex-wrap:wrap}
-.matchCard .sub{font-weight:400}
+.personRow{width:100%;text-align:left;font-size:19px;font-weight:630;gap:12px}
+.pairEvent+.personRow{margin-top:8px}
+.matchCard .sub{font-weight:400;font-size:13px}
 .matchCard .primary{background:var(--ink)}
-.matchCard .soft{background:var(--wash);color:var(--match);font-size:14px;gap:2px;flex:1.14}
-.matchCard .actions button{border-radius:28px;min-height:48px}
-.matchPhoto{width:78px;height:78px;flex:none;border-radius:50%;box-shadow:0 0 0 4px white}
-.pairEvent+.personRow .matchPhoto{margin-top:-32px}
-.pairIdea{display:flex;width:100%;text-align:left;align-items:center;gap:9px;padding:12px;background:var(--wash);font-size:15px;border-radius:16px}
-.pairIdea image:first-child{width:36px;height:36px}
-.pairIdea .sub{font-size:12px;margin-bottom:3px;color:var(--match)}
-@media(max-width:350px){.matchCard .actions button{font-size:13px;padding:10px 2px}.matchPhoto{width:62px;height:62px}.pairEvent .bar{padding-right:27px;font-size:17px}.pairEvent .row{padding:7px 8px}}
+.matchCard .soft{background:var(--wash);color:var(--match);font-size:14px}
+.matchCard .actions{margin-bottom:0}
+.matchCard .actions button{border-radius:14px;min-height:44px}
+.matchPhoto{width:58px;height:58px;flex:none;border-radius:50%}
+.pairEvent+.personRow .matchPhoto{margin-top:-26px;box-shadow:0 0 0 3px #fff}
+.friendLine{font-size:14px;line-height:1.55;margin:12px 0;color:#4a4642;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .sharedPair .photoPair,.sharedPair .personHeading text,.sharedPair .personSheet>.sub,.sharedPair .personLine:last-child{display:none}
-
-.inbox .firstHello{padding:10vh 12px 16px;text-align:center}
-
-.inbox .matchCard .matchPhoto{width:64px;height:64px}
-.inbox .matchCard .actions{margin-bottom:0}
-.inbox .matchCard .actions button,.inbox .meeting .actions button,.inbox .meeting .primary{border-radius:16px}
-.morePeople,.browseBack{display:flex;align-items:center;min-height:44px;gap:8px;font-size:15px}
-.morePeople{justify-content:center;color:var(--muted);margin:8px auto}
-.browseBack{font-weight:600}
+@media(prefers-reduced-motion:no-preference){.matchCard,.entry{animation:chatIn .16s ease-out}}
+@keyframes chatIn{from{opacity:.6;transform:translateY(4px)}}

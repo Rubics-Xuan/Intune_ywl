@@ -9,6 +9,7 @@
       <view>{{record.nick}} · {{record.industry}}</view>
       <view wx:if="{{event.onsite&&record.badgeTitle}}" class="sub">名牌称号 · {{record.badgeTitle}}</view>
       <view>{{record.bio}}</view>
+      <view wx:if="{{record.bp}}" class="sub">九宫格 · {{record.bp.school||'—'}} · {{record.bp.home||'—'}} · {{record.bp.mbti||'—'}} · {{record.bp.sign||'—'}} · {{record.bp.want||'—'}}</view>
       <text user-select="true" class="sub">{{record.link}}</text>
       <view class="formActions">
         <button class="soft" disabled="{{busy}}" data-decision="declined" bindtap="cloudRequest">不通过</button>
@@ -54,7 +55,7 @@
           <view class="fieldLabel">化名</view>
           <input class="formInput" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" confirm-type="next" bindconfirm="nextField" aria-label="化名" cursor-spacing="28"/>
         </block>
-        <view class="fieldLabel bar">自我介绍<text class="fieldMeta">{{bio.length}} / 70</text></view>
+        <view class="fieldLabel bar">自我介绍<text class="fieldMeta">{{bio.length}} / 70 · 也可去下一步点选生成</text></view>
         <textarea class="formInput bioInput" focus="{{writing}}" bindblur="releaseField" data-key="bio" value="{{bio}}" bindinput="field" maxlength="70" placeholder="最近喜欢做什么？" aria-label="自我介绍" cursor-spacing="50"/>
         <button class="exampleLine" bindtap="sampleLine" wx:if="{{!bio}}"><text>用示例</text><view class="grow">{{line}}</view></button>
         <view class="fieldMeta formNote">{{cloudTest?'联调资料仅供审核，请勿填写真实信息':'仅本场确认参加的人可见'}}</view>
@@ -72,6 +73,58 @@
         <input class="formInput" data-key="profileLink" aria-label="社交主页，不公开" wx:if="{{!usingSample}}" focus="{{writing}}" bindblur="releaseField" bindinput="field" value="{{profileLink}}" placeholder="{{industry===reuse&&reuse?'沿用已核验主页':'小红书、LinkedIn 或脉脉链接'}}" maxlength="300" cursor-spacing="60"/>
         <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>示例主页</view>
         <view class="fieldMeta formNote">{{cloudTest?'测试链接将提交至云端':'仅供模拟核验，不保存链接'}}</view>
+        <view wx:if="{{!cloudTest}}" class="quizCard">
+          <view class="bar quizHead">
+            <text class="quizTitle">✦ 同频场景问答</text>
+            <button wx:if="{{quizDone}}" class="quizReset" bindtap="resetQuiz">重新答</button>
+            <text wx:else class="quizStep">0{{quizStep+1}} / 05</text>
+          </view>
+          <block wx:if="{{!quizDone}}">
+            <view class="quizTrack"><view style="width:{{(quizStep+1)*20}}%"/></view>
+            <view wx:if="{{quizQ.follow}}" class="quizFollow">✦ 顺着你的回答多问一句</view>
+            <view wx:else class="quizKicker">{{quizQ.kicker}}</view>
+            <view class="quizQ">{{quizQ.title}}</view>
+            <view wx:if="{{quizQ.hint}}" class="quizHint">{{quizQ.hint}}</view>
+            <block wx:if="{{quizQ.multi}}">
+              <view class="quizIntGrid">
+                <button wx:for="{{quizInterests}}" wx:key="v" data-v="{{item.v}}" bindtap="toggleQuizInterest" class="quizInt {{item.on?'on':''}}">{{item.t}}</button>
+              </view>
+              <view wx:for="{{quizSubs}}" wx:key="parent" class="quizSub">
+                <view class="quizSubTitle">{{item.title}}</view>
+                <view class="quizChips">
+                  <button wx:for="{{item.opts}}" wx:for-item="o" wx:key="v" data-parent="{{item.parent}}" data-v="{{o.v}}" bindtap="pickQuizSub" class="quizChip {{o.on?'on':''}}">{{o.t}}</button>
+                </view>
+              </view>
+              <button class="primary wide quizGen" disabled="{{!quizReady}}" bindtap="finishQuiz">生成我的签名 →</button>
+            </block>
+            <view wx:else class="quizOpts">
+              <button wx:for="{{quizQ.options}}" wx:key="v" data-qid="{{quizQ.id}}" data-val="{{item.v}}" bindtap="pickQuiz" class="quizOpt {{quizAns[quizQ.id]===item.v?'on':''}}">
+                <view class="grow"><view class="quizOt">{{item.t}}</view><view wx:if="{{item.d}}" class="quizOd">{{item.d}}</view></view>
+                <text class="quizDot">{{quizAns[quizQ.id]===item.v?'✓':''}}</text>
+              </button>
+            </view>
+            <button wx:if="{{quizStep>0}}" class="quizBack" bindtap="backQuiz">‹ 上一题</button>
+          </block>
+          <view wx:else class="quizResult">
+            <view class="quizBio">“{{bio}}”</view>
+            <view class="quizChips"><text wx:for="{{quizTags}}" wx:key="*this" class="quizTag"># {{item}}</text></view>
+            <view class="quizDoneTip">✓ 已自动填入自我介绍与兴趣标签</view>
+          </view>
+        </view>
+        <view wx:if="{{!cloudTest}}" class="bonusBox">
+          <view class="fieldMeta bonusTitle">选填彩蛋 · 用于现场九宫格找校友/同乡，答对才解锁</view>
+          <view class="bar bfGrid">
+            <input class="formInput" data-key="bpSchool" value="{{bpSchool}}" bindinput="field" maxlength="12" placeholder="毕业院校（选填）"/>
+            <input class="formInput" data-key="bpHome" value="{{bpHome}}" bindinput="field" maxlength="10" placeholder="家乡（选填）"/>
+          </view>
+          <view class="bar bfGrid">
+            <picker class="formInput" range="{{mbtis}}" value="{{bpMbtiIdx}}" data-k="bpMbtiIdx" bindchange="pickBp"><view>MBTI · {{mbtis[bpMbtiIdx]||'选填'}} ›</view></picker>
+            <picker class="formInput" range="{{signs}}" value="{{bpSignIdx}}" data-k="bpSignIdx" bindchange="pickBp"><view>星座 · {{signs[bpSignIdx]||'选填'}} ›</view></picker>
+          </view>
+          <view class="cloud topics bonusWants">
+            <button wx:for="{{wantPills}}" wx:key="*this" class="bubble {{bpWant===item?'chosen':''}}" data-label="{{item}}" bindtap="pickWant">{{item}}</button>
+          </view>
+        </view>
       </block>
       <block wx:else>
         <view class="portrait {{paper?'livePreview':''}}" wx:if="{{!paper||publicCard}}">

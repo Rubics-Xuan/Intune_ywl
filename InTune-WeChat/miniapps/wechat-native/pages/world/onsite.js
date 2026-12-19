@@ -4,7 +4,8 @@ const floor=require('../../data/floor')
 const launch=require('../../data/launch')
 const reveal=require('../../data/reveal')
 const circle=require('../../data/circle')
-const art=['photo','song','art','code','','trip','book','cup','walk']
+const cloudLive=require('../../data/cloudLive')
+const liveFloor=require('../../data/liveFloor')
 // These positions are decorative. No location information is used.
 function sky(people){
   return people.map((p,i)=>{
@@ -29,31 +30,29 @@ function introductions(s,night){
 }
 function panel(s,night,roster,d){
   const row=night?.onsite&&s.floor?.[night.id]
-  const recap=!!(row&&s.registered&&s.adult&&s.applications[night.id]==='arrived'&&(row.ended||!launch.active(night)))
-  const visit=row&&!recap?floor.view(s,night):null
-  const lane=visit&&(d.lane??row.lane)||''
-  const clink=visit&&lane==='bingo'&&d.clink?.event===night.id&&visit.selected===d.clink.index&&
-    d.clink.step===visit.step&&(!d.clink.id||roster.some(p=>p.id===d.clink.id&&p.here&&p.linked))?d.clink:null
+  const remote=night?.onsite&&launch.active(night)&&d.remoteVisit?.remote&&d.remoteVisit?.code?d.remoteVisit:null
+  const recap=!!(!remote&&row&&s.registered&&s.adult&&s.applications[night.id]==='arrived'&&(row.ended||!launch.active(night)))
+  const visit=remote||(row&&!recap?floor.view(s,night):null)
+  const lane=visit&&(d.lane??row?.lane)||''
   const pick=visit?.people.find(p=>p.id===d.suggestionId)||visit?.people[0]
-  const pending=roster.filter(p=>p.here&&p.liked)
-  const mutual=visit||recap?introductions(s,night):[]
+  const pending=remote?[]:roster.filter(p=>p.here&&p.liked)
+  const mutual=(visit||recap)&&!remote?introductions(s,night):[]
   const gift=visit?.gifts.find(g=>g.kind===d.giftKind)
-  const stamp=visit?.gifts.find(g=>g.kind==='bingo')
   const stars=lane==='match'?sky(visit.people):[]
   const contrast=visit&&opposite(visit,pick?.id)
-  const token=visit?.board.filter(c=>c.marked&&c.index!==4).map(c=>c.label).join(' · ')
-  for(const cell of visit?.board||[]){
-    const pal=row.toasts?.[cell.index]
-    if(cell.marked&&pal&&mutual.some(p=>p.id===pal.id))cell.pal={incho:store.person(pal.id,s).incho}
-  }
+  const q=(d.cellQuery||'').trim()
+  const cell=visit&&d.sheet==='cell'?visit.board[d.cellIndex??visit.selected]:null
+  const cellView=cell?{...cell,list:q?visit.candidates.filter(p=>p.name.includes(q)||p.job.includes(q)):visit.candidates}:null
+  const guideOpen=!!(visit&&(d.guideOpen===true||(d.guideOpen===undefined&&!row?.guideSeen&&!d.sheet)))
   return {
-    clink,stars,art,token:token||'',seat:stars.findIndex(p=>p.id===pick?.id),
+    guideOpen,guideStep:d.guideStep??-1,remoteVisit:remote,
+    stars,seat:stars.findIndex(p=>p.id===pick?.id),cellView,pal:visit?.candidates.find(p=>p.id===d.palId)||null,
     different:contrast?.id||'',otherSide:pick&&pick.id===d.otherSide?d.otherSide:'',
     visit,recap,lane,guestPick:pick||null,suggestionId:pick?.id||'',
     keepsake:recap?{num:row.num,name:row.name,title:row.title,step:row.step}:null,
-    pending,mutual,stamp:stamp||null,gift:gift||null,
-    greeting:visit?.step===1?'相遇':visit?.step===2?'交换':'',
-    ...(d.sheet==='reward'&&!gift?{sheet:'',giftKind:''}:{})
+    pending,mutual,gift:gift||null,
+    ...(d.sheet==='reward'&&!gift?{sheet:'',giftKind:''}:{}),
+    ...(d.sheet==='cell'&&!cellView?{sheet:''}:{})
   }
 }
 function refresh(view,s,change){
@@ -61,9 +60,20 @@ function refresh(view,s,change){
   wx.nextTick?.(()=>reveal(view,'.floorPanel'))
 }
 function opposite(visit,id){
-  return visit.people.slice(1).reverse().find(p=>p.id!==id&&!p.common&&!p.tags.includes(visit.tag))
+  return visit.people.slice(1).reverse().find(p=>p.id!==id&&!p.common)
 }
 const actions={
+  openGuide(){this.render(store.snapshot(),{guideOpen:true,guideStep:-1})},
+  setGuideStep(e){this.setData({guideStep:Number(e.currentTarget.dataset.step)||0})},
+  closeGuide(){
+    const s=store.snapshot(),id=this.data.night?.id
+    if(id&&s.floor?.[id]){s.floor[id].guideSeen=true;store.save(s)}
+    this.render(s,{guideOpen:false})
+  },
+  guideToGift(){
+    this.closeGuide()
+    this.showGift({currentTarget:{dataset:{kind:'welcome'}}})
+  },
   toggleLane(e){
     const lane=e.currentTarget.dataset.lane
     if(!tabs.includes(lane))return
@@ -77,60 +87,57 @@ const actions={
     store.save(s)
     refresh(this,s,{lane:selected,notice:false,clink:null,...(first?{suggestionId:''}:{})})
   },
-  playCard(e){
-    const {action,step,index}=e.currentTarget.dataset
-    if(this.data.clink||this.data.lane!=='bingo')return
-    const s=store.snapshot(),night=store.event(this.data.night?.id,s)
-    if(!floor.play(s,night,action,step,index)){this.refresh();return}
-    s.floor[night.id].lane='bingo'
+  openCell(e){
+    const index=e.currentTarget.dataset.index
+    if(!this.data.visit)return
+    const s=store.snapshot()
+    if(this.data.visit.remote){refresh(this,s,{lane:'bingo',sheet:'cell',cellIndex:+index,cellQuery:'',palId:'',meetCode:'',suggestionId:'',guideOpen:false});return}
+    const night=store.event(this.data.night?.id,s),row=s.floor?.[night?.id]
+    if(!row)return
+    if(row.step===0)floor.play(s,night,'open',0)
+    row.solved=row.solved||{}
+    if(!(index in row.solved)&&!floor.play(s,night,'pick',row.step,index)){this.refresh();return}
+    row.lane='bingo';row.guideSeen=true
     store.save(s)
-    refresh(this,s,{lane:'bingo',suggestionId:''})
-    if(action==='stamp')wx.vibrateShort?.({type:'light',fail(){}})
+    refresh(this,s,{lane:'bingo',sheet:'cell',cellIndex:+index,cellQuery:'',palId:'',meetCode:'',suggestionId:'',guideOpen:false})
   },
-  startClink(e){
-    const {night,visit,pair}=this.data
-    const id=e.currentTarget.dataset.id||''
-    if(!visit||visit.step>=3||this.data.clink||id&&pair?.id!==id&&!this.data.mutual.some(p=>p.id===id))return
+  searchGuest(e){this.render(store.snapshot(),{cellQuery:e.detail.value||'',palId:this.data.palId})},
+  choosePal(e){this.setData({palId:e.currentTarget.dataset.id,meetCode:''})},
+  inputMeetCode(e){this.setData({meetCode:e.detail.value})},
+  likePal(e){this.react({currentTarget:{dataset:{action:'like'}}},e.currentTarget.dataset.id)},
+  nextCell(){
+    const next=this.data.visit?.selected??-1
+    if(next<0){this.close();return}
+    const s=store.snapshot(),night=store.event(this.data.night?.id,s)
+    floor.play(s,night,'pick',s.floor[night.id].step,next)
+    store.save(s)
+    refresh(this,s,{sheet:'cell',cellIndex:next,cellQuery:'',palId:'',meetCode:''})
+  },
+  verifyGuest(){
+    const id=this.data.palId,code=this.data.meetCode,night=this.data.night,v=this.data.visit
+    const idx=this.data.sheet==='cell'?this.data.cellIndex:v?.selected
+    if(!id||!night||this.data.lane!=='bingo'||idx===undefined||idx<0)return
+    if(!/^\d{4}$/.test(code||'')){wx.showToast({title:'请输入 TA 的 4 位同频码',icon:'none'});return}
+    if(v?.remote){this.verifyRemote(night.id,idx,id,code);return}
     const s=store.snapshot(),event=store.event(night.id,s)
-    const friend=id&&circle.cards(s,event).find(p=>p.id===id&&p.here&&p.linked)
-    if(id&&!friend||!floor.view(s,event))return this.refresh()
-    if(!visit.step){
-      if(!floor.play(s,event,'open',0))return this.refresh()
-      const cell=floor.view(s,event).board.find(c=>friend&&friend.tags.includes(c.tag))
-      if(cell)floor.play(s,event,'pick',1,cell.index)
-    }
-    const active=floor.view(s,event)
-    if(visit.step&&visit.selected!==active.selected)return this.refresh()
+    const res=floor.verify(s,event,idx,id,code)
+    if(res==='badcode'){wx.showToast({title:'编码不对，当面问问 TA 的同频码',icon:'none'});return}
+    if(res==='mismatch'){wx.showToast({title:'编码对啦，但 TA 不符合这格',icon:'none'});return}
+    if(!['ok','bingo','full'].includes(res)){this.refresh();return}
     s.floor[event.id].lane='bingo'
     store.save(s)
-    const clink={event:event.id,step:active.step,index:active.selected,id,name:friend?.name||'朋友',side:''}
-    refresh(this,s,{clink,lane:'bingo',pair:null,myFace:'',notice:false})
+    wx.vibrateShort?.({type:'light',fail(){}})
+    if(res==='full')wx.showToast({title:'九格全满！解锁 Plus 大奖',icon:'none'})
+    else if(res==='bingo')wx.showToast({title:'连线成功！解锁 Bingo 礼',icon:'none'})
+    refresh(this,s,{lane:'bingo',palId:'',meetCode:'',...(this.data.sheet==='cell'?{sheet:'cell',cellIndex:idx}:{})})
   },
-  touchCup(e){
-    const c=this.data.clink,side=e.currentTarget.dataset.side
-    if(!c||!['a','b'].includes(side)||side===c.side||c.side==='both')return
-    if(!c.side){this.setData({clink:{...c,side}});return}
-    const s=store.snapshot(),event=store.event(c.event,s),v=floor.view(s,event)
-    if(!v||v.selected!==c.index||v.step!==c.step||this.data.night?.id!==c.event||
-      c.id&&!circle.cards(s,event).some(p=>p.id===c.id&&p.here&&p.linked)||
-      !floor.play(s,event,'stamp',c.step,c.index)){
-      this.render(s,{clink:null});return
-    }
-    if(c.id){
-      const row=s.floor[c.event]
-      row.toasts={...row.toasts,[c.index]:{id:c.id,label:v.label}}
-    }
+  restBingo(){
+    const s=store.snapshot(),id=this.data.night?.id
+    if(!id||this.data.lane!=='bingo'||!s.floor?.[id])return
+    s.floor[id].lane=''
     store.save(s)
-    wx.vibrateShort?.({type:'medium',fail(){}})
-    this.setData({clink:{...c,side:'both'}})
-    clearTimeout(this.completing)
-    this.completing=setTimeout(()=>{
-      if(this.data.clink?.side==='both')this.closeClink()
-    },800)
-  },
-  closeClink(){
-    clearTimeout(this.completing)
-    refresh(this,store.snapshot(),{clink:null,suggestionId:''})
+    wx.showToast?.({title:'先放下手机聊聊，进度已保存',icon:'none'})
+    refresh(this,s,{lane:'',notice:false})
   },
   startDial(e){this.dial=e.touches.length===1?e.touches[0]:null},
   endDial(e){
@@ -142,10 +149,11 @@ const actions={
   },
   rotateGuest(e,dir=1){
     const list=this.data.visit?.people
-    if(!list?.length||this.data.lane!=='match')return
+    if(!list?.length)return
+    const cur=list.findIndex(p=>p.id===this.data.guestPick?.id)
     const id=e?.currentTarget.dataset.id
-    const next=id?list.findIndex(p=>p.id===id):(this.data.seat+dir+list.length)%list.length
-    if(next<0||next===this.data.seat)return
+    const next=id?list.findIndex(p=>p.id===id):((cur<0?0:cur)+dir+list.length)%list.length
+    if(next<0||next===cur)return
     const p=list[next]
     const different=opposite(this.data.visit,p.id)
     this.setData({guestPick:p,suggestionId:p.id,seat:next,different:different?.id||'',
@@ -154,15 +162,15 @@ const actions={
   },
   greetGuest(e){
     const p=this.data.guestPick
-    if(!p||this.data.lane!=='match'||this.data.pair||e&&p.id!==e.currentTarget.dataset.id)return
+    if(!p||this.data.pair||e&&p.id!==e.currentTarget.dataset.id)return
     const s=store.snapshot(),night=store.event(this.data.night.id,s)
     if(!floor.view(s,night)?.people.some(x=>x.id===p.id)){this.refresh();return}
     this.react({currentTarget:{dataset:{action:'like'}}},p.id)
-    if(!this.data.pair)wx.nextTick?.(()=>reveal(this,'.sentGuest'))
+    if(!this.data.pair)wx.nextTick?.(()=>reveal(this,'.recBox'))
   },
   replyGuest(e){
     const id=e.currentTarget.dataset.id
-    if(!this.data.visit||this.data.lane!=='match'||!this.data.pending.some(p=>p.id===id))return
+    if(!this.data.visit||!this.data.pending.some(p=>p.id===id))return
     this.react({currentTarget:{dataset:{action:'return'}}},id)
   },
   showGift(e){
@@ -174,11 +182,38 @@ const actions={
       else reveal(this,'.floorPanel')
       return
     }
-    this.render(store.snapshot(),{sheet:'reward',giftKind})
+    const s=store.snapshot(),id=this.data.night?.id
+    if(id&&s.floor?.[id]){s.floor[id].guideSeen=true;store.save(s)}
+    this.render(s,{sheet:'reward',giftKind,guideOpen:false})
+  },
+  async verifyRemote(eventId,cellIndex,guestUid,code){
+    try{
+      const res=await cloudLive.request({action:'verifyCell',eventId,cellIndex,guestUid,code})
+      wx.vibrateShort?.({type:'light',fail(){}})
+      if(res.full)wx.showToast({title:'九格全满！解锁 Plus 大奖',icon:'none'})
+      else if(res.line>=0)wx.showToast({title:'连线成功！解锁 Bingo 礼',icon:'none'})
+      const remoteVisit=await liveFloor.sync(null,eventId)
+      if(!this.disposed)refresh(this,store.snapshot(),{remoteVisit,lane:'bingo',palId:'',meetCode:'',sheet:'cell',cellIndex})
+    }catch(err){
+      const msg=err.message==='CODE'?'编码不对，当面问问 TA 的同频码':err.message==='MISMATCH'?'编码对啦，但 TA 不符合这格':'校验失败，请重试'
+      wx.showToast({title:msg,icon:'none'})
+    }
+  },
+  inputStaffPin(e){this.setData({staffPin:e.detail.value})},
+  async redeemRemote(eventId,kind){
+    try{
+      await cloudLive.request({action:'redeemGift',eventId,kind,staffPin:this.data.staffPin||''})
+      wx.showToast({title:'核销成功',icon:'none'})
+      const remoteVisit=await liveFloor.sync(null,eventId)
+      if(!this.disposed)this.render(store.snapshot(),{remoteVisit,staffPin:''})
+    }catch(err){
+      wx.showToast({title:err.message==='DENIED'?'核销码不对，请店员输入':'暂不可核销',icon:'none'})
+    }
   },
   redeemGift(){
     const {night,gift,sheet}=this.data
     if(!gift?.code||sheet!=='reward')return
+    if(this.data.visit?.remote){this.redeemRemote(night.id,gift.kind);return}
     const s=store.snapshot()
     if(floor.redeem(s,store.event(night.id,s),gift.kind,gift.code)){
       store.save(s)

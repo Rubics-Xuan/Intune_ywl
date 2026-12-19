@@ -66,8 +66,10 @@ async function run(){
     assert.equal((await call('status',{},'')).error,'AUTH')
     await p.cloudRequest()
     assert.equal(p.data.step,1)
-    const fields={nick:'测试',bio:'喜欢音乐',industry:'设计',topics:['音乐'],photo:'/assets/3.jpg',adult:true,consent:true,profileLink:'https://www.xiaohongshu.com/user/profile/intune-demo',step:3}
+    const fields={nick:'测试',bio:'喜欢音乐',industry:'设计',topics:['音乐'],photo:'/assets/3.jpg',adult:true,consent:true,profileLink:'https://www.xiaohongshu.com/user/profile/intune-demo',step:3,bpSchool:'清华',bpHome:'四川',bpWant:'看展'}
     if(p.data.event.onsite)fields.badgeTitle='黑胶收藏家'
+    const validExtra={nick:fields.nick,bio:fields.bio,industry:fields.industry,topics:fields.topics,adult:true,consent:true,profileLink:fields.profileLink,photo:'aGVsbG8='}
+    assert.equal((await call('submit',{...validExtra,bp:{mbti:'XXXX'}})).error,'FORM')
     p.setData(fields)
     offline=true
     await p.submitYear()
@@ -84,6 +86,8 @@ async function run(){
     await host.cloudRequest()
     const record=host.data.record._id
     if(p.data.event.onsite)assert.equal(host.data.record.badgeTitle,fields.badgeTitle)
+    assert.equal(host.data.record.bp.school,'清华')
+    assert.equal(host.data.record.bp.want,'看展')
     const review={record,version:1,decision:'approved'}
     assert.equal((await call('review',review,'guest')).error,'DENIED')
     assert.equal((await call('review',{...review,decision:'revision'})).reviewed,true)

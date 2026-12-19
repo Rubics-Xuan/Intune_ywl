@@ -27,6 +27,13 @@ function clean(input) {
     if(typeof title!=='string'||title.trim().length>12||/[\r\n]/.test(title))return
     details.badgeTitle=title.trim()
   }
+  const b=input.bp||{}
+  const str=(k,max)=>typeof b[k]==='string'&&b[k].trim().length<=max&&!/[\r\n]/.test(b[k])?b[k].trim():''
+  const school=str('school',10),home=str('home',8),mbti=b.mbti??'',sign=b.sign??'',want=b.want??''
+  if(!' INFP ENFP INTJ ENTP INFJ ENFJ ISTJ ESTJ ISFJ ESFJ ISTP ESTP ISFP ESFP'.split(' ').includes(mbti))return
+  if(!' 白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split(' ').includes(sign))return
+  if(!' 看展 徒步 探店 换歌单 聊AI 约咖啡'.split(' ').includes(want))return
+  details.bp={school,home,mbti,sign,want}
   return details
 }
 async function handle(input,auth,db,now=Date.now()){
@@ -49,7 +56,7 @@ async function handle(input,auth,db,now=Date.now()){
       return {ok:true,eventId,reviewed:true}
     }
     const rows=await collection.where(pending).orderBy('updatedAt','asc').limit(1)
-      .field({_id:true,nick:true,bio:true,industry:true,link:true,photo:true,format:true,version:true,badgeTitle:true}).get()
+      .field({_id:true,nick:true,bio:true,industry:true,link:true,photo:true,format:true,version:true,badgeTitle:true,bp:true}).get()
     return {ok:true,eventId,record:rows.data[0]||null}
   }
   const read=async()=> (await collection.where({_id:id}).field({status:true,version:true}).get()).data[0]

@@ -1,4 +1,13 @@
 const cloudSignup=require('../../data/cloudSignup')
+const cloudLive=require('../../data/cloudLive')
+const quiz=require('../../data/quiz')
+function quizState(ans,step=0,done=false){
+  return {quizAns:ans,quizStep:step,quizDone:done,quizQ:quiz.flow(ans)[step],
+    quizInterests:quiz.interests.map(it=>({...it,on:(ans.interests||[]).includes(it.v)})),
+    quizSubs:(ans.interests||[]).map(v=>{const it=quiz.interests.find(x=>x.v===v)
+      return it?.sub?{parent:v,title:it.sub.title,opts:it.sub.opts.map(o=>({...o,on:ans['sub_'+v]===o.v}))}:null}).filter(Boolean),
+    quizReady:quiz.interestsReady(ans),quizTags:done?quiz.tags(ans):[]}
+}
 const launch=require('../../data/launch')
 const store = require('../../data/store')
 const booking = require('../../data/booking')
@@ -29,6 +38,10 @@ function topicPills(selected){
   const icons=['photo','code','song','trip','book','walk','cup','art']
   return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map((label,i)=>({label,icon:icons[i],on:selected.includes(label)}))
 }
+const mbtis=' INFP ENFP INTJ ENTP INFJ ENFJ ISTJ ESTJ ISFJ ESFJ ISTP ESTP ISFP ESFP'.split(' ')
+const signs=' 白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split(' ')
+const wantPills='看展 徒步 探店 换歌单 聊AI 约咖啡'.split(' ')
+const fieldOf=t=>/软件|开发|算法|AI|产品/i.test(t)?'科技':/设计|建筑|插画/.test(t)?'设计':/投资|金融/.test(t)?'金融':/编辑|媒体|录音/.test(t)?'媒体':'其他'
 
 // Only use the guest's public intro and chosen interests for printed title ideas.
 function badgeIdeas(bio,topics){
@@ -78,7 +91,7 @@ function personaFor(text) {
 }
 
 Page({
-  data:{persona:0,
+  data:{persona:0,mbtis,signs,wantPills,bpMbtiIdx:0,bpSignIdx:0,bpSchool:'',bpHome:'',bpWant:'',
     step:-1, path:'', edit:false, cardIndex:0, scene:0, moments, roles:[], samples:[3,4,7,14],
     custom:'', bio:'', nick:'', photo:'', selfie:false, proof:false, kind:'学生',
     consent:false, error:'', flights:[], petPlaying:false, steps:[0,1,2,3]
@@ -262,16 +275,19 @@ Page({
     const photo=draft?.photo??s.avatar??''
     const paper=!!event.onsite&&!this.data.cloudTest
     const badgeTitle=pending?.badgeTitle??(!profileOnly?s.badgeTitles?.[id]:null)??s.yearProfile?.badgeTitle??''
+    const bp=pending?.bp||s.bingoProfile||(store.mode()!=='empty'?{school:'清华',home:'四川',mbti:'INFP',sign:'射手',want:'看展'}:{})
     // Keep private verification input off disk, including while resuming drafts.
     this.manualLink=''
     this.savedOpening={nick:this.data.nick,bio:this.data.bio,photo:this.data.photo,persona:this.data.persona,
       consent:this.data.consent,proof:this.data.proof,selfie:this.data.selfie}
     this.setData({showExit:this.root,event,profileOnly,first:event,firstOpen:false,seasonal:true,showDeck:false,error:'',step,
+      bpSchool:bp.school||'',bpHome:bp.home||'',bpMbtiIdx:Math.max(0,mbtis.indexOf(bp.mbti||'')),bpSignIdx:Math.max(0,signs.indexOf(bp.sign||'')),bpWant:bp.want||'',
       paper,badgeTitle,badgeIdeas:paper?badgeIdeas(bio,topics):[],publicCard:paper&&step===3&&!profileOnly,titleFocus:false,
       line:sampleIntro(event),
       usingSample:false,writing:false,nick,bio,industry,photo,topics,picks:topicPills(topics),persona:pending?.persona??s.persona,
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
-      eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||''})
+      eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||'',
+      ...quizState(pending?.quiz?.answers||s.quizProfile?.answers||{},0,!!(pending?.quiz?.done??s.quizProfile?.done))})
     if(!profileOnly&&!review)store.save(s)
     wx.pageScrollTo?.({scrollTop:0,duration:0})
   },
@@ -280,8 +296,10 @@ Page({
     if(d.cloudTest||d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
     const s=store.snapshot()
     const {nick,bio,industry,topics,photo,persona,eventPhoto}=d
-    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step}
+    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step,
+      bp:{school:d.bpSchool,home:d.bpHome,mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant}}
     if(d.paper)draft.badgeTitle=d.badgeTitle
+    draft.quiz={answers:d.quizAns,done:d.quizDone}
     s.yearDrafts={...s.yearDrafts,[d.event.id]:draft}
     store.save(s)
   },
@@ -329,24 +347,47 @@ Page({
     this.setData({topics,picks:topicPills(topics),error:'',persona:this.data.edit?this.data.persona:personaFor(topics.join(' ')),
       ...(this.data.paper?{badgeIdeas:badgeIdeas(this.data.bio,topics)}:{})})
   },
+  pickBp(e){this.changed=true;this.setData({[e.currentTarget.dataset.k]:+e.detail.value})},
+  pickWant(e){const l=e.currentTarget.dataset.label;this.changed=true;this.setData({bpWant:this.data.bpWant===l?'':l})},
   visibility(e){
     this.changed=true
     this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',publicCard:!!this.data.paper,error:''})
+  },
+  pickQuiz(e){
+    const {qid,val}=e.currentTarget.dataset
+    const step=this.data.quizStep
+    this.setData(quizState(quiz.answer(this.data.quizAns,qid,val),step,false))
+    clearTimeout(this.quizTimer)
+    this.quizTimer=setTimeout(()=>{
+      if(!this.disposed&&this.data.quizStep===step&&step<4)this.setData(quizState(this.data.quizAns,step+1,false))
+    },220)
+    this.quizTimer.unref?.()
+  },
+  toggleQuizInterest(e){this.setData(quizState(quiz.toggleInterest(this.data.quizAns,e.currentTarget.dataset.v),4,false))},
+  pickQuizSub(e){const {parent,v}=e.currentTarget.dataset;this.setData(quizState({...this.data.quizAns,['sub_'+parent]:v},4,false))},
+  backQuiz(){if(this.data.quizStep>0){clearTimeout(this.quizTimer);this.setData(quizState(this.data.quizAns,this.data.quizStep-1,false))}},
+  resetQuiz(){clearTimeout(this.quizTimer);this.setData(quizState({},0,false))},
+  finishQuiz(){
+    if(!quiz.interestsReady(this.data.quizAns))return
+    const d=quiz.derived(this.data.quizAns),topics=[...new Set([...this.data.topics,...d.topics])]
+    this.changed=true
+    this.setData({...quizState(this.data.quizAns,4,true),bio:d.bio,topics,picks:topicPills(topics),bpWant:d.want||this.data.bpWant,
+      badgeIdeas:this.data.paper?badgeIdeas(d.bio,topics):this.data.badgeIdeas,error:''})
   },
   yearValid(last){
     const d=this.data
     let step=1,error=''
     if(!d.nick.trim())error='请填写化名'
-    else if(!d.bio.trim())error='请填写自我介绍'
     else if(last>=2){
       step=2
-      if(!d.topics.length)error='请至少选一项兴趣'
+      if(!d.topics.length)error='请至少选一项兴趣，或在下方完成场景问答'
       else if(!d.industry.trim())error='请填写身份'
       else if((d.profileLink||d.reuse!==d.industry.trim()) &&
         !/^https?:\/\/(?:(?:www|m|cn)\.)?(?:xiaohongshu\.com\/user\/profile|linkedin\.com\/in|maimai\.cn\/(?:profile|contact)|xhslink\.com)\/[a-z0-9._-]+(?:[/?#]\S*)?$/i.test(d.profileLink.trim()))error='请填有效主页链接，或选「用示例」'
       else if(last>=3){
         step=3
-        if(!d.photo)error='请选择照片'
+        if(!d.bio.trim())error='写一句自我介绍，或在第二步完成场景问答自动生成'
+        else if(!d.photo)error='请选择照片'
         else if(!d.adult)error='仅限年满 18 岁者报名'
         else if(!d.consent)error='请确认核验授权'
       }
@@ -371,6 +412,8 @@ Page({
     Object.assign(s,{name:d.nick.trim(),bio:d.bio.trim(),roles:[industry],adult:true,persona:d.persona,
       interest:topicIn(topics.join(' '))||topics[0],registered:true,avatar:d.photo,
       yearProfile:{industry,topics,reviewed:true,badgeTitle:d.paper?d.badgeTitle.trim():s.yearProfile?.badgeTitle||''},
+      bingoProfile:{school:d.bpSchool.trim(),home:d.bpHome.trim(),field:fieldOf(industry),mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant},
+      quizProfile:d.quizDone?{...quiz.derived(d.quizAns),answers:d.quizAns,done:true}:s.quizProfile,
       proofs:{kind,selfie:'已通过',status:'已通过'}})
     if(s.identity?.label!==(kind==='学生'?'在读':'在职'))s.identity={label:kind==='学生'?'在读':'在职',visible:false}
     if(d.paper&&!d.profileOnly)s.badgeTitles={...s.badgeTitles,[id]:s.yearProfile.badgeTitle}
@@ -385,6 +428,7 @@ Page({
     }
     delete s.openingCard
     store.save(s)
+    cloudLive.saveProfileQuietly(s)
     this.applied=true
     this.manualLink=''
     this.setData({profileLink:''})
@@ -471,7 +515,7 @@ Page({
     this.bubbles()
   },
   onHide(){this.stopFlight();this.saveDraft()},
-  onUnload(){this.saveDraft();this.disposed=true;this.stopFlight();clearTimeout(this.petTimer)},
+  onUnload(){this.saveDraft();this.disposed=true;this.stopFlight();clearTimeout(this.petTimer);clearTimeout(this.quizTimer)},
   openInvite(){this.setData({companionOpen:false,inviteOpen:true,inviteError:''})},
   closeInvite(){this.setData({inviteOpen:false})},
   invitation(){

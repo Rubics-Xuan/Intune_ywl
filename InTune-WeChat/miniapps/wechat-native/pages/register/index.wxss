@@ -512,3 +512,35 @@
  .page.paperForm .topics .bubble{font-size:13px;gap:3px}
  .paperForm .topics image{width:18px;height:18px}
 }
+.bfGrid{gap:10px}.bfGrid>*{flex:1;min-width:0}
+.quizCard{margin-top:18px;padding:16px 15px;border-radius:20px;background:#fffdf9;border:1px solid #f0e3d6;--qAccent:#b14e2c;--qSoft:#fbf0e9}
+.jade .quizCard{--qAccent:#236253;--qSoft:#eef7f3;background:#fbfdfb;border-color:#dceee6}
+.quizHead{margin-bottom:10px}.quizTitle{font-size:14px;font-weight:700;color:var(--qAccent)}
+.quizStep{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.quizReset{font-size:12px;color:var(--muted);padding:4px}
+.quizTrack{height:3px;background:#efe9e1;border-radius:3px;overflow:hidden;margin-bottom:14px}.quizTrack view{height:100%;background:var(--qAccent);transition:width .2s}
+.quizKicker{display:block;font-size:11px;font-weight:650;color:var(--qAccent);margin-bottom:5px}
+.quizFollow{display:inline-block;padding:3px 9px;border-radius:99px;background:var(--qSoft);color:var(--qAccent);font-size:11px;font-weight:650;margin-bottom:7px}
+.quizQ{display:block;font-size:19px;line-height:1.35;font-weight:700;letter-spacing:-.01em;margin:6px 0 4px;text-wrap:balance}
+.quizHint{display:block;font-size:12px;color:var(--muted);margin-bottom:12px}
+.quizOpts{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.quizOpt{display:flex;align-items:center;gap:10px;width:100%;padding:12px 13px;border-radius:14px;background:#fff;border:1.5px solid #eee7de;text-align:left}
+.quizOpt.on{border-color:var(--qAccent);background:var(--qSoft)}
+.quizOt{display:block;font-size:14px;font-weight:620}.quizOd{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
+.quizDot{width:18px;height:18px;line-height:16px;text-align:center;border-radius:50%;border:1.5px solid #dcd4c9;font-size:10px;color:#fff;flex:none}
+.quizOpt.on .quizDot{background:var(--qAccent);border-color:var(--qAccent)}
+.quizBack{margin-top:8px;font-size:12px;color:var(--muted);min-height:32px}
+.quizIntGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.quizInt{padding:12px 10px;border-radius:12px;background:#fff;border:1.5px solid #eee7de;font-size:13px;font-weight:600;text-align:center}
+.quizInt.on{border-color:var(--qAccent);background:var(--qSoft);color:var(--qAccent)}
+.quizSub{margin-top:10px;padding:11px 12px;border-radius:12px;background:#fff;border:1px dashed var(--qAccent)}
+.quizSubTitle{font-size:12px;font-weight:650;color:var(--qAccent);margin-bottom:8px}
+.quizChips{display:flex;flex-wrap:wrap;gap:6px}
+.quizChip{padding:6px 11px;border-radius:99px;background:#f5f2ee;font-size:12px;color:#5c554d}
+.quizChip.on{background:var(--ink);color:#fff}
+.quizGen{margin-top:14px;min-height:44px;border-radius:13px;font-size:14px}
+.quizBio{font-size:15px;line-height:1.6;font-weight:550;margin:4px 0 10px}
+.quizTag{font-size:11px;padding:4px 9px;border-radius:99px;background:var(--qSoft);color:var(--qAccent);font-weight:600}
+.quizDoneTip{font-size:11.5px;color:#236b52;margin-top:10px}
+.bonusBox{margin-top:16px;padding-top:12px;border-top:1px dashed var(--line)}
+.bonusTitle{margin-bottom:8px}.bonusWants{margin-top:8px!important}
+.bonusBox .formInput{font-size:13px;min-height:40px;padding:9px 11px;margin:4px 0}

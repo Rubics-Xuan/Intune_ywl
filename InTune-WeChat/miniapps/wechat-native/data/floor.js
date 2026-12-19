@@ -1,35 +1,9 @@
-// On-device rehearsal. Only the public session cards participate in suggestions.
+// People Bingo: every cell is a person category solvable by at least one checked-in guest.
 const launch=require('./launch')
 const circle=require('./circle')
-
-// Indices run left to right. Check-in owns the middle stamp.
-const topics=['摄影','音乐','创作','科技','签到','旅行','阅读','咖啡','散步']
 const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
-const menus={
-  off26:[
-    ['封面搭档','用桌上物件拍张乐队封面照片。','和邻座各选一个今晚最上镜的角落。'],
-    ['下班金曲','轮流哼三秒，猜猜对方的下班歌。','给刚进门的对方点一首歌。'],
-    ['无名特调','替对方的饮料取个电影名。','一起画张只能用三笔的杯垫。'],
-    ['一键下班','一起发明一个下班键，按下去会怎样？','设计一条今晚最想收到的系统通知。'],
-    null,
-    ['末班车','末班车能去任何地方，你选哪站？','给对方推荐一座适合吃夜宵的城市。'],
-    ['台词接龙','一人说一句，替隔壁空桌写段对白。','交换一句想印在杯垫上的台词。'],
-    ['隐藏菜单','交换一家招牌比门还小的咖啡店。','各用一种饮料形容今天的心情。'],
-    ['夜游地图','交换一条值得多走两站的夜游路线。','从门口出发，一人指路一人猜目的地。']
-  ],
-  tea26:[
-    ['借个窗景','想把哪张照片变成窗景？','一起找找杯里的倒影，给它起个名字。'],
-    ['听茶配乐','给这壶茶配首歌，交换听听。','一起静听三秒，说说听见的第一种声音。'],
-    ['一杯一画','把茶叶当成云，猜猜对方看到了什么。','一人画枚茶标，一人替它起名。'],
-    ['暂停一刻','茶凉前能暂停时间，想做什么？','一起给茶壶设计一个奇怪的隐藏功能。'],
-    null,
-    ['一口远方','第一口让你们各自想起哪座城市？','交换一种只在旅途中喝过的味道。'],
-    ['茶室短诗','一人说上句，一人接下句，题目是窗外。','交换一本适合配这壶茶的书。'],
-    ['风味盲猜','各说一种和这壶茶味道相似的甜点。','替对方搭一份不存在的茶点。'],
-    ['湖边漫步','沿着湖边走，各自最想在哪儿停一下？','用手指在桌上画一段周末散步路线。']
-  ]
-}
-const tips=['不必真的拍照。','也可以一起听听四周。','不用纸笔。','不用真做出来。','','远到哪儿都行。','一句话就够了。','不用真的下单。','坐着聊就好。']
+const artMap={摄影:'photo',音乐:'song',创作:'art',科技:'code',旅行:'trip',阅读:'book',咖啡:'cup',散步:'walk',看展:'art',徒步:'walk',探店:'cup',换歌单:'song',聊AI:'code',约咖啡:'cup'}
+const defaultMe={school:'清华',home:'四川',field:'科技',mbti:'INFP',sign:'射手'}
 
 function visit(s,e){
   const row=s.floor?.[e?.id]
@@ -37,58 +11,124 @@ function visit(s,e){
     !row.pass||s.passes?.[e.id]!==row.pass||circle.access(s,e)!=='full')return null
   return row
 }
-
-// Read old two-round rehearsals without erasing the pending topic or reissuing a gift.
-// The old save kept just the last pick. Its opposite represents the previous stamp.
-function progress(row,e){
-  if(row.boardState)return row.boardState
-  const late=row.step>=2,tea=e.id==='tea26'
-  const order=late?[tea?1:2,5,8,2,7]:[tea?5:1,0,1,3,6]
-  const cell=order[row.pick]??order[0]
-  const marks=late?[4,8-cell]:[4]
-  if(row.step===3)marks.push(cell)
-  return {marks,cell:row.step===1||row.step===2?cell:-1,alt:false}
+function pool(s,e){
+  const me={...(s.bingoProfile?{school:'',home:'',field:'',mbti:'',sign:''}:defaultMe),...s.bingoProfile}
+  const roster=e?circle.roster(e).filter(p=>p.here):[]
+  const top=k=>{const c={};roster.forEach(p=>{if(p[k])c[p[k]]=(c[p[k]]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''}
+  const sch=me.school||top('school'),home=me.home||top('home'),field=me.field||top('field')
+  const mine=new Set([...(s.yearProfile?.topics||[]),s.interest,'摄影'])
+  const tagRules='摄影 音乐 咖啡 散步 阅读 旅行 创作 科技'.split(' ').map(t=>({
+    id:'t_'+t,label:'喜欢'+t,desc:'找到喜欢「'+t+'」的人',art:artMap[t],ok:p=>p.tags.includes(t),
+    fact:p=>'TA 喜欢「'+t+'」'
+  }))
+  const wantRules='看展:想找人看展 徒步:想周末徒步 探店:想找饭搭子 换歌单:想换歌单 聊AI:想聊AI 约咖啡:想约咖啡'.split(' ').map(row=>{
+    const [w,label]=row.split(':')
+    return {id:'w_'+w,label,desc:'找到「'+label+'」的朋友',art:artMap[w],ok:p=>p.want===w,fact:p=>'今晚想一起「'+w+'」'}
+  })
+  const personal=[
+    sch&&{id:'school',label:me.school?'同校校友':sch+'校友',desc:me.school?'找到和你同校的校友':'找到毕业于「'+sch+'」的朋友',art:'book',ok:p=>p.school===sch,fact:p=>'TA 毕业于「'+p.school+'」'},
+    home&&{id:'home',label:me.home?'同乡老乡':home+'老乡',desc:me.home?'找到你的同乡':'找到来自「'+home+'」的朋友',art:'trip',ok:p=>p.home===home,fact:p=>'TA 来自「'+p.home+'」'},
+    field&&{id:'field',label:'同行伙伴',desc:'找到「'+field+'」同行',art:'code',ok:p=>p.field===field,fact:p=>'TA 在「'+p.field+'」行业工作'},
+    me.mbti&&{id:'mbti',label:'同为'+me.mbti,desc:'找到同为 '+me.mbti+' 的人',art:'cup',ok:p=>p.mbti===me.mbti,fact:p=>'TA 的 MBTI 是「'+p.mbti+'」'},
+    me.sign&&{id:'sign',label:'同星座',desc:'找到同为「'+me.sign+'」的人',art:'photo',ok:p=>p.sign===me.sign,fact:p=>'TA 是「'+p.sign+'」'},
+    {id:'e',label:'外向 E 人',desc:'找到一位 E 人',art:'song',ok:p=>p.mbti?.[0]==='E',fact:p=>'TA 是外向的「'+p.mbti+'」'},
+    {id:'i',label:'内敛 I 人',desc:'找到一位 I 人',art:'book',ok:p=>p.mbti?.[0]==='I',fact:p=>'TA 是内敛的「'+p.mbti+'」'}
+  ].filter(Boolean)
+  return [...personal,...tagRules,...wantRules].map(r=>({...r,mine:mine.has(r.id.slice(2))?1:0}))
 }
-function winning(marks){
-  return lines.findIndex(line=>line.every(i=>marks.includes(i)))
+function rulesFor(s,e){
+  const here=circle.roster(e).filter(p=>p.here&&!s.blocked?.[p.id])
+  const valid=pool(s,e).filter(r=>here.some(p=>r.ok(p)))
+  valid.sort((a,b)=>b.mine-a.mine)
+  return valid.slice(0,9)
 }
-function play(s,e,action,expectedStep,index){
-  const row=visit(s,e)
-  if(!row||String(row.step)!==String(expectedStep)||row.step===3)return false
-  const {cell,marks,alt}=progress(row,e)
-  const next={cell,marks,alt:false}
-  if(!row.step){
-    if(action!=='open')return false
-    const tags=[...(s.yearProfile?.topics||[]),s.interest,e.id==='tea26'?'旅行':'音乐']
-    next.cell=topics.indexOf(tags.find(t=>t!=='签到'&&topics.includes(t)))
-    row.step=1
-  }else if(action==='pick'){
-    if(!/^[0-8]$/.test(String(index))||marks.includes(+index)||+index===cell)return false
-    next.cell=+index
-  }else if(action==='swap'){
-    if(row.step===1)next.cell=cell===3?5:(cell+1)%9
-    else next.alt=!alt
-  }else if(action==='stamp'){
-    if(marks.includes(cell)||index!==undefined&&String(index)!==String(cell))return false
-    next.marks=marks.concat(cell)
-    row.step=winning(next.marks)<0?2:3
-    next.cell=row.step===2?8-cell:-1
-  }else return false
-  row.boardState=next
-  return true
+function ensure(s,e,row){
+  row.solved=row.solved||{}
+  if(!row.cells?.length){
+    row.cells=rulesFor(s,e).map(r=>r.id)
+    if(row.selected===undefined||row.selected<0)row.selected=0
+  }
+  const map={}
+  for(const r of pool(s,e))map[r.id]=r
+  return map
 }
-
-// Demo numbers are deliberately separate from entry and everyday member passes.
+function codeOf(str){let n=0;for(const c of str)n=(n*31+c.charCodeAt(0))%9000;return String(1000+n)}
+function marksOf(row){return Object.keys(row.solved||{}).map(Number)}
+function winning(marks){return lines.findIndex(l=>l.every(i=>marks.includes(i)))}
+function syncStep(row){
+  const marks=marksOf(row),win=winning(marks)
+  row.step=marks.length===9||win>=0?3:marks.length?2:Math.max(1,row.step||0)
+  row.selected=[0,1,2,3,4,5,6,7,8].find(i=>!(i in row.solved))??-1
+}
 function gifts(row,e){
   let n=0
   for(const c of row.pass)n=(n*31+c.charCodeAt(0))%100000
-  return ['welcome','bingo'].flatMap((kind,i)=>{
+  const marks=marksOf(row),win=winning(marks),full=marks.length===9
+  const names='到店礼,Bingo 礼,Plus 大奖'.split(',')
+  return [0,1,2].flatMap(i=>{
     const perk=e.perks?.[i]
     if(!perk?.item)return []
-    const locked=i===1&&row.step!==3,used=!!row.used[kind]
+    const kind='welcome,bingo,plus'.split(',')[i]
+    const locked=i===1?win<0:i===2?!full:false
+    const used=!!row.used[kind]
     const code=locked||used?'':String((e.id==='off26'?1:3)+i)+String(n).padStart(5,'0')
-    return [{kind,name:i?'Bingo 礼':'到店礼',item:perk.item,terms:perk.terms||'',locked,used,code}]
+    return [{kind,name:names[i],item:perk.item,terms:perk.terms||'',locked,used,code}]
   })
+}
+function view(s,e){
+  const row=visit(s,e)
+  if(!row)return null
+  const map=ensure(s,e,row)
+  const marks=marksOf(row),line=winning(marks),full=marks.length===9
+  const guests=circle.cards(s,e).filter(p=>p.here)
+  const board=(row.cells||[]).map((id,index)=>{
+    const r=map[id]||{id,label:'自由认识',desc:'认识一位同场新朋友',art:'cup',fact:()=>''}
+    const gid=row.solved?.[index]
+    const full_p=gid?circle.roster(e).find(x=>x.id===gid):null
+    const pal=full_p?{id:full_p.id,name:full_p.name,incho:full_p.incho}:null
+    const unlock=full_p?{fact:r.fact?r.fact(full_p):'',story:full_p.story,opener:full_p.opener,photo:full_p.open||s.threads?.[gid]?full_p.face:''}:null
+    return {index,label:r.label,desc:r.desc,art:r.art,marked:!!gid,unlock,
+      selected:index===row.selected&&row.step>0&&!full,
+      win:line>=0&&lines[line].includes(index),
+      near:!gid&&line<0&&winning(marks.concat(index))>=0,pal}
+  })
+  const selected=board[row.selected]||null
+  const candidates=guests.map(({id,name,job,incho})=>({id,name,job,incho}))
+  const people=guests.filter(p=>!p.liked&&!p.linked).map(p=>({...p,why:p.common?'同爱 '+p.common:(p.tags?.slice(0,2).join(' · ')||'同场新朋友')}))
+  const step=row.step===0?0:full||line>=0?3:marks.length?2:1
+  return {num:row.num,code:codeOf(row.pass),name:row.name,title:row.title,table:row.table,step,full,line,
+    solvedCount:marks.length,board,selected:row.step===0?-1:row.selected,
+    label:selected?.label||'',desc:selected?.desc||'',task:selected?.desc||'',
+    candidates,gifts:gifts(row,e),people,count:guests.length}
+}
+function play(s,e,action,step,index){
+  const row=visit(s,e)
+  if(!row||String(row.step)!==String(step))return false
+  ensure(s,e,row)
+  if(action==='open'&&row.step===0){row.step=1;row.selected=0;return true}
+  if(action==='pick'&&row.step>0){
+    if(!/^[0-8]$/.test(String(index))||index in row.solved)return false
+    row.selected=+index
+    return true
+  }
+  return false
+}
+function verify(s,e,index,guestId,code){
+  const row=visit(s,e)
+  if(!row||row.step===0)return ''
+  const map=ensure(s,e,row)
+  if(!/^[0-8]$/.test(String(index))||index in row.solved)return ''
+  const p=circle.roster(e).find(x=>x.id===guestId)
+  if(!p||!p.here||s.blocked?.[guestId])return ''
+  if(String(code||'').trim()!==p.code)return 'badcode'
+  const rule=map[row.cells[+index]]
+  if(!rule||!rule.ok(p))return 'mismatch'
+  const hadLine=winning(marksOf(row))>=0
+  row.solved[+index]=guestId
+  row.toasts={...row.toasts,[+index]:{id:guestId,label:rule.label}}
+  syncStep(row)
+  const marks=marksOf(row)
+  return marks.length===9?'full':!hadLine&&winning(marks)>=0?'bingo':'ok'
 }
 function redeem(s,e,kind,code){
   const row=visit(s,e)
@@ -96,38 +136,4 @@ function redeem(s,e,kind,code){
   row.used[kind]=true
   return true
 }
-
-// Short bridges use only the voluntary line on each demo guest's card.
-// The full question stays inside incho until the guest asks for help.
-const hooks={
-  'off26-5':'交换下班歌单', 'off26-9':'从那卷胶片聊起',
-  'off26-13':'交换一条夜逛路线', 'off26-6':'为咖啡地图添一站',
-  'off26-7':'交换一句电影台词', 'off26-16':'一起哼一段儿时的歌',
-  'tea26-3':'聊聊大理的第一杯茶', 'tea26-4':'一起拍杯里的倒影',
-  'tea26-11':'一起翻翻胡同旧地图', 'tea26-15':'聊聊茶叶时钟的点子',
-  'tea26-2':'听听山里的雨声'
-}
-function view(s,e){
-  const row=visit(s,e)
-  if(!row)return null
-  const {num,name,title,table,step}=row
-  const {marks,cell:selected,alt}=progress(row,e)
-  const menu=menus[e.id],line=winning(marks)
-  const board=topics.map((tag,index)=>{
-    const marked=marks.includes(index)
-    return {index,tag,label:menu[index]?.[0]||'已下班',marked,selected:index===selected,
-      win:line>=0&&lines[line].includes(index),near:!marked&&line<0&&winning(marks.concat(index))>=0}
-  })
-  const tag=topics[selected]||'',label=board[selected]?.label||''
-  const task=menu[selected]?.[alt?2:1]||'',hint=tips[selected]||''
-  const guests=circle.cards(s,e).filter(p=>p.here)
-  const people=guests.filter(p=>!p.liked&&!p.linked).map(p=>{
-    const fit=p.tags.includes(tag)
-    const shared=p.common?'都爱'+p.common+'，':fit?tag+' · ':''
-    const why=shared+(hooks[p.id]||'从'+p.tags[0]+'聊起')+'？'
-    return {...p,why,score:p.score+(fit?12:0)}
-  }).sort((a,b)=>b.score-a.score)
-  return {num,name,title,table,step,task,hint,board,selected,line,tag,label,
-    gifts:gifts(row,e),people,count:guests.length}
-}
-module.exports={view,play,redeem}
+module.exports={view,play,verify,redeem}

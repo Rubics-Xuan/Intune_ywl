@@ -59,6 +59,9 @@
     <view>{{status==='arrived'?'本场凭票享 8 折':'到店凭票享 8 折'}}</view>
     <view class="sub">{{status==='arrived'?'本场凭证 '+pass+' · 饮品另付':'定金不含饮品，到店自选另付'}}</view>
   </view>
+  <button wx:if="{{seasonal&&status==='declined'}}" class="shareRow" bindtap="subscribeNext">
+    <image class="toolIcon" src="/assets/icons/{{subscribed?'check':'note'}}.svg"/><text class="grow">{{subscribed?'已订阅下场同主题局提醒 · 取消':'订阅下场同主题局提醒'}}</text><image class="chev" src="/assets/icons/next.svg"/>
+  </button>
   <view wx:if="{{reviewing}}" class="row selfCard">
     <image class="peticon" src="/assets/p{{profile.pet}}.png" mode="aspectFit"/>
     <view class="grow">
@@ -167,7 +170,7 @@
     <button wx:elif="{{!locked&&!recap&&!closed&&!change.pending&&(!event.depositFen||!applied)}}" class="soft" bindtap="shareCard">邀请朋友</button>
     <button wx:if="{{canShowPass}}" class="primary grow" bindtap="controls"><image class="toolIcon" src="/assets/icons/code.svg"/>出示入场码</button>
     <button wx:elif="{{!applied}}" class="primary grow" bindtap="apply">{{!closed&&!price.total&&!locked?'免费 · ':''}}{{action}}<text wx:if="{{!closed&&price.total&&!event.depositFen}}">¥{{price.total}}</text></button>
-    <button wx:elif="{{status==='declined'||(closed&&status!=='arrived')}}" class="primary grow" bindtap="nextNight">{{event.depositFen&&status==='declined'?'返回选场':'看看其他场次'}}</button>
+    <button wx:elif="{{status==='declined'||(closed&&status!=='arrived')}}" class="primary grow" bindtap="nextNight">{{status==='declined'?(hasNext?'看下场同主题局':'返回选场'):hasNext?'看下场同主题局':'看看同城活动'}}</button>
     <button wx:elif="{{status==='expired'}}" class="primary grow" bindtap="apply">重新申请</button>
     <button wx:elif="{{status==='revision'}}" class="primary grow" bindtap="edit">补充资料</button>
     <block wx:elif="{{change.pending}}"><button class="act" bindtap="leave">{{order?'退票':'退回名额'}}</button>

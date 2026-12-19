@@ -8,6 +8,8 @@ const reveal=require('../../data/reveal')
 const entry=require('../../data/entry')
 const navigation=require('../../data/navigation')
 const onsite=require('./onsite')
+const cloudLive=require('../../data/cloudLive')
+const liveFloor=require('../../data/liveFloor')
 Page({
   ...onsite.actions,
   data:{persona:0,outingDay:'',outingTopic:'',outingPeriod:'',outingHour:'',days:['周六','周日'],cities:store.cities,deckOpen:false,photo:0,reason:false,matched:null,sheet:'',expanded:'',details:false},
@@ -25,9 +27,8 @@ Page({
   },
   onHide(){
     clearTimeout(this.refreshAt);this.hideNotice();if(this.data.pair)this.dismissPair()
-    if(this.data.clink){clearTimeout(this.completing);this.setData({clink:null})}
   },
-  onUnload(){this.onHide()},
+  onUnload(){this.disposed=true;this.onHide()},
   refresh(){this.render(store.snapshot())},
   render(state,changes={}){
     const mode=store.mode()
@@ -46,6 +47,10 @@ Page({
     this.lastSelected=state.currentEvent
     const showNight=offerNight&&!d.exploring&&!d.deckOpen
     const access=showNight?circle.access(state,night):''
+    if(cloudLive.enabled()&&showNight&&night?.onsite&&access==='full'&&launch.active(night)&&!d.remoteVisit&&!this.syncingRemote){
+      this.syncingRemote=true
+      liveFloor.sync(this,night.id).catch(()=>{}).finally(()=>{this.syncingRemote=false})
+    }
     const ended=night?.onsite&&(state.floor?.[night.id]?.ended||!launch.active(night))
     const roster=access&&!ended?circle.cards(state,night,d.queryGuest):[]
     const focus=roster.find(person=>person.id===d.focusGuest)

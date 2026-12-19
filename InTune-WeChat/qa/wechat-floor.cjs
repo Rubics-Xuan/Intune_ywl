@@ -1,4 +1,4 @@
-// No WeChat network or user data. The mock clock is local to this process.
+// People Bingo: personalized solvable board, system verification, line & full-house rewards.
 const assert=require('node:assert/strict')
 const load=name=>require('../miniapps/wechat-native/data/'+name)
 const store=load('store'),launch=load('launch'),booking=load('booking')
@@ -14,177 +14,94 @@ Object.assign(s,{registered:true,adult:true,avatar:'/assets/1.jpg',name:'阿禾'
   yearProfile:{reviewed:true,topics:['摄影'],industry:'审核私密字段'},
   badgeTitles:{off26:'胶片散步家',tea26:'湖边漫游者'}})
 const persist=()=>{store.save(s);s=store.snapshot()}
-const codes=[]
-function checkBoard(state,e){
-  const start=floor.view(state,e)
-  assert.equal(start.board.length,9)
-  assert.equal(new Set(start.board.map(t=>t.tag)).size,9)
-  assert.deepEqual(start.board.filter(t=>t.marked).map(t=>t.index),[4])
-  assert.equal(start.selected,-1)
-  const paths=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
-  for(const [line,path] of paths.entries()){
-    const shot=structuredClone(state)
-    const view=()=>floor.view(shot,e)
-    const play=(action,i)=>floor.play(shot,e,action,view().step,i)
-    assert(play('open'))
-    for(const bad of [-1,9,4,1.5,undefined,'',null])assert(!play('pick',bad))
-    for(const i of path.filter(i=>i!==4)){
-      const old=view()
-      if(i!==old.selected){
-        assert(play('pick',String(i)))
-        assert(!play('stamp',old.selected))
-      }
-      const pending=view()
-      assert.equal(pending.selected,i)
-      assert.equal(pending.board[i].tag,pending.tag)
-      assert.equal(pending.board[i].label,pending.label)
-      assert.ok(pending.board[i].selected&&pending.task)
-      assert.equal(pending.board[i].near,path.at(-1)===i)
-      assert(pending.gifts[1].locked)
-      assert(play('stamp',i))
-      assert(!play('stamp',i))
-      assert(!play('pick',i))
-      if(view().step===2)assert(view().board[8-i].selected&&view().board[8-i].near)
-    }
-    const done=view()
-    assert.equal(done.step,3)
-    assert.equal(done.line,line)
-    assert.equal(done.selected,-1)
-    assert.deepEqual(done.board.filter(t=>t.win).map(t=>t.index),path)
-    assert(!done.board.some(t=>t.near))
-    assert(!done.gifts[1].locked)
-    assert(!play('pick',7))
-    assert(!play('swap'))
-  }
-  // A previous two-step board stored only its active slot and receipt.
-  const old=structuredClone(state)
-  const row=old.floor[e.id]
-  row.step=1;row.pick=1
-  assert.equal(floor.view(old,e).tag,'摄影')
-  row.step=2;row.pick=4
-  const next=floor.view(old,e)
-  assert.equal(next.tag,'咖啡')
-  assert(next.board[next.selected].near)
-  assert(floor.play(old,e,'stamp',2,next.selected))
-  assert.equal(floor.view(old,e).line,4)
-  delete row.boardState
-  row.used.bingo=true
-  assert.equal(floor.view(old,e).line,4)
-  assert.equal(floor.view(old,e).gifts[1].code,'')
+const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+const allCodes=new Set()
+function solver(state,e,cellIndex){
+  const ruleLabel=floor.view(state,e).board[cellIndex].label
+  const match=circle.roster(e).find(p=>{
+    if(!p.here)return false
+    const probe=structuredClone(state)
+    return ['ok','bingo','full'].includes(floor.verify(probe,e,cellIndex,p.id,p.code))
+  })
+  assert.ok(match,e.id+' cell '+cellIndex+' ('+ruleLabel+') must have a real checked-in match')
+  return match
 }
-for (const e of events){
+for(const e of events){
   const read=()=>floor.view(s,e)
-  const play=(action,step)=>floor.play(s,e,action,step)
-  const redeem=(kind,code)=>floor.redeem(s,e,kind,code)
   assert.equal(read(),null)
-  assert(booking.apply(s,e))
-  assert(booking.review(s,e,'approved'))
-  assert(!booking.arrive(s,e))
-  assert.equal(read(),null)
-  assert.equal(circle.cards(s,e).length,0)
-  assert(booking.checkout(s,'ticket',e,'微信支付'))
-  assert(!circle.cards(s,e).some(p=>'here' in p))
-  assert.equal(read(),null)
-  assert(!play('open',0))
+  assert(booking.apply(s,e));assert(booking.review(s,e,'approved'))
+  assert(!booking.arrive(s,e));assert.equal(read(),null)
+  assert(booking.checkout(s,'ticket',e,'微信支付'));assert.equal(read(),null)
+  assert(!floor.verify(s,e,0,e.id+'-5'))
   assert(booking.arrive(s,e))
   const first=read()
-  assert.equal(first.name,s.name)
-  assert.equal(first.title,s.badgeTitles[e.id])
-  assert(e.tables.includes(first.table))
-  assert.match(first.num,/^\d{3}$/)
-  assert(!JSON.stringify(first).includes('审核私密字段'))
-  assert(!JSON.stringify(first).includes(s.passes[e.id]))
-  assert(!booking.arrive(s,e))
+  assert.equal(first.step,0);assert.equal(first.solvedCount,0)
+  assert.equal(first.board.length,9)
+  assert.equal(new Set(first.board.map(c=>c.label)).size,9)
+  assert.equal(first.candidates.length,e.id==='off26'?15:12)
+  const raw=JSON.stringify(first)
+  assert(!raw.includes('审核私密字段'));assert(!raw.includes(s.passes[e.id]))
+  for(const secret of ['清华','复旦','央美','北电','浙大','四川','ENTP','摩羯','水瓶'])assert(!raw.includes(secret),'leaked private profile field: '+secret)
+  assert(first.board.some(c=>c.label==='同校校友'))
+  assert(first.board.some(c=>c.label==='同乡老乡'))
+  assert(first.board.some(c=>c.label==='喜欢摄影'))
+  const [door,bingoGift,plusGift]=first.gifts
+  assert.deepEqual(first.gifts.map(g=>g.kind),['welcome','bingo','plus'])
+  assert(!door.locked&&bingoGift.locked&&plusGift.locked)
+  assert.equal(plusGift.name,'Plus 大奖')
+  // Open board, reject a wrong guess, then verify a correct match.
+  assert(floor.play(s,e,'open',0))
+  const target=solver(s,e,0)
+  const wrong=circle.roster(e).find(p=>p.here&&p.id!==target.id&&floor.verify(structuredClone(s),e,0,p.id,p.code)==='mismatch')
+  assert.ok(wrong)
+  assert.equal(floor.verify(s,e,0,wrong.id,wrong.code),'mismatch')
+  assert.equal(read().solvedCount,0)
+  assert.equal(floor.verify(s,e,0,target.id,'0000'),'badcode')
+  assert.equal(floor.verify(s,e,0,target.id,''),'badcode')
+  assert.equal(floor.verify(s,e,0,target.id,target.code),'ok')
+  assert.equal(read().solvedCount,1);assert.equal(read().board[0].pal.id,target.id)
+  assert.equal(floor.verify(s,e,0,target.id,target.code),'')
+  // Any of the 8 lines unlocks Bingo but not Plus.
+  for(const path of lines){
+    const shot=structuredClone(s)
+    for(const i of path){
+      if(i in shot.floor[e.id].solved)continue
+      const m=solver(shot,e,i)
+      assert.ok(['ok','bingo'].includes(floor.verify(shot,e,i,m.id,m.code)))
+    }
+    const v=floor.view(shot,e)
+    assert(v.line>=0&&!v.full)
+    assert(!v.gifts[1].locked&&v.gifts[2].locked)
+    assert.match(v.gifts[1].code,/^\d{6}$/)
+    assert(floor.redeem(shot,e,'bingo',v.gifts[1].code))
+    assert(!floor.redeem(shot,e,'bingo',v.gifts[1].code))
+  }
+  // Complete all 9 cells for Plus reward.
+  for(let i=0;i<9;i++){
+    if(i in s.floor[e.id].solved)continue
+    const m=solver(s,e,i)
+    floor.verify(s,e,i,m.id,m.code)
+  }
+  const done=read()
+  assert(done.full&&done.step===3&&done.solvedCount===9&&done.selected===-1)
+  assert(!done.gifts[1].locked&&!done.gifts[2].locked)
+  for(const g of done.gifts){
+    assert.match(g.code,/^\d{6}$/);assert(!allCodes.has(g.code));allCodes.add(g.code)
+    assert(floor.redeem(s,e,g.kind,g.code));assert(!floor.redeem(s,e,g.kind,g.code))
+  }
+  assert(read().gifts.every(g=>g.used&&!g.code))
   persist()
-  assert.deepEqual(read(),first)
-  checkBoard(s,e)
-  const [door,bingo]=first.gifts
-  assert(!door.locked&&bingo.locked)
-  assert.equal(bingo.code,'')
-  assert.match(door.code,/^\d{6}$/)
-  assert(!redeem('welcome',''))
-  assert(!redeem('bingo',door.code))
-  assert(!redeem('welcome',codes[0]))
-  const noWelcome=floor.view(s,{...e,perks:[null,e.perks[1]]})
-  assert.deepEqual(noWelcome.gifts.map(g=>g.kind),['bingo'])
-  assert.equal(floor.view(s,{...e,perks:[]}).gifts.length,0)
-  assert(redeem('welcome',door.code))
-  persist()
-  assert(read().gifts[0].used&&!read().gifts[0].code)
-  assert(!redeem('welcome',door.code))
-  codes.push(door.code)
-  assert(!play('stamp',0))
-  assert(!play('swap',0))
-  assert(play('open',0))
-  assert(!play('open',0))
-  assert(!play('stamp',0))
-  const task=read()
-  assert.equal(task.step,1)
-  assert(task.task.includes('照片')&&task.people[0].tags.includes('摄影'))
-  assert(task.people.every(p=>p.id.startsWith(e.id+'-')&&p.here&&p.why))
-  assert(task.people.some(p=>p.photo)&&task.people.some(p=>!p.photo))
-  assert(task.count<circle.cards(s,e).length)
-  assert(play('swap',1))
-  persist()
-  const swapped=read()
-  assert.notEqual(swapped.task,task.task)
-  assert.notEqual(swapped.people[0].id,task.people[0].id)
-  assert(swapped.people[0].tags.includes('音乐'))
-  assert(play('stamp',1))
-  assert(!play('stamp',1))
-  assert(read().gifts[1].locked)
-  const before=read()
-  assert(play('swap',2))
-  assert.equal(read().selected,before.selected)
-  assert.notEqual(read().task,before.task)
-  assert(play('stamp',2))
-  assert(!play('stamp',2))
-  assert(!play('swap',3))
-  persist()
-  const gift=read().gifts[1]
-  assert.equal(read().step,3)
-  assert(!gift.used&&!gift.locked)
-  assert.match(gift.code,/^\d{6}$/)
-  assert(!codes.includes(gift.code))
+  assert(read().full&&read().gifts.every(g=>g.used))
   for(const forbidden of [
     {...s,registered:false},{...s,adult:false},{...s,orders:[]},
     {...s,passes:{[e.id]:'IT-INVALID'}},{...s,timeChanges:{[e.id]:{pending:true}}}
   ]){
     assert.equal(floor.view(forbidden,e),null)
-    assert(!floor.redeem(forbidden,e,'bingo',gift.code))
+    assert(!floor.redeem(forbidden,e,'plus','100000'))
   }
   Date.now=()=>e.end
   assert.equal(read(),null)
-  assert(!redeem('bingo',gift.code))
   Date.now=()=>now
-  assert(!redeem('bingo',door.code))
-  assert(redeem('bingo',gift.code))
-  persist()
-  assert(!redeem('bingo',gift.code))
-  codes.push(gift.code)
-  const immediate=e.id==='off26'?'off26-5':'tea26-3'
-  const pending=first.people.find(p=>p.id!==immediate&&!p.photo).id
-  assert.equal(circle.respond(s,e,immediate,'like'),'matched')
-  assert(!read().people.some(p=>p.id===immediate))
-  assert(store.person(immediate,s))
-  assert.equal(circle.respond(s,e,pending,'like'),'sent')
-  assert(!store.person(pending,s))
-  assert(!read().people.some(p=>p.id===pending))
-  assert.equal(circle.respond(s,e,pending,'cancel'),'removed')
-  assert(read().people.some(p=>p.id===pending))
-  assert.equal(circle.respond(s,e,pending,'like'),'sent')
-  assert.equal(circle.respond(s,e,pending,'return'),'matched')
-  assert(store.person(pending,s))
-  assert.equal(circle.cards(s,e).find(p=>p.id===pending).photo,store.person(pending,s).face)
-  const blocked=read().people[0].id
-  s.blocked={...s.blocked,[blocked]:true}
-  assert(!read().people.some(p=>p.id===blocked))
-  assert.equal(circle.respond(s,e,blocked,'like'),'')
-  assert.equal(read().count,first.count-1)
-  persist()
-  assert(store.send(immediate,'你好').threads[immediate].messages.length>=2)
-  s=store.snapshot()
-  console.log('PASS',e.id,'arrival, privacy, matching, swaps, chat, resume, expiry and single-use gifts')
+  console.log('PASS',e.id,'people bingo solvability, privacy, system verification, 8 lines, plus full house and single-use gifts')
 }
-assert(events.every(e=>floor.view(s,e).gifts.every(g=>g.used&&!g.code)))
 assert.equal(floor.view(s,launch.feature),null)

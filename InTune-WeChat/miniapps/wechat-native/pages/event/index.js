@@ -24,12 +24,13 @@ function description(s,e,status,order,closed){
   if(e.onsite){
     if(status==='pending')return ['申请已送达','等待主理人审核，通过后再付款。']
     if(status==='approved'&&order)return ['出票成功',e.host]
+    if(status==='declined')return ['这次没能安排上','本场未收取费用，可订阅下场同主题局提醒。']
   }
   if(e.depositFen){
     if(status==='approved'&&!order)return ['审核通过，待付定金','请在 '+deadline(s.holds?.[e.id])+' 前付定金锁位']
     if(status==='approved'&&order?.depositFen)return ['已锁位，'+e.day+'见',e.host]
     if(status==='pending')return ['等待主理人审核','通过后再付定金，进度可在「我的」查看。']
-    if(status==='declined')return ['这次没能安排上','未收取定金。期待下次见。']
+    if(status==='declined')return ['这次没能安排上','未收取费用。可订阅下场同主题局提醒。']
     if(status==='expired')return ['留位已过期','未收取定金，可重新申请。']
   }
   if(status==='approved')return order?['已购票，'+e.day+'见',e.host]:['审核通过，待付款','席位保留至 '+deadline(s.holds?.[e.id])]
@@ -133,7 +134,7 @@ Page({
       if((patch.sheet??sheet)!=='share')patch.invitePayload=''
     }
     commit(this,{...patch,change:s.timeChanges?.[this.id]||null,recap,seasonal,closed,friend:!!this.friend,late:!!s.late?.[this.id],sharedEntry:this.sharedEntry,pass,action,loaded:true,theme:store.theme(s),enjoyed:!!s.outingFeedback?.[this.id],event,guests:seasonal?[]:store.publicGuests(event,s),
-      status,label:store.admission(s,event),applied:!!status,registered:s.registered,locked,
+      status,label:store.admission(s,event),applied:!!status,registered:s.registered,locked,subscribed:!!s.nextReminders?.[event.theme],hasNext:!!launch.nextSame(event),
       shareCode:event.inviteCode && booking.canApply(s,event)?event.inviteCode:'',
       pendingTicket,price:order||price,order:order||null,invited:!!s.eventInvites?.[this.id] || !!(s.invited&&event.inviteOnly)})
   },
@@ -170,13 +171,16 @@ Page({
   paid(){this.showProgress()},
   close(){this.render(store.snapshot(),{sheet:''})},
   nextNight(){
-    if(this.data.event.depositFen&&this.data.status==='declined'){
-      wx.reLaunch({url:'/pages/register/index'})
-      return
-    }
-    const other=launch.sessions(this.data.event).find(e=>e.id!==this.id&&launch.active(e))
-    if(other)wx.redirectTo({url:'/pages/event/index?id='+other.id})
-    else this.world()
+    const next=launch.nextSame(this.data.event)
+    if(next){wx.redirectTo({url:'/pages/event/index?id='+next.id});return}
+    if(this.data.status==='declined'){wx.reLaunch({url:'/pages/register/index'});return}
+    this.world()
+  },
+  subscribeNext(){
+    const s=store.snapshot(),e=this.data.event
+    if(!e?.theme||this.data.status!=='declined')return
+    s.nextReminders={...s.nextReminders,[e.theme]:!s.nextReminders?.[e.theme]}
+    store.save(s);this.render(s)
   },
   world(){wx.switchTab({url:'/pages/world/index'})},
   keepsake(){
