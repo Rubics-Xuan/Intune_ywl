@@ -275,7 +275,7 @@ Page({
     const photo=draft?.photo??s.avatar??''
     const paper=!!event.onsite&&!this.data.cloudTest
     const badgeTitle=pending?.badgeTitle??(!profileOnly?s.badgeTitles?.[id]:null)??s.yearProfile?.badgeTitle??''
-    const bp=pending?.bp||s.bingoProfile||(store.mode()!=='empty'?{school:'清华',home:'四川',mbti:'INFP',sign:'射手',want:'看展'}:{})
+    const bp=pending?.bp||s.bingoProfile||(!cloudLive.enabled()&&store.mode()!=='empty'?{school:'清华',home:'四川',mbti:'INFP',sign:'射手',want:'看展'}:{})
     // Keep private verification input off disk, including while resuming drafts.
     this.manualLink=''
     this.savedOpening={nick:this.data.nick,bio:this.data.bio,photo:this.data.photo,persona:this.data.persona,
