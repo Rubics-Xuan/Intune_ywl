@@ -288,6 +288,8 @@ Page({
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
       eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||'',
       manualBio:false,bonusOpen:false,
+      genderIdx:Math.max(0,['女','男'].indexOf(s.dateCard?.gender||'')),seeksIdx:['女','男','不限'].indexOf(s.dateCard?.seeks||''),
+      birthYear:s.dateCard?.birthYear||(s.dateCard?.age?String(2026-Number(s.dateCard.age)):''),
       ...quizState(pending?.quiz?.answers||s.quizProfile?.answers||{},0,!!(pending?.quiz?.done??s.quizProfile?.done))})
     if(!profileOnly&&!review)store.save(s)
     wx.pageScrollTo?.({scrollTop:0,duration:0})
@@ -355,6 +357,7 @@ Page({
     this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',publicCard:!!this.data.paper,error:''})
   },
   skipQuizToManual(){clearTimeout(this.quizTimer);this.setData({manualBio:true})},
+  pickDating(e){const {k,v}=e.currentTarget.dataset;this.changed=true;this.setData({[k]:Number(v)})},
   toggleBonus(){this.setData({bonusOpen:!this.data.bonusOpen})},
   quickFloor(){
     if(cloudLive.enabled()){this.firstSheet();return}
@@ -436,6 +439,8 @@ Page({
       yearProfile:{industry,topics,reviewed:true,badgeTitle:d.paper?d.badgeTitle.trim():s.yearProfile?.badgeTitle||''},
       bingoProfile:{school:d.bpSchool.trim(),home:d.bpHome.trim(),field:fieldOf(industry),mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant},
       quizProfile:d.quizDone?{...quiz.derived(d.quizAns),answers:d.quizAns,done:true}:s.quizProfile,
+      dateCard:{...s.dateCard,gender:['女','男'][d.genderIdx]||'',seeks:d.seeksIdx>=0?['女','男','不限'][d.seeksIdx]:'',
+        birthYear:String(d.birthYear||'').trim(),age:/^\d{4}$/.test(String(d.birthYear||'').trim())?String(2026-Number(d.birthYear)):s.dateCard?.age||'',story:d.bio.trim()},
       proofs:{kind,selfie:'已通过',status:'已通过'}})
     if(s.identity?.label!==(kind==='学生'?'在读':'在职'))s.identity={label:kind==='学生'?'在读':'在职',visible:false}
     if(d.paper&&!d.profileOnly)s.badgeTitles={...s.badgeTitles,[id]:s.yearProfile.badgeTitle}

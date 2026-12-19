@@ -13,28 +13,42 @@ function visit(s,e){
 }
 function pool(s,e){
   const me={...(s.bingoProfile?{school:'',home:'',field:'',mbti:'',sign:''}:defaultMe),...s.bingoProfile}
+  const qp=s.quizProfile||{}
   const roster=e?circle.roster(e).filter(p=>p.here):[]
   const top=k=>{const c={};roster.forEach(p=>{if(p[k])c[p[k]]=(c[p[k]]||0)+1});return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||''}
   const sch=me.school||top('school'),home=me.home||top('home'),field=me.field||top('field')
   const mine=new Set([...(s.yearProfile?.topics||[]),s.interest,'摄影'])
   const tagRules='摄影 音乐 咖啡 散步 阅读 旅行 创作 科技'.split(' ').map(t=>({
     id:'t_'+t,label:'喜欢'+t,desc:'找到喜欢「'+t+'」的人',art:artMap[t],ok:p=>p.tags.includes(t),
-    fact:p=>'TA 喜欢「'+t+'」'
+    fact:p=>'TA 喜欢「'+t+'」',mine:mine.has(t)?1:0
   }))
+  const personal=[
+    sch&&{id:'school',label:me.school?'同校校友':sch+'校友',desc:me.school?'找到和你同校的校友':'找到毕业于「'+sch+'」的朋友',art:'book',ok:p=>p.school===sch,fact:p=>'TA 毕业于「'+p.school+'」',mine:1},
+    home&&{id:'home',label:me.home?'同乡老乡':home+'老乡',desc:me.home?'找到你的同乡':'找到来自「'+home+'」的朋友',art:'trip',ok:p=>p.home===home,fact:p=>'TA 来自「'+p.home+'」',mine:1},
+    field&&{id:'field',label:'同行伙伴',desc:'找到「'+field+'」同行',art:'code',ok:p=>p.field===field,fact:p=>'TA 在「'+p.field+'」行业工作',mine:0},
+    me.mbti&&{id:'mbti',label:'同为'+me.mbti,desc:'找到同为 '+me.mbti+' 的人',art:'cup',ok:p=>p.mbti===me.mbti,fact:p=>'TA 的 MBTI 是「'+p.mbti+'」',mine:0},
+    me.sign&&{id:'sign',label:'同星座',desc:'找到同为「'+me.sign+'」的人',art:'photo',ok:p=>p.sign===me.sign,fact:p=>'TA 是「'+p.sign+'」',mine:0}
+  ].filter(Boolean)
+  const myTags=new Set(qp.tags||[])
+  const quizRules=[
+    {id:'q_direct',label:'直球选手',desc:'找到喜欢就主动约的「直球选手」',art:'trip',ok:p=>p.quiz?.pace==='direct',fact:()=>'TA 也是直球选手',mine:qp.pace==='direct'?1:0},
+    {id:'q_slow',label:'慢热观察',desc:'找到喜欢慢慢了解的「慢热型」朋友',art:'book',ok:p=>p.quiz?.pace==='slow',fact:()=>'TA 喜欢慢慢了解',mine:qp.pace==='slow'?1:0},
+    {id:'q_go',label:'说走就走',desc:'找到周五晚上能「说走就走」的人',art:'walk',ok:p=>p.quiz?.energy==='go',fact:()=>'TA 续摊说走就走',mine:qp.energy==='go'?1:0},
+    {id:'q_home',label:'规律早鸟',desc:'找到 12 点前睡觉的「规律早鸟」',art:'cup',ok:p=>p.quiz?.energy==='home',fact:()=>'TA 作息很规律',mine:qp.energy==='home'?1:0},
+    {id:'q_tipsy',label:'微醺即停',desc:'找到喝酒「微醺即停」的朋友',art:'cup',ok:p=>p.quiz?.drink==='tipsy',fact:()=>'TA 喝酒也是微醺即停',mine:myTags.has('微醺即停')?1:0},
+    {id:'q_indie',label:'独立摇滚',desc:'找到常听「独立 / 摇滚」的乐迷',art:'song',ok:p=>p.quiz?.music==='indie',fact:()=>'TA 爱听独立摇滚',mine:myTags.has('独立摇滚')?1:0},
+    {id:'q_banter',label:'接梗搭子',desc:'找到能接住烂梗的「接梗搭子」',art:'art',ok:p=>p.quiz?.vibe==='banter',fact:()=>'TA 聊天超会接梗',mine:myTags.has('接梗搭子')?1:0},
+    {id:'q_host',label:'组局达人',desc:'找到周末爱组局的「组局达人」',art:'photo',ok:p=>p.quiz?.vibe==='host',fact:()=>'TA 周末常组局',mine:myTags.has('组局达人')?1:0}
+  ]
   const wantRules='看展:想找人看展 徒步:想周末徒步 探店:想找饭搭子 换歌单:想换歌单 聊AI:想聊AI 约咖啡:想约咖啡'.split(' ').map(row=>{
     const [w,label]=row.split(':')
-    return {id:'w_'+w,label,desc:'找到「'+label+'」的朋友',art:artMap[w],ok:p=>p.want===w,fact:p=>'今晚想一起「'+w+'」'}
+    return {id:'w_'+w,label,desc:'找到「'+label+'」的朋友',art:artMap[w],ok:p=>p.want===w,fact:p=>'今晚想一起「'+w+'」',mine:0}
   })
-  const personal=[
-    sch&&{id:'school',label:me.school?'同校校友':sch+'校友',desc:me.school?'找到和你同校的校友':'找到毕业于「'+sch+'」的朋友',art:'book',ok:p=>p.school===sch,fact:p=>'TA 毕业于「'+p.school+'」'},
-    home&&{id:'home',label:me.home?'同乡老乡':home+'老乡',desc:me.home?'找到你的同乡':'找到来自「'+home+'」的朋友',art:'trip',ok:p=>p.home===home,fact:p=>'TA 来自「'+p.home+'」'},
-    field&&{id:'field',label:'同行伙伴',desc:'找到「'+field+'」同行',art:'code',ok:p=>p.field===field,fact:p=>'TA 在「'+p.field+'」行业工作'},
-    me.mbti&&{id:'mbti',label:'同为'+me.mbti,desc:'找到同为 '+me.mbti+' 的人',art:'cup',ok:p=>p.mbti===me.mbti,fact:p=>'TA 的 MBTI 是「'+p.mbti+'」'},
-    me.sign&&{id:'sign',label:'同星座',desc:'找到同为「'+me.sign+'」的人',art:'photo',ok:p=>p.sign===me.sign,fact:p=>'TA 是「'+p.sign+'」'},
-    {id:'e',label:'外向 E 人',desc:'找到一位 E 人',art:'song',ok:p=>p.mbti?.[0]==='E',fact:p=>'TA 是外向的「'+p.mbti+'」'},
-    {id:'i',label:'内敛 I 人',desc:'找到一位 I 人',art:'book',ok:p=>p.mbti?.[0]==='I',fact:p=>'TA 是内敛的「'+p.mbti+'」'}
-  ].filter(Boolean)
-  return [...personal,...tagRules,...wantRules].map(r=>({...r,mine:mine.has(r.id.slice(2))?1:0}))
+  const fallback=[
+    {id:'e',label:'外向 E 人',desc:'找到一位 E 人',art:'song',ok:p=>p.mbti?.[0]==='E',fact:p=>'TA 是外向的「'+p.mbti+'」',mine:0},
+    {id:'i',label:'内敛 I 人',desc:'找到一位 I 人',art:'book',ok:p=>p.mbti?.[0]==='I',fact:p=>'TA 是内敛的「'+p.mbti+'」',mine:0}
+  ]
+  return [...personal,...tagRules,...quizRules,...wantRules,...fallback]
 }
 function rulesFor(s,e){
   const here=circle.roster(e).filter(p=>p.here&&!s.blocked?.[p.id])

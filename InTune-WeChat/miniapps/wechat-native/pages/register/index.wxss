@@ -564,3 +564,6 @@
 .stage1 .skipQuiz{font-size:12px;color:#a39d95}
 .quizTag{padding:4px 10px;background:var(--qSoft);color:var(--qAccent);border-radius:99px;font-size:11.5px;font-weight:550}
 .bfGrid .fieldLabel{margin-top:10px}
+.segPick{display:flex;gap:4px;padding:3px;background:#f5f3ef;border-radius:12px;margin:4px 0}
+.segPick button{flex:1;min-height:36px;line-height:36px;text-align:center;border-radius:9px;font-size:14px;color:var(--muted)}
+.segPick button.on{background:#fff;color:var(--ink);font-weight:650;box-shadow:0 1px 4px rgba(0,0,0,.06)}

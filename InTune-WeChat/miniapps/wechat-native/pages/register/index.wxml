@@ -104,6 +104,12 @@
         </block>
       </block>
       <block wx:elif="{{step===2}}">
+        <view class="bar bfGrid">
+          <view class="grow"><view class="fieldLabel">性别</view><view class="segPick"><button class="{{genderIdx===0?'on':''}}" data-k="genderIdx" data-v="0" bindtap="pickDating">女</button><button class="{{genderIdx===1?'on':''}}" data-k="genderIdx" data-v="1" bindtap="pickDating">男</button></view></view>
+          <view class="grow"><view class="fieldLabel">想认识</view><view class="segPick"><button class="{{seeksIdx===0?'on':''}}" data-k="seeksIdx" data-v="0" bindtap="pickDating">女</button><button class="{{seeksIdx===1?'on':''}}" data-k="seeksIdx" data-v="1" bindtap="pickDating">男</button><button class="{{seeksIdx===2?'on':''}}" data-k="seeksIdx" data-v="2" bindtap="pickDating">不限</button></view></view>
+        </view>
+        <view class="fieldLabel">出生年份</view>
+        <input class="formInput" type="number" maxlength="4" data-key="birthYear" value="{{birthYear}}" bindinput="field" placeholder="如：1996"/>
         <view class="fieldLabel">职业</view>
         <input class="formInput" aria-label="职业" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如：产品经理、研究生" cursor-spacing="35"/>
         <view class="fieldLabel">兴趣</view>

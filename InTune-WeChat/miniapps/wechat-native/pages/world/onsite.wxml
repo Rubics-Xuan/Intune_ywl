@@ -4,7 +4,7 @@
       <text class="idName">{{visit.name}}</text>
       <text class="idTable">{{visit.table}}</text>
     </view>
-    <button class="idCode" bindtap="showNightDetails" hover-start-time="0" aria-label="查看入场凭证">
+    <button class="idCode" bindtap="showCodeHint" hover-start-time="0" aria-label="我的同频码">
       <text class="idCodeLabel">同频码</text>
       <text class="idCodeNum">{{visit.code}}</text>
     </button>
@@ -37,10 +37,9 @@
     <view class="bar bingoFoot">
       <view class="giftPills">
         <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftPill {{item.locked?'isLocked':item.used?'isUsed':'isReady'}}">
-          {{item.used?item.name+' ✓':item.locked?(item.kind==='bingo'?'连线得礼':'全满 Plus'):item.name+' ›'}}
+          {{item.used?(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯':'同行券')+' ✓':item.locked?(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯 🔒':'同行券 🔒'):(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯':'同行券')+' ›'}}
         </button>
       </view>
-      <button wx:if="{{lane==='bingo'}}" class="textBtn" bindtap="restBingo">歇会儿</button>
     </view>
   </view>
 

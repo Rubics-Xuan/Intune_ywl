@@ -54,6 +54,14 @@ const sets={
     [17,'远山','工业设计','创作 阅读','喜欢修旧物看展。','最近看什么展？',true]
   ]
 }
+const quizSeed={
+  'off26-5':{pace:'direct',energy:'go',drink:'whisky',music:'indie',vibe:'banter'},
+  'off26-9':{pace:'slow',energy:'vibe',drink:'tipsy',music:'pop',vibe:'listen'},
+  'off26-13':{pace:'slow',energy:'home',drink:'na',music:'indie',vibe:'deep'},
+  'off26-6':{pace:'direct',energy:'go',drink:'tipsy',music:'rnb',vibe:'host'},
+  'off26-7':{pace:'flow',energy:'vibe',drink:'tipsy',music:'pop',vibe:'banter'},
+  'off26-16':{pace:'slow',energy:'home',drink:'na',music:'rnb',vibe:'listen'}
+}
 function roster(e){
   const used=new Set()
   return (sets[e?.id]||[]).map(([n,name,job,topics,story,opener,open,here,extra],i)=>{
@@ -66,7 +74,8 @@ function roster(e){
     if(e.onsite){while(used.has(incho))incho=(incho+1)%16;used.add(incho)}
     const id=e.id+'-'+n
     let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%9000
-    return {id,code:String(1000+h),eventId:e.id,name,job,story,opener,tags:topics.split(' '),open:!!open,here,
+    const quiz=quizSeed[id]||{pace:['direct','slow','flow'][i%3],energy:['vibe','go','home'][i%3],drink:['tipsy','whisky','na'][i%3],music:['rnb','indie','pop'][i%3],vibe:['deep','banter','listen','host'][i%4]}
+    return {id,code:String(1000+h),eventId:e.id,name,job,story,opener,tags:topics.split(' '),open:!!open,here,quiz,
       incho,face,age:base.age,area:e.city+' · '+e.area,photos:[],meeting:opener,quote,school,home,field,mbti,sign,want}
   })
 }

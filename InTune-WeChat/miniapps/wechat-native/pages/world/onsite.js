@@ -63,6 +63,7 @@ function opposite(visit,id){
   return visit.people.slice(1).reverse().find(p=>p.id!==id&&!p.common)
 }
 const actions={
+  showCodeHint(){wx.showToast?.({title:'把这 4 位数字告诉对方即可',icon:'none'})},
   openGuide(){this.render(store.snapshot(),{guideOpen:true,guideStep:0})},
   setGuideStep(e){this.setData({guideStep:Number(e.currentTarget.dataset.step)||0})},
   nextGuide(){const s=this.data.guideStep??0;if(s<2)this.setData({guideStep:s+1});else this.guideToGift()},
@@ -122,14 +123,14 @@ const actions={
     if(v?.remote){this.verifyRemote(night.id,idx,id,code);return}
     const s=store.snapshot(),event=store.event(night.id,s)
     const res=floor.verify(s,event,idx,id,code)
-    if(res==='badcode'){wx.showToast({title:'编码不对，当面问问 TA 的同频码',icon:'none'});return}
-    if(res==='mismatch'){wx.showToast({title:'编码对啦，但 TA 不符合这格',icon:'none'});return}
+    if(res==='badcode'){wx.showToast({title:'同频码不对，再核对一下',icon:'none'});return}
+    if(res==='mismatch'){wx.showToast({title:'同频码正确，但 TA 不符合这一格',icon:'none'});return}
     if(!['ok','bingo','full'].includes(res)){this.refresh();return}
     s.floor[event.id].lane='bingo'
     store.save(s)
     wx.vibrateShort?.({type:'light',fail(){}})
-    if(res==='full')wx.showToast({title:'九格全满！解锁 Plus 大奖',icon:'none'})
-    else if(res==='bingo')wx.showToast({title:'连线成功！解锁 Bingo 礼',icon:'none'})
+    if(res==='full')wx.showToast({title:'九格集满！双人同行券已解锁',icon:'none'})
+    else if(res==='bingo')wx.showToast({title:'连线成功！第二杯已解锁',icon:'none'})
     refresh(this,s,{lane:'bingo',palId:'',meetCode:'',...(this.data.sheet==='cell'?{sheet:'cell',cellIndex:idx}:{})})
   },
   restBingo(){
@@ -215,12 +216,18 @@ const actions={
     const {night,gift,sheet}=this.data
     if(!gift?.code||sheet!=='reward')return
     if(this.data.visit?.remote){this.redeemRemote(night.id,gift.kind);return}
-    const s=store.snapshot()
-    if(floor.redeem(s,store.event(night.id,s),gift.kind,gift.code)){
-      store.save(s)
-      wx.vibrateShort?.({type:'light',fail(){}})
-    }else wx.showToast({title:'这张券已不可用',icon:'none'})
-    this.render(s)
+    wx.showModal({
+      title:'请店员确认核销',content:'核销后礼券将标记为已使用。',confirmText:'确认核销',cancelText:'再等等',
+      success:({confirm})=>{
+        if(!confirm)return
+        const s=store.snapshot()
+        if(floor.redeem(s,store.event(night.id,s),gift.kind,gift.code)){
+          store.save(s)
+          wx.vibrateShort?.({type:'light',fail(){}})
+        }else wx.showToast({title:'这张券已不可用',icon:'none'})
+        this.render(s)
+      }
+    })
   },
   afterParty(){
     const night=this.data.night

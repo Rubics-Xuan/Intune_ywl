@@ -17,6 +17,7 @@ function saveProfileQuietly(s) {
     topics: yp.topics || [], school: bp.school || '', home: bp.home || '',
     mbti: bp.mbti || '', sign: bp.sign || '', want: bp.want || '',
     intent: qp.intent || '', energy: qp.energy || '', pace: qp.pace || '', follow: qp.follow || '',
+    gender: s.dateCard?.gender || '', birthYear: Number(s.dateCard?.birthYear) || 0,
     tags: qp.tags || [], interests: qp.interests || []
   } }).then(() => true).catch(() => false)
 }
