@@ -181,7 +181,7 @@
     <button wx:elif="{{seasonal&&status==='arrived'&&!present}}" class="primary grow" bindtap="vip">查看会员权益</button>
     <button wx:elif="{{seasonal&&status==='arrived'}}" class="primary grow" bindtap="pool">回到同场</button>
     <button wx:elif="{{seasonal&&status==='approved'}}" class="primary grow" bindtap="pool">看看同场<image class="chev" src="/assets/icons/next.svg"/></button>
-    <button wx:elif="{{seasonal&&status==='pending'}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'模拟通过，去付款':'模拟主理人通过'}}</button>
+    <button wx:elif="{{seasonal&&status==='pending'}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'审核通过，去付款 ¥'+price.total:'模拟主理人通过'}}</button>
     <button wx:elif="{{seasonal&&status==='waiting'}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'模拟递补，去付款':'模拟递补成功'}}</button>
     <button wx:elif="{{recap}}" class="primary grow" bindtap="world">发现下一场</button>
     <button wx:elif="{{status==='arrived'}}" class="primary grow" bindtap="finish">模拟散场 · 收下回忆</button>
@@ -207,7 +207,7 @@
         </view>
       </view>
       <view wx:if="{{admissionPayload&&order.depositFen}}" class="quietline">本场凭票享 8 折 · 饮品另付</view>
-      <button wx:if="{{admissionPayload}}" class="primary wide door" data-to="arrived" bindtap="simulate">{{event.onsite?'模拟验票，进入现场':'模拟现场签到'}}</button>
+      <button wx:if="{{admissionPayload}}" class="primary wide door" data-to="arrived" bindtap="simulate">{{event.onsite?'到店签到，进入现场九宫格 →':'模拟现场签到'}}</button>
       <button wx:else class="primary wide" open-type="share">微信转发朋友</button>
     </block>
     <block wx:elif="{{sheet==='share'}}"><view class="invitePaper"><view class="sub">{{event.city}} · {{event.time}}</view><view class="inviteTitle">{{event.title}}</view><view class="inviteStub"><text>{{shareCode?'活动口令':seasonal?'活动区域':'集合地点'}}</text><text>{{shareCode||(seasonal?event.area:event.place)}}</text></view></view>

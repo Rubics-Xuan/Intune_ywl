@@ -287,6 +287,7 @@ Page({
       usingSample:false,writing:false,nick,bio,industry,photo,topics,picks:topicPills(topics),persona:pending?.persona??s.persona,
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
       eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||'',
+      manualBio:false,bonusOpen:false,
       ...quizState(pending?.quiz?.answers||s.quizProfile?.answers||{},0,!!(pending?.quiz?.done??s.quizProfile?.done))})
     if(!profileOnly&&!review)store.save(s)
     wx.pageScrollTo?.({scrollTop:0,duration:0})
@@ -353,6 +354,27 @@ Page({
     this.changed=true
     this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',publicCard:!!this.data.paper,error:''})
   },
+  skipQuizToManual(){clearTimeout(this.quizTimer);this.setData({manualBio:true})},
+  toggleBonus(){this.setData({bonusOpen:!this.data.bonusOpen})},
+  quickFloor(){
+    if(cloudLive.enabled()){this.firstSheet();return}
+    const scene=this.data.first?.onsite?this.data.first:launch.live[0]
+    if(!scene||!launch.active(scene))return
+    const s=store.snapshot()
+    if(s.applications[scene.id]!=='arrived'){
+      const guest={...s,registered:true,adult:true,name:s.name||'阿禾',bio:s.bio||'周五能说走就走的直球选手，喜欢小酌微醺即停。',avatar:s.avatar||'/assets/7.jpg',persona:s.persona||4,interest:'摄影',roles:['科技'],
+        proofs:{kind:'在职',selfie:'已通过',status:'已通过'},
+        yearProfile:{industry:'科技',topics:['摄影'],reviewed:true},
+        bingoProfile:{school:'清华',home:'四川',field:'科技',mbti:'INFP',sign:'射手',want:'看展'},
+        quizProfile:{intent:'serious',energy:'go',pace:'direct',follow:'direct2',tags:['认真恋爱','说走就走','直球主动'],interests:['小酌微醺'],done:true},
+        badgeTitles:{[scene.id]:'下班同频人'},applications:{...s.applications,[scene.id]:''}}
+      delete guest.applications[scene.id]
+      if(!(booking.apply(guest,scene)&&booking.review(guest,scene,'approved')&&booking.checkout(guest,'ticket',scene,'微信支付')&&booking.arrive(guest,scene)))return
+      store.save(guest)
+    }
+    const next=store.snapshot();next.currentEvent=scene.id;next.openCircle=true;store.save(next)
+    wx.switchTab({url:'/pages/world/index'})
+  },
   pickQuiz(e){
     const {qid,val}=e.currentTarget.dataset
     const step=this.data.quizStep
@@ -382,7 +404,7 @@ Page({
       step=2
       if(!d.topics.length)error='请至少选一项兴趣，或在下方完成场景问答'
       else if(!d.industry.trim())error='请填写身份'
-      else if((d.profileLink||d.reuse!==d.industry.trim()) &&
+      else if((d.profileLink||((d.cloudTest||cloudLive.enabled())&&d.reuse!==d.industry.trim())) &&
         !/^https?:\/\/(?:(?:www|m|cn)\.)?(?:xiaohongshu\.com\/user\/profile|linkedin\.com\/in|maimai\.cn\/(?:profile|contact)|xhslink\.com)\/[a-z0-9._-]+(?:[/?#]\S*)?$/i.test(d.profileLink.trim()))error='请填有效主页链接，或选「用示例」'
       else if(last>=3){
         step=3

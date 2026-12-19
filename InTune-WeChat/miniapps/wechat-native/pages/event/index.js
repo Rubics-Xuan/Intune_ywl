@@ -7,6 +7,7 @@ const commit=require('../../data/render')
 const reveal=require('../../data/reveal')
 const entry=require('../../data/entry')
 const codes=require('../../data/codes')
+const cloudLive=require('../../data/cloudLive')
 
 function deadline(ms){
   if(!ms)return ''
@@ -168,7 +169,7 @@ Page({
     this.refresh()
     if(this.data.pendingTicket&&!this.data.change?.pending)this.setData({sheet:'checkout'})
   },
-  paid(){this.showProgress()},
+  paid(){this.showProgress();if(this.data.event?.onsite&&!cloudLive.enabled())this.controls()},
   close(){this.render(store.snapshot(),{sheet:''})},
   nextNight(){
     const next=launch.nextSame(this.data.event)
