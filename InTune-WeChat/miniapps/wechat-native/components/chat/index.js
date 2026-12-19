@@ -22,9 +22,9 @@ Component({
       const id=this.data.peerId,peer=store.person(id,s),t=s.threads[id]
       const all=t?.messages||[],count=all.length
       const trips=t?store.itineraries(t).map(trip=>({...trip,perk:venue.offer(s,id,trip)})):[]
-      const fresh=this.thread!==id || this.mode!==store.mode() || count<(this.total||0)
+      const mode=store.mode(),fresh=this.thread!==id || this.mode!==mode || count<(this.total||0)
       if(fresh){
-        this.thread=id;this.mode=store.mode()
+        this.thread=id;this.mode=mode
         this.start=Math.max(0,count-pageSize)
         Object.assign(patch,{draft:store.draft(id),cardOpen:false,agentOpen:false,checkingOut:false,benefit:null})
       }
@@ -80,7 +80,7 @@ Component({
     blockUser(){
       const id=this.data.peerId
       if(!this.data.eventTitle)return
-      wx.showModal({title:'屏蔽这位同场成员？',content:'隐藏会话，双方不再展示名片与同行权益，聊天记录保留在本机。',confirmText:'屏蔽',success:r=>{
+      wx.showModal({title:'屏蔽这位同场成员？',content:'隐藏会话且不再展示彼此名片，聊天记录保留在本机。',confirmText:'屏蔽',success:r=>{
         if(!r.confirm||id!==this.data.peerId)return
         const s=store.snapshot()
         if(!s.threads[id]?.eventId)return
@@ -167,7 +167,7 @@ Component({
         if(ok)store.save(s)
         this.render(s)
       }
-      if(action==='cancel')wx.showModal({title:'取消这次见面？',content:'本次行程的同行码也将失效。',success:r=>{if(r.confirm)apply()}})
+      if(action==='cancel')wx.showModal({title:'取消这次见面？',content:'同行码也会一起失效。',success:r=>{if(r.confirm)apply()}})
       else apply()
     },
     hideBenefit(){this.render(store.snapshot(),{benefit:null})},

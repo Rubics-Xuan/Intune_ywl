@@ -29,9 +29,10 @@ Page({
       store.save(s)
       this.setData({sheet:'vip',benefit:null,threadId:''})
     }
-    this.refresh(s)
+    this.refresh()
   },
-  refresh(s=store.snapshot()){
+  refresh(){
+    const s=store.snapshot()
     const programs=store.events(s).filter(e=>s.applications[e.id]).map(e=>{
       const live=launch.isLaunch(e)&&launch.active(e)&&!s.timeChanges?.[e.id]?.pending,at=s.applications[e.id]
       return {...e,status:store.admission(s,e),onFloor:e.onsite&&launch.active(e)&&at==='arrived'&&!s.floor?.[e.id]?.ended,
@@ -164,6 +165,6 @@ Page({
       scene==='film'?openings.share(1,booking.internalCode).path:'/pages/event/index?id=e2&invite=PAPER'
     wx.navigateTo({url,fail:()=>{store.endTrial();this.refresh()}})
   },
-  mode(){wx.showActionSheet({itemList:['示例内容','空数据'],success:r=>{store.setMode(r.tapIndex===0?'sample':'empty');this.refresh();this.close()}})},
+  mode(){wx.showActionSheet({itemList:['示例内容','空白状态'],success:r=>{store.setMode(r.tapIndex===0?'sample':'empty');this.refresh();this.close()}})},
   replay(){wx.showModal({title:'重看一轮名片？',content:'已有聊天和报名都会保留。',success:r=>{if(!r.confirm)return;const s=store.snapshot();s.seen=[];s.plazaSkipped=[];store.save(s);this.close();this.world()}})}
 })

@@ -3,7 +3,7 @@
 <native-sheet open="{{!!panel}}" bindclose="close" title="incho">
   <block wx:if="{{panel==='assistant'||panel==='peer'}}">
     <view class="row agentHead"><image class="peticon" src="/assets/{{panel==='peer'?'tap':'p'}}{{persona}}.png" mode="aspectFit"/>
-      <view class="grow"><view class="agent-name">incho</view><text class="sub">{{peer?'和'+peer.name+'一起':owner?owner+'的私人助理':'私人助理 · 试用'}}</text></view>
+      <view class="grow"><view class="agent-name">incho</view><text class="sub">{{peer?'和'+peer.name+'一起':owner?owner+'的私人助理':'私人助理'}}</text></view>
     </view>
     <scroll-view wx:if="{{history.length}}" scroll-y class="agentHistory" scroll-into-view="{{anchor}}">
       <view wx:for="{{history}}" wx:key="index" id="agent{{index}}" class="agentLine {{item.who}}"><text class="agentCopy">{{item.text}}</text></view>

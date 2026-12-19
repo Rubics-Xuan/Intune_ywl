@@ -113,9 +113,9 @@ Component({
         }
       }else if(!note&&!this.data.peer&&launch.isLaunch(night)&&/一个人|在哪|怎么去|我买|几点|入场|签到|带什么|票价|定金|酒水|饮品|折扣|多少钱|名额|审核|付款/.test(raw)){
         patch.suggestion=night;patch.offered=true
-        const admission=store.admission(s,night)
-        answer=/一个人/.test(raw)?'当然可以一个人来。'+(['已领票','已锁位'].includes(admission)?night.host:night.tagline):
-          /审核|付款|入场|签到|我买/.test(raw)?(admission?'这场'+admission+'。':'先提交申请，通过后再付款。')+(['已领票','已锁位'].includes(admission)?night.host:''):
+        const admission=store.admission(s,night),booked=['已领票','已锁位'].includes(admission)
+        answer=/一个人/.test(raw)?'当然可以一个人来。'+(booked?night.host:night.tagline):
+          /审核|付款|入场|签到|我买/.test(raw)?(admission?'这场'+admission+'。':'先提交申请，通过后再付款。')+(booked?night.host:''):
           night.time+' · '+night.area+(night.depositFen?'，审核通过后付定金 ¥'+night.fee+'，'+night.includes:'，¥'+night.fee+' 含'+night.includes)+'。'
       }else if(/^(恢复推荐|清除这次安排)$/.test(raw)){
         this.outingIntent=null;patch.offered=false

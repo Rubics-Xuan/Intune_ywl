@@ -35,7 +35,7 @@ Component({
       if(!this.data.payload||this.data.used)return
       const s=store.snapshot(),b=this.data.benefit,now=Date.now()
       if(codes.benefit(b,venue.pass(s,b,now),now)===this.data.payload&&venue.redeem(s,b,this.data.code))store.save(s)
-      else wx.showToast?.({title:'请核对最新权益码',icon:'none'})
+      else wx.showToast?.({title:'请刷新后再试',icon:'none'})
       this.refresh()
     },
     back(){this.triggerEvent('back')}
