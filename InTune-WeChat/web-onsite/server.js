@@ -2,6 +2,7 @@ const http = require('node:http')
 const fs = require('node:fs')
 const path = require('node:path')
 const { createStore } = require('./store')
+const { renderBadges } = require('./badges')
 
 const PORT = Number(process.env.PORT || 8080)
 const HOST = process.env.HOST || '127.0.0.1'
@@ -66,6 +67,22 @@ const server = http.createServer(async (req, res) => {
         default: out = { ok: false, error: 'NOT_FOUND' }
       }
       json(res, out.ok ? 200 : 400, out)
+      return
+    }
+    if (url.pathname === '/badges') {
+      const pin = url.searchParams.get('adminPin') || req.headers['x-intune-admin-pin'] || ''
+      if (String(pin) !== String(ADMIN_PIN)) {
+        res.writeHead(403, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+        res.end('<!doctype html><meta charset="utf-8"><title>InTune 同频 · 名牌打印</title><p style="font:15px sans-serif;padding:40px">无权访问：请携带正确的 adminPin。</p>')
+        return
+      }
+      const proto = String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim()
+      const host = String(req.headers['x-forwarded-host'] || req.headers.host || `${HOST}:${PORT}`).split(',')[0].trim()
+      const baseUrl = (process.env.INTUNE_PUBLIC_URL || `${proto}://${host}`).replace(/\/+$/, '')
+      const arrivedOnly = url.searchParams.get('arrived') === '1'
+      const guests = store.state().guests.filter(g => !arrivedOnly || g.arrived)
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' })
+      res.end(renderBadges({ guests, eventId: EVENT_ID, baseUrl }))
       return
     }
     if (url.pathname.startsWith('/assets/')) return serveFile(res, ASSETS_DIR, url.pathname.slice('/assets'.length))

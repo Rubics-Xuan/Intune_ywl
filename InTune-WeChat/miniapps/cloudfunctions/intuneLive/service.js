@@ -108,7 +108,8 @@ async function boardView(db, event, ticket, me) {
 async function handle(input = {}, auth = {}, db, deps = {}, now = Date.now()) {
   const { action } = input
   if (action === 'payNotify') {
-    const payload = await deps.verifyAndDecrypt(input)
+    let payload = null
+    try { payload = await deps.verifyAndDecrypt(input) } catch { return fail('SIGN') }
     if (!payload || payload.trade_state !== 'SUCCESS' || payload.appid !== APPID) return fail('SIGN')
     const orders = db.collection('intune_orders')
     const id = str(payload.out_trade_no, 40)
@@ -120,6 +121,40 @@ async function handle(input = {}, auth = {}, db, deps = {}, now = Date.now()) {
     if (changed.stats.updated !== 1) return { ok: true, idempotent: true }
     await issueTicket(db, order, now)
     return { ok: true, eventId: order.eventId }
+  }
+
+  if (action === 'refundNotify') {
+    let payload = null
+    try { payload = await deps.verifyAndDecrypt(input) } catch { return fail('SIGN') }
+    if (!payload || (payload.appid && payload.appid !== APPID)) return fail('SIGN')
+    const state = payload.refund_status || payload.trade_state || ''
+    if (state !== 'SUCCESS') return { ok: true, ignored: true, status: state }
+    const id = str(payload.out_trade_no, 40)
+    const refundNo = str(payload.out_refund_no, 64)
+    if (!id || !refundNo) return fail('REFUND')
+    const orders = db.collection('intune_orders')
+    const order = (await orders.where({ _id: id }).get()).data[0]
+    const total = payload.amount?.total
+    const refundFen = payload.amount?.refund ?? total
+    if (!order || order.amountFen !== total || refundFen !== order.amountFen || (deps.mchid && payload.mchid !== deps.mchid)) return fail('ORDER')
+    if (order.status === 'refunded') return { ok: true, idempotent: true, manualReview: !!order.manualReview }
+    if (order.status !== 'paid') return fail('STATE')
+
+    const tickets = db.collection('intune_tickets')
+    const ticket = (await tickets.where({ uid: order.uid, eventId: order.eventId }).limit(1).get()).data[0]
+    const refundMeta = { status: 'refunded', refundNo, refundId: str(payload.refund_id, 64), refundedAt: now }
+    if (ticket?.status === 'arrived') {
+      await orders.where({ _id: id, status: 'paid' }).update({ data: { ...refundMeta, manualReview: true } })
+      return { ok: true, orderId: id, manualReview: true, reason: 'CHECKED_IN' }
+    }
+    const changed = await orders.where({ _id: id, status: 'paid' }).update({ data: refundMeta })
+    if (changed.stats.updated !== 1) return { ok: true, idempotent: true }
+    if (ticket) {
+      await tickets.where({ _id: ticket._id, status: 'paid' }).update({ data: {
+        status: 'refunded', code: '', cells: [], solved: {}, used: {}, refundedAt: now, refundNo
+      } })
+    }
+    return { ok: true, orderId: id, ticketVoided: !!ticket, quotaReleased: true }
   }
 
   if (auth.APPID && auth.APPID !== APPID) return fail('AUTH')
@@ -182,7 +217,7 @@ async function handle(input = {}, auth = {}, db, deps = {}, now = Date.now()) {
   if (action === 'createOrder') {
     if (now >= event.end) return fail('CLOSED')
     const existingTicket = (await tickets.where({ _id: tid }).get()).data[0]
-    if (existingTicket) return { ok: true, alreadyPaid: true, pass: existingTicket.pass }
+    if (existingTicket && existingTicket.status !== 'refunded') return { ok: true, alreadyPaid: true, pass: existingTicket.pass }
     if (!deps.allowDirect) {
       const app = (await db.collection('intune_applications').where({ _id: tid }).get()).data[0]
       if (!app || app.status !== 'approved') return fail('REVIEW')
@@ -192,8 +227,8 @@ async function handle(input = {}, auth = {}, db, deps = {}, now = Date.now()) {
     if (prior && now - prior.createdAt < 14 * 60000 && prior.prepayId && deps.gateway) {
       return { ok: true, orderId: prior._id, amountFen: prior.amountFen, payment: pay.signJsapi({ appid: APPID, privateKey: deps.privateKey, prepayId: prior.prepayId }) }
     }
-    const paidCount = (await tickets.where({ eventId: event.id }).get()).data.length
-    if (paidCount >= event.capacity) return fail('FULL')
+    const activeCount = (await tickets.where({ eventId: event.id }).get()).data.filter(t => t.status !== 'refunded').length
+    if (activeCount >= event.capacity) return fail('FULL')
     const outTradeNo = 'IT' + String(now).slice(-10) + crypto.randomBytes(4).toString('hex').toUpperCase()
     const prepay = await deps.gateway({ outTradeNo, event, openid: auth.OPENID })
     if (!prepay?.prepayId) return fail('PAY')
@@ -203,7 +238,8 @@ async function handle(input = {}, auth = {}, db, deps = {}, now = Date.now()) {
 
   if (action === 'syncTicket') {
     const row = (await tickets.where({ _id: tid }).get()).data[0] || (await tickets.where({ eventId: event.id, claimedBy: uid }).limit(1).get()).data[0]
-    return { ok: true, paid: !!row, pass: row?.pass || '', arrived: row?.status === 'arrived', code: row?.code || '', num: row?.num || '', table: row?.table || '' }
+    const refunded = row?.status === 'refunded'
+    return { ok: true, paid: !!row && !refunded, refunded, pass: refunded ? '' : row?.pass || '', arrived: row?.status === 'arrived', code: refunded ? '' : row?.code || '', num: row?.num || '', table: row?.table || '' }
   }
 
   if (action === 'checkin') {
@@ -273,13 +309,17 @@ async function issueTicket(db, order, now) {
   const tickets = db.collection('intune_tickets')
   const tid = tidOf(APPID, order.openid || '', event.id)
   const existing = (await tickets.where({ uid: order.uid, eventId: event.id }).limit(1).get()).data[0]
-  if (existing) return existing
+  if (existing && existing.status !== 'refunded') return existing
   const count = (await tickets.where({ eventId: event.id }).get()).data.length
   const pass = 'IT-' + shortHash('pass:' + order._id).slice(0, 7).toUpperCase()
   const doc = {
-    _id: tid || ('t_' + shortHash(order._id)), uid: order.uid, eventId: event.id, pass, code: codeOf(pass),
+    _id: existing?._id || tid || ('t_' + shortHash(order._id)), uid: order.uid, eventId: event.id, pass, code: codeOf(pass),
     num: String(count + 1).padStart(3, '0'), table: event.tables[count % event.tables.length],
-    status: 'paid', solved: {}, used: {}, createdAt: now
+    status: 'paid', solved: {}, cells: [], used: {}, createdAt: now
+  }
+  if (existing) {
+    await tickets.where({ _id: existing._id }).update({ data: { ...doc, refundedAt: null, refundNo: '' } })
+    return doc
   }
   await tickets.add({ data: doc }).catch(() => {})
   return doc

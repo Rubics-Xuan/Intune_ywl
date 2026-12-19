@@ -1,6 +1,6 @@
 let token = localStorage.getItem('intune_onsite_token') || ''
 let view = null, sheet = '', cellIndex = -1, palId = '', meetCode = '', cellQuery = '', gift = null
-let guideOpen = false, guideStep = -1, refreshTimer = null
+let guideOpen = false, guideStep = 0, refreshTimer = null
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 async function api(path, body) {
@@ -23,7 +23,7 @@ async function boot() {
   if (urlT) {
     try {
       const r = await fetch('/api/board?t=' + encodeURIComponent(urlT)).then(x => x.json())
-      if (r.ok) { token = r.me.id; localStorage.setItem('intune_onsite_token', token); view = r; afterLoad(); return }
+      if (r.ok) { token = urlT; localStorage.setItem('intune_onsite_token', token); view = r; afterLoad(); return }
     } catch {}
   }
   if (!token) { renderLogin(); return }
@@ -34,7 +34,7 @@ async function boot() {
   } catch { localStorage.removeItem('intune_onsite_token'); token = ''; renderLogin() }
 }
 function afterLoad() {
-  if (view.arrived && !view.guideSeen) { guideOpen = true; guideStep = -1 }
+  if (view.arrived && !view.guideSeen) { guideOpen = true; guideStep = 0 }
   render()
   clearInterval(refreshTimer)
   refreshTimer = setInterval(async () => {
@@ -44,13 +44,13 @@ function afterLoad() {
 }
 
 function renderLogin(msg = '') {
+  document.getElementById('liveBadge').hidden = true
   document.getElementById('screen').innerHTML = `
-    <div class="hero"><h1>下班后的三小时，<br>留给同频的人。</h1><p>输入报名时的化名与手机号后 4 位，领取你的同频码。</p></div>
-    <div class="formCard">
-      <div class="field"><label>你的化名 / 姓名</label><input id="loginName" class="input" placeholder="如：阿禾" maxlength="16"/></div>
-      <div class="field"><label>手机号后 4 位</label><input id="loginTail" class="input" type="tel" inputmode="numeric" maxlength="4" placeholder="如：1025（演示用户）"/></div>
-      <button class="cta" onclick="doLogin()">进入今晚现场 →</button>
-      <div class="tip">${esc(msg || '第 1 杯已含在套餐里 · 连成一线再请喝第 2 杯')}</div>
+    <div class="formCard loginCard">
+      <div class="field"><label>姓名 / 化名</label><input id="loginName" class="input" placeholder="报名时填的称呼" maxlength="16" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <div class="field"><label>手机号后 4 位</label><input id="loginTail" class="input" type="tel" inputmode="numeric" maxlength="4" placeholder="4 位数字" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="cta" onclick="doLogin()">进入</button>
+      ${msg ? `<div class="tip">${esc(msg)}</div>` : ''}
     </div>`
 }
 async function doLogin() {
@@ -67,6 +67,7 @@ async function doLogin() {
 
 function render() {
   if (!view?.arrived) { renderLogin(); return }
+  document.getElementById('liveBadge').hidden = false
   const { me, board, gifts, rec } = view
   document.getElementById('screen').innerHTML = `
     <div class="idBar">
@@ -76,7 +77,7 @@ function render() {
     <div class="box">
       <div class="boxHead">
         <span class="boxTitle">真人九宫格</span>
-        <div class="headRight"><span class="muted">${view.full ? '九格全满 ✓' : view.solvedCount + ' / 9'}</span><button class="guideEntry" onclick="openGuide()"><span class="guideQ">?</span>玩法</button></div>
+        <div class="headRight"><span class="muted">${view.full ? '九格全满 ✓' : view.solvedCount + ' / 9'}</span><button class="guideEntry" onclick="openGuide()" aria-label="查看现场指南"><span class="guideQ">?</span>指南</button></div>
       </div>
       <div class="playGrid">
         ${board.map(c => `<button class="playCell ${c.marked ? 'inked' : ''} ${c.win ? 'winner' : ''}" onclick="openCell(${c.index})">
@@ -98,12 +99,16 @@ function render() {
   renderSheet()
 }
 
-function openGuide() { guideOpen = true; guideStep = -1; renderSheet() }
-function setGuideStep(i) { guideStep = i; renderSheet() }
+function openGuide() { guideOpen = true; guideStep = 0; renderSheet() }
+function setGuideStep(i) { guideStep = Math.max(0, Math.min(2, Number(i) || 0)); renderSheet() }
+function nextGuide() {
+  if (guideStep < 2) { guideStep += 1; renderSheet() }
+  else closeGuide(true)
+}
 function closeGuide(toWelcome = false) {
   guideOpen = false
   api('/api/guide-seen', {}).catch(() => {})
-  view.guideSeen = true
+  if (view) view.guideSeen = true
   renderSheet()
   if (toWelcome) openGift('welcome')
 }
@@ -147,16 +152,15 @@ async function redeemGift() {
 function renderSheet() {
   let out = ''
   if (guideOpen) {
-    out = `<div class="guideMask"><div class="guideCard ${guideStep >= 0 ? 'manual' : ''}">
-      <div class="guideTop"><span class="guideTitle">15 秒看懂今晚怎么玩</span><button class="textBtn" onclick="closeGuide()">跳过</button></div>
-      <div class="guideStage">
-        <div class="gScene gs0" ${guideStep === 0 ? 'style="opacity:1"' : ''}><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><img class="gCup" src="/assets/icons/play-cup.svg"/><img class="gPet gpB" src="/assets/p9.png"/></div><div class="gHead">第 1 杯，已在套餐里啦</div><div class="gSub">点下方「到店礼」，去吧台直接领</div></div>
-        <div class="gScene gs1" ${guideStep === 1 ? 'style="opacity:1"' : ''}><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><div class="gCode">${esc(view?.me?.code || '8739')} ⇄ 同频码</div><img class="gPet gpB" src="/assets/p5.png"/></div><div class="gHead">去聊真人，问 TA 要同频码</div><div class="gSub">点格子选人，输对 4 位码盖章解锁</div></div>
-        <div class="gScene gs2" ${guideStep === 2 ? 'style="opacity:1"' : ''}><div class="gArt"><div class="gMiniGrid"><div>✓</div><div>✓</div><div>✓</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="gLine"></div></div></div><div class="gHead">连成一线，再请喝第 2 杯！</div><div class="gSub">9 格全满再得 Plus 双人同行券</div></div>
-      </div>
-      <div class="guideDots">${[0, 1, 2].map(i => `<button class="gDot gd${i} ${guideStep === i ? 'on' : ''}" onclick="setGuideStep(${i})"></button>`).join('')}</div>
-      <div class="guideBar"><div class="guideFill"></div></div>
-      <button class="cta" onclick="closeGuide(true)">知道了，先领第 1 杯 →</button></div></div>`
+    const scene = guideStep === 0
+      ? `<div class="gScene"><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><img class="gCup" src="/assets/icons/play-cup.svg"/><img class="gPet gpB" src="/assets/p9.png"/></div><div class="gHead">第一杯已含在套餐里</div><div class="gSub">向吧台出示到店礼即可领取</div></div>`
+      : guideStep === 1
+      ? `<div class="gScene"><div class="gArt"><img class="gPet gpA" src="/assets/p4.png"/><div class="gCode">${esc(view?.me?.code || '')}</div><img class="gPet gpB" src="/assets/p5.png"/></div><div class="gHead">换同频码，点亮九宫格</div><div class="gSub">找到符合题目的朋友，输入 TA 的 4 位同频码</div></div>`
+      : `<div class="gScene"><div class="gArt"><div class="gMiniGrid"><div>✓</div><div>✓</div><div>✓</div><div></div><div></div><div></div><div></div><div></div><div></div><div class="gLine"></div></div></div><div class="gHead">连线赢第二杯</div><div class="gSub">任意连成一线得第二杯饮品，九格全满得双人同行券</div></div>`
+    out = `<div class="guideMask" onclick="if(event.target===this){closeGuide()}"><div class="guideCard">
+      <div class="guideStage">${scene}</div>
+      <div class="guideDots">${[0, 1, 2].map(i => `<button class="gDot ${guideStep === i ? 'on' : ''}" aria-label="指南第 ${i + 1} 页" onclick="setGuideStep(${i})"></button>`).join('')}</div>
+      <button class="cta guideCta" onclick="nextGuide()">${guideStep < 2 ? '下一页' : '去领第一杯'}</button></div></div>`
   } else if (sheet === 'cell') {
     const cell = view.board[cellIndex]
     const q = cellQuery.trim()

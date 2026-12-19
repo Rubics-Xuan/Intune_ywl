@@ -73,11 +73,19 @@ function buildDeps(auth) {
 
 exports.main = async (event, context) => {
   const auth = cloud.getWXContext()
-  try {
-    if (event.httpMethod === 'POST' && event.headers && event.body) {
-      const res = await handle({ action: 'payNotify', headers: event.headers, rawBody: event.body }, auth, cloud.database(), buildDeps(auth))
+  if (event.httpMethod === 'POST' && event.headers && event.body) {
+    try {
+      let eventType = ''
+      try { eventType = JSON.parse(event.body).event_type || '' } catch {}
+      const isRefund = event.action === 'refundNotify' || eventType.startsWith('REFUND.') || /refund/i.test(String(event.path || ''))
+      const action = isRefund ? 'refundNotify' : 'payNotify'
+      const res = await handle({ action, headers: event.headers, rawBody: event.body }, auth, cloud.database(), buildDeps(auth))
       return { statusCode: res.ok ? 200 : 400, body: JSON.stringify(res.ok ? { code: 'SUCCESS' } : { code: 'FAIL', message: res.error }) }
+    } catch {
+      return { statusCode: 400, body: JSON.stringify({ code: 'FAIL', message: 'SERVER' }) }
     }
+  }
+  try {
     return await handle(event, auth, cloud.database(), buildDeps(auth))
   } catch (err) {
     return { ok: false, error: err.message?.startsWith('PAY_CONFIG') ? 'PAY_CONFIG' : 'SERVER' }
