@@ -5,8 +5,22 @@ const commit=require('../../data/render')
 const store=require('../../data/store')
 const circle=require('../../data/circle')
 const booking=require('../../data/booking')
+function progress(s){
+  const q=s.quizProfile||{},y=s.yearProfile||{},b=s.bingoProfile||{}
+  const checks=[
+    [!!(s.registered&&s.name?.trim()),'建立名片，认识同频的人'],
+    [!!s.avatar,'传张照片，名片更生动'],
+    [!!s.bio?.trim(),'写句介绍，更好开聊'],
+    [!!(y.topics?.length||q.interests?.length||q.tags?.length||s.interest),'补充兴趣，推荐更准',15],
+    [!!(y.industry||b.school||b.home||s.roles[0]),'补充职业或学校',10],
+    [!!(q.done&&q.intent&&q.energy&&q.pace),'补全相处偏好，遇见同频',15]
+  ]
+  let percent=0,hint=''
+  for(const [ok,tip,score=20] of checks){if(ok)percent+=score;else if(!hint)hint=tip}
+  return {percent,hint:hint||'资料已完善'}
+}
 Page({
-  data:{persona:0,sheet:'',inviteIndex:0,invitation:openings.moments[0],threadId:'',palettes:store.palettes},
+  data:{persona:0,sheet:'',inviteIndex:0,invitation:openings.moments[0],threadId:'',palettes:store.palettes,completeness:{percent:0,hint:''}},
   onShow(){
     const s=store.snapshot()
     if(s.focusBenefit){
@@ -15,17 +29,15 @@ Page({
       store.save(s)
       this.setData({sheet:'vip',benefit:null,threadId:''})
     }
-    this.refresh()
+    this.refresh(s)
   },
-  refresh(){
-    const s=store.snapshot(),source=store.person(s.memorySource,s)
-    const programs=store.events(s).filter(e=>s.applications[e.id]).map(e=>({...e,status:store.admission(s,e),
-      onFloor:e.onsite&&launch.active(e)&&s.applications[e.id]==='arrived'&&!s.floor?.[e.id]?.ended,
-      canPay:launch.isLaunch(e)&&launch.active(e)&&!s.recaps?.[e.id]&&!s.timeChanges?.[e.id]?.pending&&
-        booking.needsTicket(s,e)&&circle.access(s,e)==='preview',
-      showPass:launch.isLaunch(e)&&launch.active(e)&&s.applications[e.id]==='approved'&&
-        !s.timeChanges?.[e.id]?.pending&&!!booking.receipt(s,e.id)
-    })).sort((a,b)=>Number(b.showPass)-Number(a.showPass)||Number(b.id===s.currentEvent)-Number(a.id===s.currentEvent))
+  refresh(s=store.snapshot()){
+    const programs=store.events(s).filter(e=>s.applications[e.id]).map(e=>{
+      const live=launch.isLaunch(e)&&launch.active(e)&&!s.timeChanges?.[e.id]?.pending,at=s.applications[e.id]
+      return {...e,status:store.admission(s,e),onFloor:e.onsite&&launch.active(e)&&at==='arrived'&&!s.floor?.[e.id]?.ended,
+        canPay:live&&!s.recaps?.[e.id]&&booking.needsTicket(s,e)&&circle.access(s,e)==='preview',
+        showPass:live&&at==='approved'&&!!booking.receipt(s,e.id)}
+    }).sort((a,b)=>Number(b.showPass)-Number(a.showPass)||Number(b.id===s.currentEvent)-Number(a.id===s.currentEvent))
     const orders=s.orders.map(o=>({...o,date:new Date(o.created).toLocaleDateString(),label:o.status==='cancelled'?'已取消':o.status==='refunded'?'已退款':'已完成'}))
     const pending=store.event(s.pendingEvent)
     const nextEvent=launch.isLaunch(pending)&&(!launch.active(pending)||!s.yearDrafts?.[pending.id])?null:pending
@@ -44,11 +56,12 @@ Page({
     }
     const fastEntry=programs.find(p=>p.showPass && p.id===activeSite)||programs.find(p=>p.showPass)
     const homeSite=shops.find(shop=>shop.id===s.vip?.eventId)||null
+    const mode=store.mode()
     commit(this,{fastEntry:fastEntry||null,homeSite,relay:relay||null,sessions,preview:preview||null,showPhoto:!!s.eventPhotos?.[preview?.id],
-      vip:s.vip||null,origin:store.event(s.vip?.eventId)?.title||'',shops,pairs,topics:s.yearProfile?.topics||[],
-      orders,nextEvent:nextEvent||null,pending:!!nextEvent,publicLine:s.bio||s.roles.join(' · '),inviteCode:booking.internalCode,expires:s.pro?new Date(s.proUntil).toLocaleDateString():'',theme:store.theme(s),name:s.name,initial:s.name.slice(0,1),bio:s.bio,city:s.city,avatar:s.avatar||'',registered:s.registered,openingCard:!!s.openingCard,roles:s.roles,
-      persona:s.persona,petName:store.personas[s.persona][0],personas:store.personas,palette:s.palette||'白瓷',interest:s.interest||'',
-      rehearsal:store.inRehearsal(),trial:store.mode()==='trial',sample:store.mode()!=='empty',memory:s.photoPreference,source:source?.name||'',notes:s.notes,identity:s.identity||{},
+      vip:s.vip||null,shops,pairs,topics:s.yearProfile?.topics||[],completeness:progress(s),
+      orders,nextEvent:nextEvent||null,pending:!!nextEvent,publicLine:s.bio||s.roles.join(' · '),inviteCode:booking.internalCode,expires:s.pro?new Date(s.proUntil).toLocaleDateString():'',theme:store.theme(s),name:s.name,bio:s.bio,city:s.city,avatar:s.avatar||'',registered:s.registered,openingCard:!!s.openingCard,roles:s.roles,
+      persona:s.persona,petName:store.personas[s.persona][0],personas:store.personas,palette:s.palette||'白瓷',
+      rehearsal:store.inRehearsal(),trial:mode==='trial',sample:mode!=='empty',memory:s.photoPreference,notes:s.notes,identity:s.identity||{},
       proofs:s.proofs,pro:s.pro,applications:programs,dates:store.upcomingDates(s)})
   },
   open(e){this.setData({sheet:e.currentTarget.dataset.sheet})},
@@ -97,7 +110,7 @@ Page({
   previewRegistration(){this.close();wx.navigateTo({url:'/pages/register/index?preview=1'})},
   resumeDevice(){
     if(!store.inRehearsal())return
-    wx.showModal({title:'打开本机记录？',content:'将退出本次新用户体验。临时名片、聊天和报名不会保存。',confirmText:'打开',success:r=>{
+    wx.showModal({title:'回到本机记录？',content:'将退出当前体验，临时名片、聊天和报名不会保存。',confirmText:'打开',success:r=>{
       if(!r.confirm)return
       this.close()
       store.setRehearsal(false)
@@ -152,5 +165,5 @@ Page({
     wx.navigateTo({url,fail:()=>{store.endTrial();this.refresh()}})
   },
   mode(){wx.showActionSheet({itemList:['示例内容','空数据'],success:r=>{store.setMode(r.tapIndex===0?'sample':'empty');this.refresh();this.close()}})},
-  replay(){wx.showModal({title:'再看一轮示例名片？',content:'保留已有聊天和报名。',success:r=>{if(!r.confirm)return;const s=store.snapshot();s.seen=[];s.plazaSkipped=[];store.save(s);this.close();this.world()}})}
+  replay(){wx.showModal({title:'重看一轮名片？',content:'已有聊天和报名都会保留。',success:r=>{if(!r.confirm)return;const s=store.snapshot();s.seen=[];s.plazaSkipped=[];store.save(s);this.close();this.world()}})}
 })

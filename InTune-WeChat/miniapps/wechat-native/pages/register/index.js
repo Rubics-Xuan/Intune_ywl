@@ -191,7 +191,7 @@ Page({
     const savedScene=returning?moments.findIndex(m=>m.lines.join('')===s.bio):-1
     this.setData({
       returning,friendEntry,deck,showDeck:!event && !!(first || friendEntry),poster:invitation(first,s), firstState:first?store.admission(s,first):'', first:first||null, cities:store.cities, canResumeDraft:!!((welcome||friendEntry) && draft),
-      canChooseAvatar:!!wx.canIUse?.('button.open-type.chooseAvatar'),rootEntry:this.root, preview:this.preview, theme:store.theme(s), event, edit, invited:!this.preview && (!!s.invited || !!s.eventInvites?.[event?.id]),
+      canChooseAvatar:!!wx.canIUse?.('button.open-type.chooseAvatar'),rootEntry:this.root, preview:this.preview, localDemo:!cloudLive.enabled(), theme:store.theme(s), event, edit, invited:!this.preview && (!!s.invited || !!s.eventInvites?.[event?.id]),
       inviteError:q.invite&&!embedded?'这张邀请卡未能识别，可重新输入。':'', inviteOpen:!!q.invite&&!embedded,
       canKeepOpening:edit && !!(s.bio || s.roles.length),
       nick:edit?s.name:draft?.nick ?? (draft?s.name:''), bio:edit?s.bio:draft?.bio ?? (draft?s.bio:''),

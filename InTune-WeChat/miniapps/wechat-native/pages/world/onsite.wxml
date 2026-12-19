@@ -37,7 +37,7 @@
     <view class="bar bingoFoot">
       <view class="giftPills">
         <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftPill {{item.locked?'isLocked':item.used?'isUsed':'isReady'}}">
-          {{item.used?(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯':'同行券')+' ✓':item.locked?(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯 🔒':'同行券 🔒'):(item.kind==='welcome'?'到店礼':item.kind==='bingo'?'第二杯':'同行券')+' ›'}}
+          {{item.used?(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包':'茶礼'):(item.kind==='bingo'?'第二杯':'同行券'))+' ✓':item.locked?(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包 🔒':'茶礼 🔒'):(item.kind==='bingo'?'第二杯 🔒':'同行券 🔒')):(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包':'茶礼'):(item.kind==='bingo'?'第二杯':'同行券'))+' ›'}}
         </button>
       </view>
     </view>
@@ -78,8 +78,8 @@
             <image class="gCup" src="/assets/icons/play-cup.svg" mode="aspectFit"/>
             <image class="gPet gpB" src="/assets/p9.png" mode="aspectFit"/>
           </view>
-          <view class="gHead">第一杯已含在套餐里</view>
-          <view class="gSub">向吧台出示「到店礼」即可领取</view>
+          <view class="gHead">{{night.id==='tea26'?'当季茶点已含在套餐里':'第一杯已含在套餐里'}}</view>
+          <view class="gSub">{{night.id==='tea26'?'向茶席出示「到店礼」即可领取':'向吧台出示「到店礼」即可领取'}}</view>
         </view>
         <view wx:elif="{{guideStep===1}}" class="gScene">
           <view class="gArt">
@@ -94,14 +94,14 @@
           <view class="gArt">
             <view class="gMiniGrid"><view>✓</view><view>✓</view><view>✓</view><view/><view/><view/><view/><view/><view/><view class="gLine"/></view>
           </view>
-          <view class="gHead">连线赢第二杯</view>
-          <view class="gSub">任意连成一线得第二杯饮品，九格全满得双人同行券</view>
+          <view class="gHead">{{night.id==='tea26'?'连线领茶包':'连线赢第二杯'}}</view>
+          <view class="gSub">{{night.id==='tea26'?'任意连成一线得随行茶包，九格全满得 Plus 茶礼':'任意连成一线得第二杯饮品，九格全满得双人同行券'}}</view>
         </view>
       </view>
       <view class="guideDots">
         <button wx:for="{{[0,1,2]}}" wx:key="*this" data-step="{{index}}" bindtap="setGuideStep" class="gDot {{guideStep===index?'on':''}}"/>
       </view>
-      <button class="primary wide guideCta" bindtap="nextGuide">{{guideStep<2?'下一页':'去领第一杯'}}</button>
+      <button class="primary wide guideCta" bindtap="nextGuide">{{guideStep<2?'下一页':night.id==='tea26'?'去领茶点':'去领第一杯'}}</button>
     </view>
   </view>
 </view>

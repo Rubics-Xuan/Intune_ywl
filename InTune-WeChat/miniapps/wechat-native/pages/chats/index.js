@@ -3,7 +3,6 @@ const commit=require('../../data/render')
 const regions=require('../../data/places')
 const circle=require('../../data/circle')
 const navigation=require('../../data/navigation')
-const {shops}=require('../../data/venue')
 Page({
   data:{persona:0,tab:'inbox',search:'',rows:[],swiped:'',side:'',ready:false,undoId:'',card:null},
   onShow(){
@@ -38,20 +37,20 @@ Page({
     const visible=Object.entries(s.threads).map(([id,t])=>{
       const p=store.person(id,s)
       if(!p || s.blocked?.[id])return null
+      const event=t.eventId?store.event(t.eventId,s):null,draft=store.draft(id)
       if(t.eventId){
-        const event=store.event(t.eventId,s),draft=store.draft(id)
         if(!event)return null
         matches.push({id,updated:t.updated,name:p.name,face:p.face,job:p.job,story:p.story,
           place:event.title,photo:event.photo,date:event.date,pass:s.applications[event.id]==='arrived'?(event.onsite&&event.end>Date.now()&&!s.floor?.[event.id]?.ended?'回到现场':'票根'):s.timeChanges?.[event.id]?.pending?'确认改期':circle.access(s,event)==='full'?'入场码':'活动详情',
-          event:event.id,duo:shops.find(p=>p.id===event.id)?.duo,
+          event:event.id,
           tags:p.tags.join(' · '),draft:!!draft&&draft!==t.opener,
           opener:draft||(!t.messages.length?t.opener:'')})
       }
       if(s.hidden[id]===t.updated)return null
       const last=t.messages[t.messages.length-1]
       const d=new Date(t.updated)
-      return {id,event:t.eventId?store.event(t.eventId)?.short:'',name:p.name,face:p.face,pinned:!!s.pins[id],updated:t.updated,time:d.toTimeString().slice(0,5),
-        preview:store.draft(id)?'［草稿］'+store.draft(id):t.date==='confirmed' && t.messages.length===(t.confirmedAtMessage??t.trips?.[t.trips.length-1]?.after)?'约好了 · '+t.when+' · '+t.where:last?last.text:t.eventId?'已互选，打个招呼吧':t.context?'同场 · '+t.context.title:p.quote}
+      return {id,event:event?.short||'',name:p.name,face:p.face,pinned:!!s.pins[id],updated:t.updated,time:d.toTimeString().slice(0,5),
+        preview:draft?'［草稿］'+draft:t.date==='confirmed' && t.messages.length===(t.confirmedAtMessage??t.trips?.[t.trips.length-1]?.after)?'约好了 · '+t.when+' · '+t.where:last?last.text:t.eventId?'已互选，打个招呼吧':t.context?'同场 · '+t.context.title:p.quote}
     }).filter(Boolean)
     matches.sort((a,b)=>Number(b.id===this.focus)-Number(a.id===this.focus)||b.updated-a.updated)
     // Group by the most recent match in each session so every portrait sits
@@ -72,7 +71,7 @@ Page({
     const candidate=candidates.find(p=>p.tags.includes(interest))||candidates[0]||null
     commit(this,{...changes,...result,matches,season:!!s.yearProfile?.reviewed,ready:!!candidate,theme:store.theme(s),threadCount:visible.length,
       canRevisit:available.length>0,candidate,persona:s.persona,
-      reason:candidate && (interest&&candidate.tags.includes(interest)?'你们都喜欢'+interest+'。':'TA 喜欢'+candidate.tags[0]+'，也许你会想认识。')})
+      reason:candidate && (interest&&candidate.tags.includes(interest)?'你们都喜欢'+interest+'。':'TA 喜欢'+candidate.tags[0]+'，也许会聊得来。')})
   },
   filtered(text){
     const query=text.trim().toLowerCase()
@@ -108,7 +107,7 @@ Page({
         this.render(state,{threadId:p.id,swiped:'',tab:'inbox',card:null,search:''})
       }else{
         this.render(state,{card:null})
-        wx.showToast?.({title:'互相愿意后再聊天',icon:'none'})
+        wx.showToast?.({title:'互选后即可开聊',icon:'none'})
       }
     })
   },

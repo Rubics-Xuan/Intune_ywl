@@ -13,7 +13,7 @@
 .lookup input{height:42px;font-size:15px;background:transparent}
 .lens{position:relative;width:11px;height:11px;border:1.5px solid var(--muted);border-radius:50%}
 .lens::after{content:"";position:absolute;top:11px;left:9px;width:6px;height:1.5px;transform:rotate(45deg);background:var(--muted)}
-.inbox .empty{padding:10vh 12px 16px;text-align:center}
+.inbox .empty{padding:10vh 12px 16px}
 .inbox .empty button{margin:10px auto}
 
 .nextMeet{display:block;position:relative;width:100%;height:clamp(130px,22vh,190px);margin:0 0 14px;overflow:hidden;border-radius:18px;color:#fff;background:var(--accent);text-align:left}
@@ -36,7 +36,7 @@
 .matchCard .primary{background:var(--ink)}
 .matchCard .soft{background:var(--wash);color:var(--match);font-size:14px}
 .matchCard .actions{margin-bottom:0}
-.matchCard .actions button{border-radius:14px;min-height:44px}
+.matchCard .actions button{border-radius:14px}
 .matchPhoto{width:58px;height:58px;flex:none;border-radius:50%}
 .pairEvent+.personRow .matchPhoto{margin-top:-26px;box-shadow:0 0 0 3px #fff}
 .friendLine{font-size:14px;line-height:1.55;margin:12px 0;color:#4a4642;display:-webkit-box;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2}

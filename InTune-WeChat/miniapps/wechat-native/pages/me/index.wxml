@@ -10,6 +10,10 @@
       <button class="act" bindtap="register"><image class="toolIcon" src="/assets/icons/edit.svg"/>{{registered?'编辑名片':openingCard?'续写名片':'建立名片'}}</button>
     </view>
     <view wx:if="{{registered && bio}}" class="profileQuote">{{bio}}</view>
+    <button class="complete" bindtap="register" aria-label="资料完整度 {{completeness.percent}}%，{{completeness.hint}}">
+      <view class="bar"><text>资料完整度 {{completeness.percent}}%</text><text class="completeHint">{{completeness.hint}}</text></view>
+      <view class="track"><view class="fill" style="width:{{completeness.percent}}%"/></view>
+    </button>
   </view>
   <view class="section"><text class="section-title">我的行程</text></view>
   <block wx:if="{{!dates.length&&!applications.length}}">
@@ -33,7 +37,6 @@
     <image class="avatar" mode="aspectFill" src="{{item.face}}"/><view class="grow"><view class="sub">{{item.when}} · {{item.where}}</view>和{{item.name}}见面</view><image class="chev" src="/assets/icons/next.svg"/>
   </button>
   <view wx:if="{{vip}}" class="vip">
-    <view class="vipArt" aria-hidden="true"/>
     <view class="bar"><text class="brand">InTune</text><text class="num">VIP　{{vip.number}}</text></view>
     <view class="row">
       <button class="grow cardLeft" bindtap="wallet" aria-label="会员权益">
@@ -52,21 +55,23 @@
 <native-sheet open="{{!!sheet}}" bindclose="close">
 <block wx:if="{{sheet==='settings'}}">
   <view class="walletTitle">设置</view>
-  <button wx:if="{{registered}}" class="row menuItem" bindtap="dateCard"><text class="grow">见面偏好</text><image class="chev" src="/assets/icons/next.svg"/></button>
-  <button wx:if="{{registered}}" class="row menuItem" bindtap="card"><text class="grow">身份认证</text><image class="chev" src="/assets/icons/next.svg"/></button>
-  <button class="row menuItem" data-sheet="palette" bindtap="open"><text class="grow">外观配色</text><text class="sub">{{palette}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
+  <block wx:if="{{registered}}">
+    <button class="row menuItem" bindtap="dateCard"><text class="grow">见面偏好</text><image class="chev" src="/assets/icons/next.svg"/></button>
+    <button class="row menuItem" bindtap="card"><text class="grow">身份认证</text><image class="chev" src="/assets/icons/next.svg"/></button>
+  </block>
+  <button class="row menuItem" data-sheet="palette" bindtap="open"><text class="grow">外观</text><text class="sub">{{palette}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
   <button class="row menuItem" data-sheet="personas" bindtap="open"><text class="grow">助手形象</text><text class="sub">{{petName}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
   <button class="row menuItem" bindtap="memory"><text class="grow">助手记忆</text><text class="sub">{{notes.length?notes.length+' 条':''}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
-  <button class="row menuItem" data-sheet="test" bindtap="open"><text class="grow">{{trial?'退出新用户体验':'内测体验'}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
+  <button class="row menuItem" data-sheet="test" bindtap="open"><text class="grow">{{trial?'退出体验':'新手上路'}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
 </block>
 <block wx:elif="{{sheet==='code'}}">
   <perk-pass benefit="{{benefit}}" bindback="wallet"/>
 </block>
 <block wx:elif="{{sheet==='vip'}}">
-  <view class="walletTitle">{{vip?'会员权益 · 合作门店':'双人同行权益'}}</view>
+  <view class="walletTitle">{{vip?'会员礼遇':'同行礼遇'}}</view>
   <button wx:if="{{!vip && fastEntry}}" class="bar readyPass" data-id="{{fastEntry.id}}" bindtap="ticket">
     <view class="grow">首次签到后解锁<view class="sub">{{fastEntry.title}}</view></view>
-    <text>出示入场码</text><image class="chev" src="/assets/icons/next.svg"/>
+    <text>入场码</text><image class="chev" src="/assets/icons/next.svg"/>
   </button>
   <view wx:elif="{{!vip}}" class="sub">首次活动签到后，自动成为同频会员。</view>
   <button wx:for="{{pairs}}" wx:key="index" class="cell" data-index="{{index}}" bindtap="showCode"><view class="grow">和 {{item.name}} · {{item.where}}</view><text class="access">同行码</text></button>
@@ -80,7 +85,7 @@
       <button wx:if="{{vip}}" class="access {{item.used?'used':''}}" bindtap="showCode" data-site="{{item.id}}">{{item.used?'已使用':'单人码'}}</button>
     </view>
   </view>
-  <view class="walletHint">内测权益 · 在聊天里确认同行后可出示同行码</view>
+  <view class="walletHint">约好见面后，可在聊天里一起解锁同行码</view>
 </block>
 <block wx:elif="{{sheet==='public'}}">
   <view class="h2">同场人眼中的我</view>
@@ -96,12 +101,12 @@
     <text class="tag" wx:for="{{topics}}" wx:key="*this">{{item}}</text>
   </view>
   <view class="cell" wx:if="{{preview && avatar}}"><text>向本场成员显示真人照</text><switch checked="{{showPhoto}}" bindchange="photo" color="#ac502e"/></view>
-  <view class="quietline">{{showPhoto?'仅本场确认参加的人可见。':'互选后，对方才能看到你的照片。'}}</view>
+  <view class="quietline">{{showPhoto?'仅本场确认参加的人可见。':'互选后对方可见。'}}</view>
   <button class="act wide" bindtap="card">身份认证</button>
 </block>
-<block wx:elif="{{sheet==='proof'}}"><view class="h2">身份认证</view><view class="group"><text class="sub">别人看到的名片</text><view>{{registered?name:'你的昵称'}}</view><text class="sub">{{identity.visible?identity.label+'已核验':'暂无认证标识'}}</text></view><view class="cell">真人核验 <text class="sub">{{proofs.selfie||'未提交'}}</text></view><view class="cell">{{identity.label||proofs.kind||'学生或工作身份'}} <text class="sub">{{proofs.status||'未提交'}}</text></view><view wx:if="{{identity.label}}" class="cell">{{identity.visible?'在名片上展示':'仅自己可见'}}<switch checked="{{identity.visible}}" bindchange="visibility" color="#355d48"/></view><view class="quietline">凭证仅供审核。审核通过后默认仅自己可见。</view><button class="act wide" bindtap="proofMaterials">{{registered?'更新核验材料':'建立名片'}}</button><button wx:if="{{sample && proofs.status==='待审核'}}" class="primary wide" bindtap="proof">模拟审核通过</button></block>
+<block wx:elif="{{sheet==='proof'}}"><view class="h2">身份认证</view><view class="group"><text class="sub">名片展示</text><view>{{registered?name:'你的昵称'}}</view><text class="sub">{{identity.visible?identity.label+'已核验':'未展示认证'}}</text></view><view class="cell">真人核验 <text class="sub">{{proofs.selfie||'未提交'}}</text></view><view class="cell">{{identity.label||proofs.kind||'学生或工作身份'}} <text class="sub">{{proofs.status||'未提交'}}</text></view><view wx:if="{{identity.label}}" class="cell">{{identity.visible?'在名片上展示':'仅自己可见'}}<switch checked="{{identity.visible}}" bindchange="visibility" color="#355d48"/></view><view class="quietline">材料仅用于核验，通过后默认仅自己可见。</view><button class="act wide" bindtap="proofMaterials">{{registered?'更新材料':'建立名片'}}</button><button wx:if="{{sample && proofs.status==='待审核'}}" class="primary wide" bindtap="proof">预览通过状态</button></block>
 <block wx:elif="{{sheet==='personas'}}"><view class="h2">我的 incho</view><view class="personaGrid"><view wx:for="{{personas}}" wx:key="index" class="option {{persona===index?'selected':''}}" data-index="{{index}}" bindtap="pet"><image class="{{persona===index?'pose'+index:''}}" src="/assets/{{persona===index?'tap':'p'}}{{index}}.png"/><text>{{item[0]}}</text></view></view></block>
-<block wx:elif="{{sheet==='palette'}}"><view class="h2">外观配色</view><view class="cell" wx:for="{{palettes}}" wx:key="*this" data-value="{{item}}" bindtap="appearance">{{item}} {{item===palette?'✓':''}}</view></block>
+<block wx:elif="{{sheet==='palette'}}"><view class="h2">外观</view><view class="cell" wx:for="{{palettes}}" wx:key="*this" data-value="{{item}}" bindtap="appearance">{{item}} {{item===palette?'✓':''}}</view></block>
 
 <block wx:elif="{{sheet==='invite'}}">
   <view class="h2">想和朋友一起做什么？</view>
@@ -111,20 +116,21 @@
     <view class="shareWords"><view>{{invitation.lines[0]}}</view><view>{{invitation.lines[1]}}</view></view>
   </button>
   <button class="primary wide" open-type="share">发给朋友<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
-  <button class="copyWord" bindtap="copyInvite">复制内测口令 · {{inviteCode}}</button>
+  <button class="copyWord" bindtap="copyInvite">复制口令 · {{inviteCode}}</button>
 </block>
-<block wx:elif="{{sheet==='billing'}}"><view class="h2">{{pro?'incho Pro':'免费版'}}</view><view class="quietline">{{pro?'每天最多 12 张名片 · 每期 20 万 token':'每天 5 张名片 · 首次约时间免费'}}</view><view wx:if="{{pro}}" class="sub">有效至 {{expires}}</view>
-<view wx:for="{{orders}}" wx:key="index" class="cell"><view>{{item.title}}{{item.depositFen?' · 定金':''}}<view class="sub">{{item.date}} · {{item.method}} · {{item.label}}</view></view><view>¥{{item.total}}<view class="sub">模拟实付 ¥0</view></view></view></block>
+<block wx:elif="{{sheet==='billing'}}"><view class="h2">{{pro?'incho Pro':'免费版'}}</view><view class="quietline">{{pro?'每日 12 张名片 · 不限次协调见面':'每日 5 张名片 · 首次约见面免费'}}</view><view wx:if="{{pro}}" class="sub">有效至 {{expires}}</view>
+<view wx:for="{{orders}}" wx:key="index" class="cell"><view>{{item.title}}{{item.depositFen?' · 定金':''}}<view class="sub">{{item.date}} · {{item.method}} · {{item.label}}</view></view><view>¥{{item.total}}<view class="sub">实付 ¥0</view></view></view></block>
 <view wx:else class="testMenu">
-  <view class="h2">内测体验</view>
-  <button class="primary wide" bindtap="trial" data-scene="season">{{trial?'回到原来的名片':'从选场开始体验'}}</button>
-  <button wx:if="{{rehearsal && !trial}}" class="act" data-stage="unpaid" bindtap="previewRoom">预览待付款同场页</button>
-  <button wx:if="{{rehearsal && !trial}}" class="act" bindtap="previewRoom">预览已购票同场页</button>
-  <button wx:if="{{!trial}}" class="act" bindtap="trial">以新用户打开活动邀请</button>
-  <button wx:if="{{!trial}}" class="act" data-scene="film" bindtap="trial">以新用户收到摄影邀请</button>
-  <button wx:if="{{!trial}}" class="act" bindtap="mode">数据模式 · {{sample?'示例内容':'空数据'}} ›</button>
-  <button wx:if="{{sample}}" class="act" bindtap="replay">再看一轮名片</button>
-  <button class="act" bindtap="previewRegistration">重走首次注册</button>
-  <button wx:if="{{rehearsal && !trial}}" class="act" bindtap="resumeDevice">打开本机记录</button>
+  <view class="h2">体验指南</view>
+  <button class="primary wide" bindtap="trial" data-scene="season">{{trial?'回到我的名片':'从首页开始'}}</button>
+  <block wx:if="{{!trial}}">
+    <block wx:if="{{rehearsal}}"><button class="act" data-stage="unpaid" bindtap="previewRoom">预览待付款</button><button class="act" bindtap="previewRoom">预览已购票</button></block>
+    <button class="act" bindtap="trial">打开活动邀请</button>
+    <button class="act" data-scene="film" bindtap="trial">打开摄影邀请</button>
+    <button class="act" bindtap="mode">内容 · {{sample?'示例':'空白'}} ›</button>
+  </block>
+  <button wx:if="{{sample}}" class="act" bindtap="replay">重看名片</button>
+  <button class="act" bindtap="previewRegistration">预览注册</button>
+  <button wx:if="{{rehearsal && !trial}}" class="act" bindtap="resumeDevice">回本机记录</button>
 </view></native-sheet>
 <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/><incho-edge wx:if="{{!threadId}}" id="agent" persona="{{persona}}" bindupdate="refresh" bindtalk="openThread"/></view>

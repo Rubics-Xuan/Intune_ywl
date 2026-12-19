@@ -12,7 +12,7 @@
       <view class="edition"><text>{{seasonal?(friend?'朋友的邀请 · ':'')+(event.onsite?event.short+' · '+event.capacity+' 人局':event.area):('InTune · '+(event.inviteOnly?'邀请专场':event.city))}}</text></view>
       <view class="artTitle">{{event.title}}</view>
     </view>
-    <view wx:if="{{seasonal&&status==='arrived'}}" class="stamp">{{event.onsite?'已下班':'已签到'}}</view>
+    <view wx:if="{{seasonal&&status==='arrived'}}" class="stamp">{{event.id==='tea26'?'已散场':event.onsite?'已下班':'已签到'}}</view>
   </view>
   <block wx:if="{{!recap}}">
   <view class="paperTicket">
@@ -181,7 +181,7 @@
     <button wx:elif="{{seasonal&&status==='arrived'&&!present}}" class="primary grow" bindtap="vip">查看会员权益</button>
     <button wx:elif="{{seasonal&&status==='arrived'}}" class="primary grow" bindtap="pool">回到同场</button>
     <button wx:elif="{{seasonal&&status==='approved'}}" class="primary grow" bindtap="pool">看看同场<image class="chev" src="/assets/icons/next.svg"/></button>
-    <button wx:elif="{{seasonal&&status==='pending'}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'审核通过，去付款 ¥'+price.total:'模拟主理人通过'}}</button>
+    <button wx:elif="{{seasonal&&status==='pending'&&localDemo}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'审核通过，去付款 ¥'+price.total:'审核通过'}}</button>
     <button wx:elif="{{seasonal&&status==='waiting'}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{event.onsite}}">{{event.onsite?'模拟递补，去付款':'模拟递补成功'}}</button>
     <button wx:elif="{{recap}}" class="primary grow" bindtap="world">发现下一场</button>
     <button wx:elif="{{status==='arrived'}}" class="primary grow" bindtap="finish">模拟散场 · 收下回忆</button>

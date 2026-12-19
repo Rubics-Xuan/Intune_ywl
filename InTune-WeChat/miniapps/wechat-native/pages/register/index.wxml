@@ -215,7 +215,7 @@
             <button class="primary wide yearJoin" bindtap="firstAction">{{first.onsite&&!poster.status?'进入':poster.action}}</button>
             <view wx:if="{{first.onsite}}" class="landingLinks bar">
               <button bindtap="firstSheet">活动详情</button>
-              <button bindtap="quickFloor">现场预览</button>
+              <button wx:if="{{localDemo}}" bindtap="quickFloor">现场预览</button>
             </view>
           </view>
           <view wx:else class="invitation {{index===cardIndex?'front':''}} {{item.event?'':'pastime'}}">

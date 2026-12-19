@@ -106,6 +106,7 @@ Page({
     if(seasonal){
       const eligible=event.onsite&&closed?'':circle.access(s,event)
       patch.present=!!eligible
+      patch.localDemo=!cloudLive.enabled()
       patch.canShowPass=!!(eligible==='full' && pass && status==='approved' && !closed)
       patch.reviewing=!closed&&['pending','revision','waiting'].includes(status)
       patch.detail=description(s,event,status,order,closed)
@@ -258,6 +259,7 @@ Page({
     this.showProgress(s)
   },
   simulate(e){
+    if(cloudLive.enabled())return
     const s=store.snapshot(),from=s.applications[this.id],to=e.currentTarget.dataset.to
     if(this.data.seasonal){
       const event=store.event(this.id,s)
