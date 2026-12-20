@@ -179,4 +179,18 @@ for (const dir of ['pages/me', 'pages/chats', 'components/chat', 'components/che
     assert.ok(!/\*/.test(css), dir + '/' + file + ' must not use the * selector')
   }
 }
-console.log('PASS me profile completeness, chats/matches render data, post-event opener, meetup confirmation, copy and WXSS guards')
+// Every <template is="..."> must pass explicit data; without it the view layer
+// receives an empty scope (e.g. 0NaN / empty quiz options on real devices).
+const walkWxml = dir => fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap(ent => {
+  const rel = path.join(dir, ent.name)
+  return ent.isDirectory() ? walkWxml(rel) : ent.name.endsWith('.wxml') ? [rel] : []
+})
+for (const rel of walkWxml('.')) {
+  const src = fs.readFileSync(path.join(root, rel), 'utf8')
+  for (const m of src.matchAll(/<template\s+is="[^"]+"[^>]*>/g)) {
+    assert.ok(/\bdata="\{\{[^}]+\}\}"/.test(m[0]), rel + ' template missing explicit data scope: ' + m[0])
+  }
+}
+const regWxml = fs.readFileSync(path.join(root, 'pages/register/index.wxml'), 'utf8')
+assert.match(regWxml, /<template is="scenarioQuiz" data="\{\{[^}]*quizStep[^}]*quizQ[^}]*\}\}"\/>/)
+console.log('PASS me profile completeness, chats/matches render data, post-event opener, meetup confirmation, copy, template scope and WXSS guards')

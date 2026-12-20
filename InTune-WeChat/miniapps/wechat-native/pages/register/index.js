@@ -2,7 +2,9 @@ const cloudSignup=require('../../data/cloudSignup')
 const cloudLive=require('../../data/cloudLive')
 const quiz=require('../../data/quiz')
 function quizState(ans,step=0,done=false){
-  return {quizAns:ans,quizStep:step,quizDone:done,quizQ:quiz.flow(ans)[step],
+  const q=quiz.flow(ans)[step]
+  const quizQ=q?.options?{...q,options:q.options.map(o=>({...o,on:ans[q.id]===o.v}))}:q
+  return {quizAns:ans,quizStep:step,quizDone:done,quizQ,
     quizInterests:quiz.interests.map(it=>({...it,on:(ans.interests||[]).includes(it.v)})),
     quizSubs:(ans.interests||[]).map(v=>{const it=quiz.interests.find(x=>x.v===v)
       return it?.sub?{parent:v,title:it.sub.title,opts:it.sub.opts.map(o=>({...o,on:ans['sub_'+v]===o.v}))}:null}).filter(Boolean),

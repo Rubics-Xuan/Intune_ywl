@@ -21,9 +21,9 @@
         <button class="primary wide quizGen" disabled="{{!quizReady}}" bindtap="finishQuiz">下一步</button>
       </block>
       <view wx:else class="quizOpts">
-        <button wx:for="{{quizQ.options}}" wx:key="v" data-qid="{{quizQ.id}}" data-val="{{item.v}}" bindtap="pickQuiz" class="quizOpt {{quizAns[quizQ.id]===item.v?'on':''}}">
+        <button wx:for="{{quizQ.options}}" wx:key="v" data-qid="{{quizQ.id}}" data-val="{{item.v}}" bindtap="pickQuiz" class="quizOpt {{item.on?'on':''}}">
           <view class="grow"><view class="quizOt">{{item.t}}</view><view wx:if="{{item.d}}" class="quizOd">{{item.d}}</view></view>
-          <text class="quizDot">{{quizAns[quizQ.id]===item.v?'✓':''}}</text>
+          <text class="quizDot">{{item.on?'✓':''}}</text>
         </button>
       </view>
       <button wx:if="{{quizStep>0}}" class="quizBack" bindtap="backQuiz">返回上一题</button>
@@ -72,7 +72,7 @@
       </view>
       <block wx:if="{{step===1}}">
         <block wx:if="{{paper&&!quizDone&&!manualBio}}">
-          <template is="scenarioQuiz"/>
+          <template is="scenarioQuiz" data="{{quizDone, quizStep, quizQ, quizInterests, quizSubs, quizReady, quizAns, quizTags, bio}}"/>
           <button class="skipQuiz" bindtap="skipQuizToManual">跳过</button>
         </block>
         <block wx:else>
