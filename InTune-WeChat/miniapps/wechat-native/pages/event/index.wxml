@@ -1,10 +1,4 @@
 <view wx:if="{{event}}" class="page eventPage {{theme}} {{event.onsite?'live':''}} {{applied?'hasTicket':''}} {{seasonal?'year':''}} {{seasonal?event.cover.tone:''}} {{pendingTicket||reviewing?'waiting':pass&&present&&status!=='arrived'?'issued':'poster'}}">
-  <view wx:if="{{event.onsite&&!closed&&(reviewing||present)}}" class="passRail">
-    <view wx:for="{{['审核','付款','入场']}}" wx:key="*this" class="railStep {{stage>=index?'lit':''}}">
-      <image wx:if="{{stage>index}}" src="/assets/icons/check.svg"/>
-      <text wx:else>{{index+1}}</text>{{item}}
-    </view>
-  </view>
   <view class="eventArt">
     <image class="artImage" src="{{event.photo}}" mode="aspectFill"/><view class="artShade"/>
     <view wx:if="{{seasonal}}" class="dateStub">{{event.date}}<text>{{event.day}}</text></view>
@@ -59,60 +53,14 @@
     <view>{{status==='arrived'?'本场凭票享 8 折':'到店凭票享 8 折'}}</view>
     <view class="sub">{{status==='arrived'?'本场凭证 '+pass+' · 饮品另付':'定金不含饮品，到店自选另付'}}</view>
   </view>
-  <button wx:if="{{seasonal&&status==='declined'}}" class="shareRow" bindtap="subscribeNext">
-    <image class="toolIcon" src="/assets/icons/{{subscribed?'check':'note'}}.svg"/><text class="grow">{{subscribed?'已订阅下场同主题局提醒 · 取消':'订阅下场同主题局提醒'}}</text><image class="chev" src="/assets/icons/next.svg"/>
-  </button>
-  <view wx:if="{{reviewing}}" class="row selfCard">
-    <image class="peticon" src="/assets/p{{profile.pet}}.png" mode="aspectFit"/>
-    <view class="grow">
-      <view class="bar"><view class="grow">{{profile.name}}</view><text>{{event.depositFen?'定金':'单人票'}} · ¥{{price.total}}</text></view>
-      <view class="sub">{{event.onsite?badge||'现场名牌':profile.bio}}</view>
-    </view>
-  </view>
-  <view wx:if="{{present&&pendingTicket}}" class="connections">
-    <button class="row grow" bindtap="pool">
-      本场话题<image class="chev" src="/assets/icons/next.svg"/>
-    </button>
-    <button class="act" bindtap="profile">我的名片</button>
-  </view>
-  <button wx:elif="{{present}}" class="connections row personalRow" bindtap="profile">
-    <image src="/assets/p{{profile.pet}}.png" mode="aspectFit"/>
-    <view class="grow">我的同场名片</view>
-    <text class="sub">{{profile.visible?'本场成员可见':'互选后看照片'}}</text>
-    <image class="chev" src="/assets/icons/next.svg"/>
-  </button>
   <view wx:if="{{canShowPass&&event.onsite}}" class="ticketPerk">
     <image mode="aspectFit" src="/assets/icons/{{event.id==='tea26'?'teacup':'cheers'}}.svg"/>
     <view class="grow">{{event.includes}}<view class="receiptLine">已出票 ¥{{order.total}}</view></view>
-    <button class="miniAction" bindtap="late" aria-pressed="{{late}}">{{late?'取消晚到':'我会晚到'}}</button>
   </view>
-  <view wx:elif="{{pass&&status==='approved'&&!change.pending&&!closed}}" class="welcomeHost">
-    <view wx:if="{{seasonal}}">{{event.includes}}<view class="receiptLine">已出票 ¥{{order.total}}</view></view>
-    <view wx:else>{{event.host}}</view>
-    <button class="act" bindtap="late">{{late?'已标晚到 · 撤回':'我会晚到'}}</button>
-  </view>
-  <button wx:if="{{canShowPass&&!locked&&!event.onsite}}" class="shareRow" bindtap="shareCard">
-    <image class="toolIcon" src="/assets/icons/send.svg"/><text class="grow">邀请朋友</text><image class="chev" src="/assets/icons/next.svg"/>
-  </button>
-  <button wx:if="{{status==='arrived'&&(!event.onsite||closed)}}" class="feedback {{enjoyed?'saved':''}}" bindtap="feedback">{{enjoyed?'已记下 · 撤销':'下次还想参加这样的活动'}}</button>
-  <view wx:if="{{seasonal&&!applied}}" class="intro">
+  <view wx:if="{{event.onsite&&status!=='arrived'}}" class="intro">
     <view class="row"><image src="/assets/icons/note.svg" class="toolIcon"/>{{event.tagline}}</view>
     <view class="sub">{{event.intro}}</view>
-    <view wx:if="{{event.onsite}}" class="arrivalPath"><image src="/assets/icons/pass.svg"/>扫码签到<text/>领同频码<text/>九宫格破冰</view>
-  </view>
-  <view wx:elif="{{!seasonal||status!=='arrived'}}" class="{{canShowPass&&event.onsite?'ticketTools':''}}">
-    <button wx:if="{{canShowPass&&event.onsite&&!locked}}" class="shareRow" bindtap="shareCard">
-      <image class="toolIcon" src="/assets/icons/send.svg"/><text>邀请朋友</text>
-    </button>
-    <button class="storyToggle" bindtap="toggleStory" aria-expanded="{{storyOpen}}" aria-label="{{storyOpen?'收起':'展开'}}活动详情">
-    <image src="/assets/icons/note.svg" class="toolIcon"/>
-    <view class="grow">活动介绍<view wx:if="{{event.onsite&&reviewing&&!storyOpen}}" class="sub">{{event.tagline}}</view></view>
-    <image class="chev tip {{storyOpen?'up':''}}" src="/assets/icons/next.svg"/>
-    </button>
-  </view>
-  <view wx:if="{{storyOpen&&(!seasonal||applied&&status!=='arrived')}}" class="storyBody">{{event.intro}}
-    <view wx:if="{{seasonal}}">{{event.depositFen?'':'含'}}{{event.includes}} · 限 {{event.capacity}} 人。独自来或邀朋友，各自报名。</view>
-    <view wx:if="{{!registered}}">报名需先填写名片。</view>
+    <view class="arrivalPath"><image src="/assets/icons/pass.svg"/>扫码签到<text/>领同频码<text/>九宫格破冰</view>
   </view>
   <view wx:if="{{seasonal&&!applied&&!closed}}" class="terms">{{event.onsite?'审核通过后付款 · 签到前可退':event.depositFen?'审核通过后再付定金':'审核通过后付款 · 签到前可退'}}</view>
   <block wx:if="{{guests.length}}">
@@ -162,6 +110,20 @@
   </block>
   <button wx:if="{{sharedEntry&&(!guests.length||recap)&&(!seasonal||!present)}}" class="more" bindtap="world">更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
   <view class="actionDock">
+  <block wx:if="{{event.onsite}}">
+    <view class="dockInner">
+      <button wx:if="{{!applied&&!closed}}" class="primary grow" bindtap="apply">立即报名 · ¥{{price.total}}</button>
+      <button wx:elif="{{status==='pending'&&localDemo&&!closed}}" class="primary grow" bindtap="simulate" data-to="approved" data-pay="{{true}}">演示：审核通过并付款 ¥{{price.total}}</button>
+      <button wx:elif="{{status==='pending'}}" class="primary grow" disabled>资料审核中，通过后通知付款</button>
+      <button wx:elif="{{status==='revision'}}" class="primary grow" bindtap="edit">补充资料</button>
+      <button wx:elif="{{pendingTicket&&!closed}}" class="primary grow" bindtap="checkout">去付款 · ¥{{price.total}}</button>
+      <button wx:elif="{{status==='arrived'&&!closed}}" class="primary grow" bindtap="pool">回到现场 Bingo →</button>
+      <button wx:elif="{{status==='arrived'&&closed}}" class="primary grow" bindtap="chats">去消息页接着聊 →</button>
+      <button wx:elif="{{canShowPass}}" class="primary grow" bindtap="controls">入场码 / 到店签到进入 Bingo →</button>
+      <button wx:else class="primary grow" bindtap="world">返回活动</button>
+    </view>
+  </block>
+  <block wx:else>
   <view wx:if="{{(!applied||pendingTicket)&&!closed&&price.total&&price.total!==price.list}}" class="dealNote">原价 ¥{{price.list}} · 已减 ¥{{price.list-price.total}}</view>
   <view class="dockInner">
     <button wx:if="{{canShowPass}}" class="soft" bindtap="pool">同场名片</button>
@@ -186,7 +148,9 @@
     <button wx:elif="{{recap}}" class="primary grow" bindtap="world">发现下一场</button>
     <button wx:elif="{{status==='arrived'}}" class="primary grow" bindtap="finish">模拟散场 · 收下回忆</button>
     <button wx:else class="primary grow" bindtap="controls">{{pass?'出示入场码':'查看进度'}}</button>
-  </view></view>
+  </view>
+  </block>
+  </view>
   <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
   <native-sheet open="{{!!sheet}}" bindclose="close">
     <mock-checkout wx:if="{{sheet==='checkout'}}" kind="ticket" event-id="{{event.id}}" deadline="{{event.onsite?detail[1]:''}}" bindpaid="paid" bindcancel="close"/>

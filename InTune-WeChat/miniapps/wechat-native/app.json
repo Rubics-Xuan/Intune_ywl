@@ -24,13 +24,13 @@
     "list": [
       {
         "pagePath": "pages/world/index",
-        "text": "同场",
+        "text": "活动",
         "iconPath": "assets/world.png",
         "selectedIconPath": "assets/world-active.png"
       },
       {
         "pagePath": "pages/chats/index",
-        "text": "匹配",
+        "text": "消息",
         "iconPath": "assets/chats.png",
         "selectedIconPath": "assets/chats-active.png"
       },

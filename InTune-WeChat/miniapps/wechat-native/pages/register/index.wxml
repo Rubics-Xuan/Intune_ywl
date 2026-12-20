@@ -171,6 +171,7 @@
     </view>
   </block>
   <block wx:elif="{{step<0}}">
+    <block wx:if="{{!(showDeck&&poster.year)}}">
     <view class="welcomeTop">
       <view wx:if="{{showDeck&&poster.year}}" class="brandHeroLite">
         <view class="brandName">InTune<em>同频</em></view>
@@ -279,6 +280,25 @@
     </block>
     <button wx:if="{{canResumeDraft}}" class="inviteEntry " bindtap="resumeDraft">继续上次的名片<image class="chev" src="/assets/icons/next.svg"/></button>
     <button wx:elif="{{canKeepOpening}}" class="inviteEntry" bindtap="keepOpening">{{returning?'编辑已有名片':'沿用原来的开场'}}<image class="chev" src="/assets/icons/next.svg"/></button>
+    </block>
+    <view wx:else class="cleanHome">
+      <view class="brandHeroLite cleanBrand">
+        <view class="brandName">InTune<em>同频</em></view>
+        <text class="brandSloganLite">Back to Human</text>
+      </view>
+      <button wx:for="{{poster.sessions}}" wx:key="id" class="sessionCard" data-id="{{item.id}}" bindtap="openSession">
+        <view class="sessionCover">
+          <image src="{{item.photo}}" mode="aspectFill"/>
+          <view class="sessionDate">{{item.date}} {{item.day}}</view>
+        </view>
+        <view class="sessionBody">
+          <view class="bar"><text class="sessionTitle">{{item.title}} · {{item.short}}场</text><text class="sessionPrice">{{item.status||'¥'+item.fee}}</text></view>
+          <view class="sessionMeta">{{item.hours}} · {{item.area}}</view>
+          <view class="sessionPerk">{{item.includes}}</view>
+        </view>
+      </button>
+      <button wx:if="{{localDemo}}" class="quietDemo" bindtap="quickFloor">直接体验现场 Bingo ›</button>
+    </view>
   </block>
   <block wx:elif="{{step<4}}">
     <view class="progress">

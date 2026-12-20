@@ -12,7 +12,7 @@
 
   <view class="bingoBox">
     <view class="bar bingoHead">
-      <text class="bingoTitle">真人九宫格</text>
+      <text class="bingoTitle">Bingo 九宫格</text>
       <view class="row headRight">
         <text class="bingoCount">{{visit.full?'九格全满 ✓':visit.solvedCount+' / 9'}}</text>
         <button class="guideEntry" bindtap="openGuide" aria-label="查看现场指南"><text class="guideQ">?</text>指南</button>
@@ -37,37 +37,11 @@
     <view class="bar bingoFoot">
       <view class="giftPills">
         <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftPill {{item.locked?'isLocked':item.used?'isUsed':'isReady'}}">
-          {{item.used?(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包':'茶礼'):(item.kind==='bingo'?'第二杯':'同行券'))+' ✓':item.locked?(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包 🔒':'茶礼 🔒'):(item.kind==='bingo'?'第二杯 🔒':'同行券 🔒')):(item.kind==='welcome'?'到店礼':night.id==='tea26'?(item.kind==='bingo'?'随行茶包':'茶礼'):(item.kind==='bingo'?'第二杯':'同行券'))+' ›'}}
+          {{item.used?item.name+' ✓':item.locked?(item.kind==='bingo'?'连线得礼 🔒':'全满大奖 🔒'):item.name+' ›'}}
         </button>
       </view>
     </view>
   </view>
-
-  <view wx:if="{{guestPick||pending.length||mutual.length}}" class="recBox">
-    <view wx:for="{{pending}}" wx:key="id" class="bar pendingRow">
-      <text class="grow">已向 {{item.name}} 打招呼</text>
-      <button class="textBtn" data-id="{{item.id}}" bindtap="replyGuest">模拟回应</button>
-    </view>
-    <block wx:if="{{guestPick}}">
-      <view class="bar recHead">
-        <text class="recLabel">同频推荐</text>
-        <button wx:if="{{visit.people.length>1}}" class="textBtn" bindtap="rotateGuest">换一位</button>
-      </view>
-      <view class="row recRow">
-        <button class="row grow recPerson" data-id="{{guestPick.id}}" bindtap="meet">
-          <image class="recAvatar" src="/assets/p{{guestPick.incho}}.png" mode="aspectFit"/>
-          <view class="grow">
-            <view class="recName">{{guestPick.name}}<text class="recJob">{{guestPick.job}}</text></view>
-            <view class="recWhy">{{guestPick.why}}</view>
-          </view>
-        </button>
-        <button class="recGo" data-id="{{guestPick.id}}" bindtap="greetGuest">想认识</button>
-      </view>
-    </block>
-    <include src="./friends.wxml"/>
-  </view>
-
-  <view wx:if="{{!visit.remote}}" class="demoFoot"><button bindtap="afterParty">结束今晚</button></view>
 
   <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll" bindtap="closeGuide">
     <view class="guideCard" catchtap="stopScroll">

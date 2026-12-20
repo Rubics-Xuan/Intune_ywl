@@ -185,6 +185,7 @@ Page({
     store.save(s);this.render(s)
   },
   world(){wx.switchTab({url:'/pages/world/index'})},
+  chats(){wx.switchTab({url:'/pages/chats/index'})},
   keepsake(){
     const s=store.snapshot()
     if(s.applications[this.id]!=='arrived'||!s.floor?.[this.id]){this.render(s);return}

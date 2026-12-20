@@ -240,6 +240,11 @@ Page({
     }
     this.showCity(first.city,first.id)
   },
+  openSession(e){
+    const id=e.currentTarget.dataset.id
+    if(!id||!store.event(id))return
+    wx.navigateTo({url:'/pages/event/index?id='+id+'&via=home'})
+  },
   editMember(){
     this.beginLaunch(launch.feature.id,true,true)
   },

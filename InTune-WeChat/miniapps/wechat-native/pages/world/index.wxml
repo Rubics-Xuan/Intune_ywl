@@ -1,6 +1,6 @@
 <view class="page {{theme}} stream {{showNight?night.cover.tone:''}}" style="{{navStyle}}">
   <block wx:if="{{showNight}}">
-    <view class="tabHead sessionHead">
+    <view wx:if="{{!visit}}" class="tabHead sessionHead">
       <view class="modePair">
         <button wx:for="{{sessions}}" wx:key="id" class="switchTab {{item.selected?'chosen':''}}" data-id="{{item.id}}" bindtap="switchSession" hover-start-time="0" aria-pressed="{{item.selected}}">{{item.short}}场</button>
       </view>
@@ -30,24 +30,7 @@
       </view>
 
       <button class="primary wide roomCta" bindtap="showNightTicket">{{nextTitle}}</button>
-
-      <block wx:if="{{access==='full'}}">
-        <view class="bar sectionHead">
-          <text>同场朋友</text>
-          <text class="mutedSmall">{{night.taken+1}} / {{night.capacity}} 人</text>
-        </view>
-        <view class="miniRoster">
-          <button wx:for="{{roster}}" wx:key="id" data-id="{{item.id}}" class="miniPerson" hover-start-time="0" bindtap="meet">
-            <image class="miniFace {{item.photo?'real':''}}" mode="{{item.photo?'aspectFill':'aspectFit'}}" src="{{item.photo||'/assets/p'+item.incho+'.png'}}"/>
-            <text class="miniName">{{item.name}}</text>
-            <text class="miniTag">{{item.tags[0]}}</text>
-          </button>
-        </view>
-      </block>
-      <view wx:else class="mutedSmall centerLine">{{paused?'请先确认新的活动时间':stage==='arrived'?'互选的朋友在「匹配」里':'确认参加后可看同场画像'}}</view>
     </block>
-
-    <button wx:if="{{!visit&&(!recap||!nightLive)}}" class="exploreLink" bindtap="explore">全部活动 ›</button>
   </block>
 
   <block wx:else>
@@ -181,5 +164,4 @@
   </view>
 
   <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
-  <incho-edge wx:if="{{!threadId&&!pair&&!visit}}" at-circle="{{showNight&&!recap}}" bindticket="showNightTicket" bindguest="agentGuest" bindtalk="openThread" id="agent" bindupdate="refresh" bindouting="agentOuting" event-id="{{(showNight?night.id:feature.id)||''}}" persona="{{persona}}"/>
 </view>

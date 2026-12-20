@@ -15,8 +15,8 @@
 .bingoTitle{font-size:15px;font-weight:600}
 .bingoCount{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .playGrid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.playCell{background:#fbfbfa;position:relative;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;width:100%;height:clamp(78px,10.5vh,96px);padding:4px;font-size:12px;font-weight:550;color:var(--ink);border:1px solid #f0ede8;overflow:hidden}
-.emblem{width:28px;height:28px}
+.playCell{background:#fbfbfa;position:relative;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;width:100%;height:clamp(94px,12.5vh,114px);padding:4px;font-size:12.5px;font-weight:550;color:var(--ink);border:1px solid #f0ede8;overflow:hidden}
+.emblem{width:32px;height:32px}
 .cellLabel{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.3}
 .playCell.inked{background:var(--warm);border-color:var(--peach)}
 .playCell.winner{background:var(--peach)}
@@ -31,8 +31,8 @@
 .run6,.run7{top:16.6%;height:66.6%;margin:0;background:linear-gradient(to top right,transparent calc(50% - 1.5px),var(--brand) calc(50% - 1.5px),var(--brand) calc(50% + 1.5px),transparent calc(50% + 1.5px))}
 .run7{transform:scaleX(-1)}
 .bingoFoot{margin-top:12px;gap:8px}
-.giftPills{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0}
-.giftPill{padding:5px 10px;min-height:30px;border-radius:99px;font-size:11px;font-weight:500;background:#f5f4f1;color:#9a958e}
+.giftPills{display:flex;gap:8px;flex:1;min-width:0}
+.giftPill{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px 4px;min-height:38px;border-radius:12px;font-size:12px;font-weight:500;background:#f5f4f1;color:#9a958e}
 .giftPill.isReady{background:var(--warm);color:var(--brand);font-weight:600;border:1px solid var(--peach)}
 .giftPill.isUsed{background:transparent;color:#b0aca5}
 .textBtn{min-height:32px;padding:0 4px;font-size:12px;color:var(--muted);flex:none}

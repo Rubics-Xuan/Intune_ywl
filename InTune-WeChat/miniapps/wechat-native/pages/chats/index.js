@@ -66,13 +66,18 @@ Page({
       shown.add(m.event)
     }
     this.visibleRows=visible.sort((a,b)=>Number(b.pinned)-Number(a.pinned)||b.updated-a.updated)
+    const freshMatches=matches.filter(m=>!s.threads[m.id]?.messages?.length).map(m=>{
+      const memory=Object.values(s.floor?.[m.event]?.toasts||{}).find(t=>t.id===m.id)
+      return {...m,why:memory?'一起点亮了「'+memory.label+'」':m.place+(m.tags?' · '+m.tags:'')}
+    })
+    const chatRows=this.visibleRows.filter(r=>s.threads[r.id]?.messages?.length||r.preview.startsWith('［草稿］'))
     this.dates=store.upcomingDates(s)
     const result=this.filtered(changes.search??this.data.search)
     const available=store.deck(s).filter(p=>!s.threads[p.id]&&!s.likes?.[p.id])
     const candidates=available.filter(p=>!s.plazaSkipped.includes(p.id))
     const interest=s.photoPreference?'摄影':(s.interest || '')
     const candidate=candidates.find(p=>p.tags.includes(interest))||candidates[0]||null
-    commit(this,{...changes,...result,matches,season:!!s.yearProfile?.reviewed,ready:!!candidate,theme:store.theme(s),threadCount:visible.length,
+    commit(this,{...changes,...result,matches,freshMatches,chatRows,season:!!s.yearProfile?.reviewed,ready:!!candidate,theme:store.theme(s),threadCount:visible.length,
       canRevisit:available.length>0,candidate,persona:s.persona,
       reason:candidate && (interest&&candidate.tags.includes(interest)?'你们都喜欢'+interest+'。':'TA 喜欢'+candidate.tags[0]+'，也许会聊得来。')})
   },

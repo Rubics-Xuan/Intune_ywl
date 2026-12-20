@@ -43,7 +43,7 @@ function gestures(view){
 const tap=dataset=>({currentTarget:{dataset},detail:{}})
 const input=(key,value)=>({...tap({key}),detail:{value}})
 const store=require(path.join(root,'data/store')), manifest=require(path.join(root,'app.json'))
-assert.deepEqual(manifest.tabBar.list.map(x=>x.text),['同场','匹配','我的'])
+assert.deepEqual(manifest.tabBar.list.map(x=>x.text),['活动','消息','我的'])
 for(const route of manifest.pages) for(const ext of ['.js','.wxml'])assert.ok(fs.existsSync(path.join(root,route+ext)))
 for(const p of store.people()) for(const src of [p.face,...p.photos,'/assets/p'+p.incho+'.png'])assert.ok(fs.existsSync(path.join(root,src)))
 assert.equal(manifest.pages[0],'pages/register/index')
