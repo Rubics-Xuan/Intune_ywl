@@ -48,6 +48,8 @@ for(const e of launch.live){
   const title=reg.data.badgeTitle
   assert.ok(title)
   snap('badge',reg);reg.next()
+  reg.pickDating(tap({k:'genderIdx',v:'0'}));reg.pickDating(tap({k:'seeksIdx',v:'2'}))
+  reg.pickBirth({detail:{value:'1997-11-08'}});fill('bpSchool','清华大学')
   fill('industry','设计师');reg.topic(tap({label:'摄影'}));reg.sampleLink()
   reg.sampleLink()
   const profile='https://www.xiaohongshu.com/user/profile/example-qa'
@@ -91,7 +93,7 @@ for(const e of launch.live){
   ev.simulate(tap({to:'arrived'}))
   assert.equal(route,'/pages/world/index')
   let w=mount('pages/world')
-  assert.equal(store.snapshot().bingoProfile.school,'清华')
+  assert.equal(store.snapshot().bingoProfile.school,'清华大学')
   assert.equal(store.snapshot().bingoProfile.mbti,'INFP')
   assert.equal(w.data.visit.title,title)
   assert.ok(w.data.visit.table)
@@ -167,6 +169,7 @@ for(const e of launch.live){
     const m=circle.roster(e).find(p=>p.id===second&&fits(p))||circle.roster(e).find(fits)
     assert.ok(m)
     w.choosePal(tap({id:m.id}))
+    assert.equal(w.data.pal?.id,m.id,'choosing a guest must render the code input dock')
     w.inputMeetCode({detail:{value:'0000'}})
     w.verifyGuest()
     assert.equal(w.data.cellView.marked,false)

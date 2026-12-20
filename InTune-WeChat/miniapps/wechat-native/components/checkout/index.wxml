@@ -6,7 +6,7 @@
   </view>
   <block wx:else>
     <view class="billTitle">{{bill.title}}</view><view class="billDetail">{{bill.detail}}</view>
-    <view wx:if="{{bill.kind==='pro'}}" class="benefit">本期可继续请 incho 协调约会时间，到期后恢复免费版。</view>
+    <view wx:if="{{bill.kind==='pro'}}" class="benefit">本期可继续请小助手协调约会时间，到期后恢复免费版。</view>
   </block>
   <view class="charges"><view class="chargeRow" wx:if="{{!year||bill.member||bill.invite}}"><text>{{bill.kind==='pro'?'单期价格':'票面价格'}}</text><text>¥{{bill.list}}</text></view>
     <view class="chargeRow" wx:if="{{bill.member}}"><text>Pro 票价优惠</text><text>−¥{{bill.member}}</text></view>

@@ -25,11 +25,11 @@ const off={
   id:'off26',theme:'bistro',onsite:true,short:'餐吧',title:'下班快乐',city:'北京',publicGuestIds:[],area:'三里屯',place:'Brunch 餐吧（示例）',
   day:'周五',time:'12月25日 18:00',date:'12.25',hours:'18:00–21:00',
   start:Date.parse('2026-12-25T18:00:00+08:00'),end:Date.parse('2026-12-25T21:00:00+08:00'),
-  photo:'/assets/bar-night.jpg',tags:['音乐','摄影','创作'],fee:149,capacity:30,taken:18,includes:'入场与指定饮品一杯',
+  photo:'/assets/bar-night.jpg',tags:['音乐','摄影','创作'],fee:149,capacity:30,taken:18,includes:'餐吧套餐 · 含第一杯指定饮品',
   cover:{tone:'amber',label:'下班快乐',lines:['Off','Duty']},
   opening:'想给今天的下班路配一首什么歌？',tagline:'Back to Human',
-  intro:'到店扫码签到，领取你的 4 位同频码。第一杯已含在套餐里，按九宫格题目认识同场朋友，连成一线再请喝第二杯。提供无酒精饮品。',
-  host:'到店扫桌面二维码签到，向吧台出示「到店礼」领取第一杯。',
+  intro:'没有主理人，也不用轮流自我介绍。到店扫桌上二维码签到，领取桌号和 4 位同频码，第一杯已含在套餐里（可选无酒精）。按九宫格题目找到同场朋友，当面交换同频码点亮格子：任意连成一线再请你喝第二杯，九格全满得下次双人同行券。',
+  host:'凭入场记录到店，扫桌面二维码签到领同频码，向吧台出示「到店礼」领取第一杯。',
   tables:['窗边 01 桌','唱片 02 桌','长廊 03 桌','吧台 04 桌'],
   perks:[{item:'指定饮品一杯',terms:'已含在套餐 · 吧台领取，可选无酒精'},{item:'第二杯指定饮品',terms:'任意连线解锁 · 吧台领取，可选无酒精'},{item:'Plus 大奖 · 双人同行券',terms:'九格全满专属 · 下次两人同行一人免单'}]
 }
@@ -37,11 +37,11 @@ const tea={
   id:'tea26',theme:'tea',onsite:true,short:'茶馆',title:'茶间漫游',city:'北京',publicGuestIds:[],area:'什刹海',place:'湖畔茶馆（示例）',
   day:'周六',time:'12月26日 15:00',date:'12.26',hours:'15:00–18:00',
   start:Date.parse('2026-12-26T15:00:00+08:00'),end:Date.parse('2026-12-26T18:00:00+08:00'),
-  photo:'/assets/tea-room.jpg',tags:['旅行','阅读','咖啡'],fee:199,capacity:12,taken:8,includes:'茶席与当季茶点',
+  photo:'/assets/tea-room.jpg',tags:['旅行','阅读','咖啡'],fee:199,capacity:12,taken:8,includes:'茶席套餐 · 含茶饮与当季茶点',
   cover:{tone:'jade',label:'围炉喝茶',lines:['Slow','Tea']},
-  opening:'想带哪本书来交换？',tagline:'周末喝杯茶',
-  intro:'在湖边落座，开一壶热茶。和同桌聊聊最近的旅行，或交换一本读到一半的书。中途换桌也好。',
-  host:'在茶室入口出示入场码，找茶席旁的名牌架。',
+  opening:'想带哪本书来交换？',tagline:'Back to Human',
+  intro:'没有主理人，一壶热茶慢慢认识新朋友。到店扫桌上二维码签到，领取茶席桌号和 4 位同频码，当季茶点已含在茶席套餐里。按九宫格题目找到同场茶友，当面交换同频码点亮格子：任意连成一线得随行茶包一份，九格全满得 Plus 茶礼。',
+  host:'凭入场记录到店，扫桌面二维码签到领同频码，向店员出示「到店礼」领取当季茶点。',
   tables:['听雨 01 桌','临窗 02 桌','望湖 03 桌'],
   perks:[{item:'当季茶点一碟',terms:'茶席 · 凭名牌领取'},{item:'随行茶包一份',terms:'前台 · 任意连线解锁'},{item:'Plus 茶礼一份',terms:'前台 · 九格全满专属'}]
 }

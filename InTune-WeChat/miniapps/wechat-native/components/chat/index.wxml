@@ -24,7 +24,7 @@
       </view>
       <block wx:for="{{messages}}" wx:key="id">
         <view id="msg{{item.id}}" class="line {{item.who}}">
-          <view class="bubble"><text wx:if="{{item.who==='agent'||item.who==='peerAgent'}}" class="who">{{item.who==='agent'?'我的 incho':'TA 的 incho'}}</text>{{item.text}}
+          <view class="bubble"><text wx:if="{{item.who==='agent'||item.who==='peerAgent'}}" class="who">{{item.who==='agent'?'小助手':'TA 的助手'}}</text>{{item.text}}
             <button wx:if="{{item.eventId}}" class="act activityLink" data-id="{{item.eventId}}" bindtap="event">查看活动 <image class="chev" src="/assets/icons/next.svg"/></button>
           </view>
         </view>
@@ -51,7 +51,7 @@
       <view id="end{{messages.length}}t{{trips.length}}" style="height:6px"/>
     </scroll-view>
     <view class="prompt">
-      <button wx:if="{{agentOpen||date||question||pay||memoryPrompt}}" class="helper" bindtap="agent" aria-label="让 incho 帮忙"><image class="chatPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
+      <button wx:if="{{agentOpen||date||question||pay||memoryPrompt}}" class="helper" bindtap="agent" aria-label="让小助手帮忙"><image class="chatPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
       <block wx:if="{{agentOpen}}">
         <button class="act" bindtap="schedule">约时间</button><button class="act" bindtap="propose">发活动</button>
       </block>

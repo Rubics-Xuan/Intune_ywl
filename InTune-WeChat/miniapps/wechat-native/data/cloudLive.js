@@ -18,7 +18,7 @@ function saveProfileQuietly(s) {
     mbti: bp.mbti || '', sign: bp.sign || '', want: bp.want || '',
     intent: qp.intent || '', energy: qp.energy || '', pace: qp.pace || '', follow: qp.follow || '',
     gender: s.dateCard?.gender || '', birthYear: Number(s.dateCard?.birthYear) || 0,
-    tags: qp.tags || [], interests: qp.interests || []
+    tags: qp.tags || [], interests: [...(qp.interests || []), bp.customWant || ''].filter(Boolean).slice(0, 4)
   } }).then(() => true).catch(() => false)
 }
 module.exports = { enabled, request, saveProfileQuietly }

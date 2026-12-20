@@ -43,6 +43,12 @@ function topicPills(selected){
 const mbtis=' INFP ENFP INTJ ENTP INFJ ENFJ ISTJ ESTJ ISFJ ESFJ ISTP ESTP ISFP ESFP'.split(' ')
 const signs=' 白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split(' ')
 const wantPills='看展 徒步 探店 换歌单 聊AI 约咖啡'.split(' ')
+function signFromDate(date){
+  const m=Number(String(date).slice(5,7)),d=Number(String(date).slice(8,10))
+  if(!m||!d)return 0
+  const edge=[20,19,21,21,21,22,23,23,23,24,23,22]
+  return d<edge[m-1]?m:m%12+1
+}
 const fieldOf=t=>/软件|开发|算法|AI|产品/i.test(t)?'科技':/设计|建筑|插画/.test(t)?'设计':/投资|金融/.test(t)?'金融':/编辑|媒体|录音/.test(t)?'媒体':'其他'
 
 // Only use the guest's public intro and chosen interests for printed title ideas.
@@ -289,9 +295,9 @@ Page({
       usingSample:false,writing:false,nick,bio,industry,photo,topics,picks:topicPills(topics),persona:pending?.persona??s.persona,
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
       eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||'',
-      manualBio:false,bonusOpen:false,
-      genderIdx:Math.max(0,['女','男'].indexOf(s.dateCard?.gender||'')),seeksIdx:['女','男','不限'].indexOf(s.dateCard?.seeks||''),
-      birthYear:s.dateCard?.birthYear||(s.dateCard?.age?String(2026-Number(s.dateCard.age)):''),
+      manualBio:false,bonusOpen:false,customWant:pending?.customWant??s.bingoProfile?.customWant??'',
+      genderIdx:['女','男'].indexOf(s.dateCard?.gender||''),seeksIdx:['女','男','不限'].indexOf(s.dateCard?.seeks||''),
+      birthDate:s.dateCard?.birthDate||'',birthYear:s.dateCard?.birthYear||'',
       ...quizState(pending?.quiz?.answers||s.quizProfile?.answers||{},0,!!(pending?.quiz?.done??s.quizProfile?.done))})
     if(!profileOnly&&!review)store.save(s)
     wx.pageScrollTo?.({scrollTop:0,duration:0})
@@ -301,8 +307,8 @@ Page({
     if(d.cloudTest||d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
     const s=store.snapshot()
     const {nick,bio,industry,topics,photo,persona,eventPhoto}=d
-    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step,
-      bp:{school:d.bpSchool,home:d.bpHome,mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant}}
+    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step,customWant:d.customWant,birthDate:d.birthDate,
+      bp:{school:d.bpSchool,home:d.bpHome,mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant,customWant:d.customWant}}
     if(d.paper)draft.badgeTitle=d.badgeTitle
     draft.quiz={answers:d.quizAns,done:d.quizDone}
     s.yearDrafts={...s.yearDrafts,[d.event.id]:draft}
@@ -353,6 +359,12 @@ Page({
       ...(this.data.paper?{badgeIdeas:badgeIdeas(this.data.bio,topics)}:{})})
   },
   pickBp(e){this.changed=true;this.setData({[e.currentTarget.dataset.k]:+e.detail.value})},
+  pickBirth(e){
+    const birthDate=e.detail.value
+    this.changed=true
+    this.setData({birthDate,birthYear:birthDate.slice(0,4),error:'',
+      ...(!this.data.bpSignIdx?{bpSignIdx:signFromDate(birthDate)}:{})})
+  },
   pickWant(e){const l=e.currentTarget.dataset.label;this.changed=true;this.setData({bpWant:this.data.bpWant===l?'':l})},
   visibility(e){
     this.changed=true
@@ -407,8 +419,12 @@ Page({
     if(!d.nick.trim())error='请填写化名'
     else if(last>=2){
       step=2
-      if(!d.topics.length)error='请至少选一项兴趣，或在下方完成场景问答'
-      else if(!d.industry.trim())error='请填写身份'
+      if(d.genderIdx<0)error='请选择性别'
+      else if(d.seeksIdx<0)error='请选择想认识谁'
+      else if(!/^\d{4}-\d{2}-\d{2}$/.test(d.birthDate||''))error='请选择生日'
+      else if(!d.bpSchool.trim())error='请填写毕业院校'
+      else if(!d.topics.length)error='请至少选一项兴趣'
+      else if(!d.industry.trim())error='请填写职业'
       else if((d.profileLink||((d.cloudTest||cloudLive.enabled())&&d.reuse!==d.industry.trim())) &&
         !/^https?:\/\/(?:(?:www|m|cn)\.)?(?:xiaohongshu\.com\/user\/profile|linkedin\.com\/in|maimai\.cn\/(?:profile|contact)|xhslink\.com)\/[a-z0-9._-]+(?:[/?#]\S*)?$/i.test(d.profileLink.trim()))error='请填有效主页链接，或选「用示例」'
       else if(last>=3){
@@ -439,10 +455,10 @@ Page({
     Object.assign(s,{name:d.nick.trim(),bio:d.bio.trim(),roles:[industry],adult:true,persona:d.persona,
       interest:topicIn(topics.join(' '))||topics[0],registered:true,avatar:d.photo,
       yearProfile:{industry,topics,reviewed:true,badgeTitle:d.paper?d.badgeTitle.trim():s.yearProfile?.badgeTitle||''},
-      bingoProfile:{school:d.bpSchool.trim(),home:d.bpHome.trim(),field:fieldOf(industry),mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant},
+      bingoProfile:{school:d.bpSchool.trim(),home:d.bpHome.trim(),field:fieldOf(industry),mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant,customWant:(d.customWant||'').trim()},
       quizProfile:d.quizDone?{...quiz.derived(d.quizAns),answers:d.quizAns,done:true}:s.quizProfile,
-      dateCard:{...s.dateCard,gender:['女','男'][d.genderIdx]||'',seeks:d.seeksIdx>=0?['女','男','不限'][d.seeksIdx]:'',
-        birthYear:String(d.birthYear||'').trim(),age:/^\d{4}$/.test(String(d.birthYear||'').trim())?String(2026-Number(d.birthYear)):s.dateCard?.age||'',story:d.bio.trim()},
+      dateCard:{...s.dateCard,gender:['女','男'][d.genderIdx]||'',seeks:['女','男','不限'][d.seeksIdx]||'',
+        birthDate:d.birthDate||'',birthYear:(d.birthDate||'').slice(0,4),age:d.birthDate?String(2026-Number(d.birthDate.slice(0,4))):'',story:d.bio.trim()},
       proofs:{kind,selfie:'已通过',status:'已通过'}})
     if(s.identity?.label!==(kind==='学生'?'在读':'在职'))s.identity={label:kind==='学生'?'在读':'在职',visible:false}
     if(d.paper&&!d.profileOnly)s.badgeTitles={...s.badgeTitles,[id]:s.yearProfile.badgeTitle}
@@ -701,7 +717,7 @@ Page({
   },
   selectAvatar(e){
     if(e.detail.avatarUrl)this.keepPhoto(e.detail.avatarUrl)
-    else if(e.detail.errMsg && !e.detail.errMsg.includes('cancel'))this.setData({error:'头像暂时无法使用，可以选择一张示例照片。'})
+    else if(e.detail.errMsg && !e.detail.errMsg.includes('cancel'))this.setData({error:'头像暂时无法使用，请从相册选择或拍摄一张本人照片。'})
   },
   changePhoto(photo){
     if(this.disposed)return
@@ -719,7 +735,7 @@ Page({
     wx.chooseMedia({count:1,mediaType:['image'],sourceType:['album','camera'],success:r=>{
       const f=r.tempFiles[0];if(!f)return
       this.keepPhoto(f.tempFilePath)
-    },fail:err=>{if(!err.errMsg?.includes('cancel'))this.setData({error:'可以检查相册权限，或选一张示例照片。'})}})
+    },fail:err=>{if(!err.errMsg?.includes('cancel'))this.setData({error:'无法打开相册，请检查相册权限后重试。'})}})
   },
   testPhoto(e){this.changePhoto('/assets/'+(e?.currentTarget.dataset.photo||3)+'.jpg')},
   samplesForProof(){

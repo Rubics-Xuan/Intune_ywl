@@ -121,7 +121,7 @@ function admissionNumber(state,event) {
 }
 function quote(state, kind, event) {
   if (kind === 'pro' && !state.pro) {
-    return {kind, title:'incho Pro', detail:'30 天 · 每日最多 12 张名片 · 20 万 token', list:proPrice, total:proPrice}
+    return {kind, title:'同频 Pro', detail:'30 天 · 每日最多 12 张名片 · 不限次协调见面', list:proPrice, total:proPrice}
   }
   if(kind==='ticket' && launch.isLaunch(event) && (expire(state,event)||state.timeChanges?.[event.id]?.pending||!launch.active(event)))return null
   if (kind === 'ticket' && needsTicket(state, event)) {

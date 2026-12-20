@@ -86,7 +86,7 @@
                 <input wx:if="{{step===1}}" type="nickname" class="paperName" data-key="nick" value="{{nick}}" bindinput="field" maxlength="16" placeholder="怎么称呼你？" placeholder-class="inkHint" confirm-type="next" bindconfirm="focusTitle" aria-label="化名" cursor-spacing="64"/>
                 <input class="paperLine" data-key="badgeTitle" value="{{badgeTitle}}" bindinput="field" focus="{{titleFocus}}" bindblur="blurTitle" maxlength="12" placeholder="一句话标签（选填）" placeholder-class="inkHint" confirm-type="done" bindconfirm="nextField" aria-label="名牌上的称号，选填" cursor-spacing="64"/>
               </view>
-              <button class="paperPet" bindtap="playPet" aria-label="我的 incho"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+              <button class="paperPet" bindtap="playPet" aria-label="换个形象"><image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
             </view>
             <view class="ideas">
               <button wx:for="{{badgeIdeas}}" wx:key="*this" data-label="{{item}}" bindtap="pickBadge" aria-pressed="{{item===badgeTitle}}" class="{{item===badgeTitle?'picked':''}}">{{item}}</button>
@@ -108,8 +108,10 @@
           <view class="grow"><view class="fieldLabel">性别</view><view class="segPick"><button class="{{genderIdx===0?'on':''}}" data-k="genderIdx" data-v="0" bindtap="pickDating">女</button><button class="{{genderIdx===1?'on':''}}" data-k="genderIdx" data-v="1" bindtap="pickDating">男</button></view></view>
           <view class="grow"><view class="fieldLabel">想认识</view><view class="segPick"><button class="{{seeksIdx===0?'on':''}}" data-k="seeksIdx" data-v="0" bindtap="pickDating">女</button><button class="{{seeksIdx===1?'on':''}}" data-k="seeksIdx" data-v="1" bindtap="pickDating">男</button><button class="{{seeksIdx===2?'on':''}}" data-k="seeksIdx" data-v="2" bindtap="pickDating">不限</button></view></view>
         </view>
-        <view class="fieldLabel">出生年份</view>
-        <input class="formInput" type="number" maxlength="4" data-key="birthYear" value="{{birthYear}}" bindinput="field" placeholder="如：1996"/>
+        <view class="bar bfGrid">
+          <view class="grow"><view class="fieldLabel">生日</view><picker class="formInput" mode="date" value="{{birthDate}}" start="1970-01-01" end="2008-12-31" bindchange="pickBirth"><view>{{birthDate||'请选择'}} ›</view></picker></view>
+          <view class="grow"><view class="fieldLabel">毕业院校</view><input class="formInput" data-key="bpSchool" value="{{bpSchool}}" bindinput="field" maxlength="16" placeholder="如：清华大学"/></view>
+        </view>
         <view class="fieldLabel">职业</view>
         <input class="formInput" aria-label="职业" confirm-type="next" bindconfirm="nextField" data-key="industry" bindinput="field" value="{{industry}}" maxlength="18" placeholder="如：产品经理、研究生" cursor-spacing="35"/>
         <view class="fieldLabel">兴趣</view>
@@ -118,21 +120,20 @@
             <button class="bubble {{item.on?'chosen':''}}" aria-pressed="{{item.on}}" data-label="{{item.label}}" bindtap="topic"><image wx:if="{{paper}}" src="/assets/icons/play-{{item.icon}}.svg"/>{{item.label}}</button>
           </view>
         </view>
-        <view class="bar bfGrid">
-          <view class="grow"><view class="fieldLabel">毕业院校（选填）</view><input class="formInput" data-key="bpSchool" value="{{bpSchool}}" bindinput="field" maxlength="12" placeholder="院校"/></view>
-          <view class="grow"><view class="fieldLabel">家乡（选填）</view><input class="formInput" data-key="bpHome" value="{{bpHome}}" bindinput="field" maxlength="10" placeholder="家乡"/></view>
-        </view>
-        <view class="bar bfGrid">
-          <view class="grow"><view class="fieldLabel">MBTI（选填）</view><picker class="formInput" range="{{mbtis}}" value="{{bpMbtiIdx}}" data-k="bpMbtiIdx" bindchange="pickBp"><view>{{mbtis[bpMbtiIdx]||'请选择'}} ›</view></picker></view>
-          <view class="grow"><view class="fieldLabel">星座（选填）</view><picker class="formInput" range="{{signs}}" value="{{bpSignIdx}}" data-k="bpSignIdx" bindchange="pickBp"><view>{{signs[bpSignIdx]||'请选择'}} ›</view></picker></view>
-        </view>
-        <view class="fieldLabel bar">社交主页（选填）<button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'填入示例'}}</button></view>
-        <input class="formInput" data-key="profileLink" aria-label="社交主页" wx:if="{{!usingSample}}" bindinput="field" value="{{profileLink}}" placeholder="小红书 / LinkedIn / 脉脉链接" maxlength="300" cursor-spacing="60"/>
-        <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>已填入示例链接</view>
-        <view class="fieldLabel">想找人一起（选填）</view>
+        <view class="fieldLabel">想找人一起</view>
         <view class="cloud topics">
           <button wx:for="{{wantPills}}" wx:key="*this" class="bubble {{bpWant===item?'chosen':''}}" data-label="{{item}}" bindtap="pickWant">{{item}}</button>
         </view>
+        <input class="formInput" data-key="customWant" value="{{customWant}}" bindinput="field" maxlength="16" placeholder="也可以自己填，如：夜跑、看话剧（选填）"/>
+        <view class="bar bfGrid">
+          <view class="grow"><view class="fieldLabel">家乡（选填）</view><input class="formInput" data-key="bpHome" value="{{bpHome}}" bindinput="field" maxlength="10" placeholder="家乡"/></view>
+          <view class="grow"><view class="fieldLabel">MBTI（选填）</view><picker class="formInput" range="{{mbtis}}" value="{{bpMbtiIdx}}" data-k="bpMbtiIdx" bindchange="pickBp"><view>{{mbtis[bpMbtiIdx]||'请选择'}} ›</view></picker></view>
+        </view>
+        <view class="fieldLabel">星座（选填）</view>
+        <picker class="formInput" range="{{signs}}" value="{{bpSignIdx}}" data-k="bpSignIdx" bindchange="pickBp"><view>{{signs[bpSignIdx]||'请选择（填生日可自动匹配）'}} ›</view></picker>
+        <view class="fieldLabel bar">社交主页（选填）<button class="linkSample" bindtap="sampleLink">{{usingSample?'手动填写':'填入示例'}}</button></view>
+        <input class="formInput" data-key="profileLink" aria-label="社交主页" wx:if="{{!usingSample}}" bindinput="field" value="{{profileLink}}" placeholder="小红书 / LinkedIn / 脉脉链接" maxlength="300" cursor-spacing="60"/>
+        <view wx:else class="formInput sampleBadge"><image class="toolIcon" src="/assets/icons/check.svg"/>已填入示例链接</view>
       </block>
       <block wx:else>
         <view class="portrait {{paper?'livePreview':''}}" wx:if="{{!paper||publicCard}}">
@@ -147,18 +148,16 @@
           <view class="words">{{bio}}</view>
         </view>
         <view wx:if="{{step===3}}" class="sampleRow">
-          <button class="photoAdd" bindtap="photo" aria-label="上传真人照"><image wx:if="{{photo}}" src="{{photo}}" mode="aspectFill"/><image wx:else class="toolIcon" src="/assets/icons/camera.svg"/>{{photo?'更换':'选照片'}}</button>
-          <text class="kicker">示例</text>
-          <button wx:for="{{samples}}" wx:key="*this" class="sample {{photo==='/assets/'+item+'.jpg'?'isChosen':''}}" aria-label="示例照片 {{index+1}}" aria-pressed="{{photo==='/assets/'+item+'.jpg'}}" data-photo="{{item}}" bindtap="testPhoto"><image src="/assets/{{item}}.jpg" mode="aspectFill"/></button>
+          <button class="photoAdd" bindtap="photo" aria-label="上传真人照"><image wx:if="{{photo}}" src="{{photo}}" mode="aspectFill"/><image wx:else class="toolIcon" src="/assets/icons/camera.svg"/>{{photo?'更换照片':'上传真人照片'}}</button>
         </view>
         <view wx:if="{{!profileOnly&&!cloudTest}}" class="kind">
-          <button class="{{!eventPhoto?'picked':''}}" aria-pressed="{{!eventPhoto}}" data-mode="match" bindtap="visibility"><image src="/assets/icons/lock.svg"/>互选后可见</button>
+          <button class="{{!eventPhoto?'picked':''}}" aria-pressed="{{!eventPhoto}}" data-mode="match" bindtap="visibility"><image src="/assets/icons/lock.svg"/>认识后可见</button>
           <button class="{{eventPhoto?'picked':''}}" aria-pressed="{{eventPhoto}}" data-mode="event" bindtap="visibility"><image src="/assets/icons/eye.svg"/>本场可见</button>
         </view>
-        <view class="sub yearHint">{{cloudTest?'请选示例图，仅供云端审核':profileOnly?'更换照片后，各场恢复互选后可见':paper&&!publicCard?'照片只用于线上名片，不印在名牌上':eventPhoto?'仅本场确认参加的人可见真人照':paper?'互选前，大家看到的是你的 incho':'互选前显示虚拟头像'}}</view>
+        <view class="sub yearHint">{{cloudTest?'请上传本人清晰正脸照，用于人工审核':profileOnly?'更换照片后，各场恢复认识后可见':paper&&!publicCard?'需本人清晰正脸照，仅用于线上名片，不印在门店名牌上':eventPhoto?'仅本场确认参加的人可见':'现场交换同频码或互选后，对方才可见'}}</view>
         <checkbox-group wx:if="{{step===3}}" bindchange="consent">
           <label class="consent"><view class="nativeChoice"><checkbox value="adult" checked="{{adult}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{adult?'checked':''}}"><image wx:if="{{adult}}" src="/assets/icons/check.svg"/></view>我已满 18 岁</label>
-          <label class="consent"><view class="nativeChoice"><checkbox value="ok" checked="{{consent}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{consent?'checked':''}}"><image wx:if="{{consent}}" src="/assets/icons/check.svg"/></view>{{cloudTest?(paper?'同意上传测试名片、称号、照片和主页至云端审核':'同意上传测试名片、照片和主页至云端审核'):'同意模拟核验照片和主页，不作宣传'}}</label>
+          <label class="consent"><view class="nativeChoice"><checkbox value="ok" checked="{{consent}}" color="#1a1a17"/></view><view aria-hidden="true" class="mark {{consent?'checked':''}}"><image wx:if="{{consent}}" src="/assets/icons/check.svg"/></view>同意提交资料与照片用于报名审核</label>
         </checkbox-group>
         <view wx:elif="{{!profileOnly}}" class="linePick"><image class="toolIcon" src="/assets/icons/ticket.svg"/><view class="grow">{{event.title}}<view class="sub">{{event.time}} · {{event.area}}</view></view></view>
       </block>
@@ -176,8 +175,8 @@
       <view wx:if="{{showDeck&&poster.year}}" class="brandHeroLite">
         <view class="brandName">InTune<em>同频</em></view>
       </view>
-      <button wx:else class="companion" bindtap="openCompanion" aria-label="打开我的 incho">
-        <image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/>incho
+      <button wx:else class="companion" bindtap="openCompanion" aria-label="打开小助手">
+        <image mode="aspectFit" class="{{petPlaying?'pose'+persona:''}}" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/>小助手
       </button>
       <button wx:if="{{showDeck&&poster.year}}" class="scan" bindtap="scan" aria-label="扫一扫"><image src="/assets/icons/scan.svg"/></button>
       <button wx:if="{{!(showDeck&&poster.year)}}" class="act" bindtap="done">{{event?(rootEntry?'先看活动':'回到活动'):preview?'退出预览':edit&&!returning?'取消编辑':returning?'继续逛':'先逛逛'}}<image class="chev" src="/assets/icons/next.svg"/></button>
@@ -286,7 +285,7 @@
       <button class="back" bindtap="back" aria-label="上一步"><image class="chev" src="/assets/icons/next.svg"/></button>
       <view class="beats" aria-label="第 {{step+1}} 步，共四步"><view wx:for="{{steps}}" wx:key="*this" class="{{index<=step?'on':''}}"/></view>
       <button wx:if="{{step>1 && !revising}}" class="progressEnd" bindtap="editPrevious" aria-label="修改之前的资料"><image class="toolIcon" src="/assets/icons/edit.svg"/></button>
-      <button wx:else class="progressEnd" bindtap="playPet" aria-label="和 incho 打个招呼"><image class="peticon {{petPlaying?'pose'+persona:''}}" mode="aspectFit" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
+      <button wx:else class="progressEnd" bindtap="playPet" aria-label="打个招呼"><image class="peticon {{petPlaying?'pose'+persona:''}}" mode="aspectFit" src="/assets/{{petPlaying?'tap':'p'}}{{persona}}.png"/></button>
     </view>
     <form wx:if="{{step===1}}" class="signatureForm" bindsubmit="signature">
       <view class="signatureCard">
@@ -388,7 +387,7 @@
     <input class="nameInput" placeholder="输入邀请人发来的口令" maxlength="24" value="{{inviteText}}" data-key="inviteText" bindinput="field" bindconfirm="invitation"/>
     <view wx:if="{{inviteError}}" class="hint">{{inviteError}}</view><button class="primary entryGo" bindtap="invitation">收下邀请</button>
   </native-sheet>
-  <native-sheet open="{{companionOpen}}" bindclose="closeCompanion" title="我的 incho">
+  <native-sheet open="{{companionOpen}}" bindclose="closeCompanion" title="小助手">
     <image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/><view class="h2">我们怎么开始？</view>
     <view class="alternates"><button class="act" data-path="note" bindtap="choose"><image class="toolIcon" src="/assets/icons/edit.svg"/>写一句话</button>
       <button class="act" data-path="bubbles" bindtap="choose"><image class="toolIcon" src="/assets/icons/bubbles.svg"/>选身份气泡</button></view>

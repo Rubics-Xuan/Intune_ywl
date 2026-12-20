@@ -66,7 +66,7 @@ async function run(){
     assert.equal((await call('status',{},'')).error,'AUTH')
     await p.cloudRequest()
     assert.equal(p.data.step,1)
-    const fields={nick:'测试',bio:'喜欢音乐',industry:'设计',topics:['音乐'],photo:'/assets/3.jpg',adult:true,consent:true,profileLink:'https://www.xiaohongshu.com/user/profile/intune-demo',step:3,bpSchool:'清华',bpHome:'四川',bpWant:'看展'}
+    const fields={nick:'测试',bio:'喜欢音乐',industry:'设计',topics:['音乐'],photo:'/assets/3.jpg',adult:true,consent:true,profileLink:'https://www.xiaohongshu.com/user/profile/intune-demo',step:3,bpSchool:'清华',bpHome:'四川',bpWant:'看展',genderIdx:0,seeksIdx:2,birthDate:'1996-08-15'}
     if(p.data.event.onsite)fields.badgeTitle='黑胶收藏家'
     const validExtra={nick:fields.nick,bio:fields.bio,industry:fields.industry,topics:fields.topics,adult:true,consent:true,profileLink:fields.profileLink,photo:'aGVsbG8='}
     assert.equal((await call('submit',{...validExtra,bp:{mbti:'XXXX'}})).error,'FORM')

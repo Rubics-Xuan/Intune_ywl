@@ -59,7 +59,7 @@
 .iconPerson.picked image{box-shadow:0 0 0 2px var(--brand)}
 .iconPerson.picked{color:var(--brand);font-weight:650}
 .iconPerson text{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.codeDock{margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--warm);font-size:13px;font-weight:600;gap:8px}
+.codeDock{position:sticky;bottom:0;z-index:2;margin-top:8px;padding:10px 12px;border-radius:14px;background:var(--warm);font-size:13px;font-weight:600;gap:8px;box-shadow:0 -4px 12px rgba(30,25,20,.04)}
 .codeInput{width:96px;padding:7px 10px;border-radius:9px;background:#fff;font-size:15px;letter-spacing:1px}
 .codeDock .primary{min-height:38px;padding:6px 14px;font-size:13px}
 .unlockCard{margin:14px 0;padding:15px;border-radius:16px;background:var(--warm)}

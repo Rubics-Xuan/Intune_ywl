@@ -104,7 +104,7 @@ const actions={
     refresh(this,s,{lane:'bingo',sheet:'cell',cellIndex:+index,cellQuery:'',palId:'',meetCode:'',suggestionId:'',guideOpen:false})
   },
   searchGuest(e){this.render(store.snapshot(),{cellQuery:e.detail.value||'',palId:this.data.palId})},
-  choosePal(e){this.setData({palId:e.currentTarget.dataset.id,meetCode:''})},
+  choosePal(e){this.render(store.snapshot(),{palId:e.currentTarget.dataset.id,meetCode:''})},
   inputMeetCode(e){this.setData({meetCode:e.detail.value})},
   likePal(e){this.react({currentTarget:{dataset:{action:'like'}}},e.currentTarget.dataset.id)},
   nextCell(){

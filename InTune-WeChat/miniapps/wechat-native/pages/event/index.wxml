@@ -139,8 +139,8 @@
     <view wx:if="{{recap.available}}" class="reunion">
       <block wx:if="{{!recap.visible}}">
         <view class="h2">还想和谁接着聊？</view>
-        <view class="sub">散场后 24 小时内，向同场参与者展示昵称和 incho。互选才开私聊。</view>
-        <button class="soft wide" bindtap="reunion" data-action="join">展示我的 incho</button>
+        <view class="sub">散场后 24 小时内，向同场朋友展示昵称和虚拟头像。互选后可私聊。</view>
+        <button class="soft wide" bindtap="reunion" data-action="join">展示我的名片</button>
       </block>
       <block wx:else>
         <view class="bar"><view class="h2">同场再遇</view><button class="act" data-action="hide" bindtap="reunion">退出互选</button></view>

@@ -67,7 +67,7 @@
     <include src="./friends.wxml"/>
   </view>
 
-  <view class="demoFoot"><button bindtap="afterParty">结束今晚</button></view>
+  <view wx:if="{{!visit.remote}}" class="demoFoot"><button bindtap="afterParty">结束今晚</button></view>
 
   <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll" bindtap="closeGuide">
     <view class="guideCard" catchtap="stopScroll">

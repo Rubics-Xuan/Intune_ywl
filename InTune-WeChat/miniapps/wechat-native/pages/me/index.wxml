@@ -49,7 +49,7 @@
   <view class="quickMenu">
   <button wx:if="{{registered||pro||orders.length}}" class="row menuItem" data-sheet="billing" bindtap="open"><image class="toolIcon" src="/assets/icons/ticket.svg"/><text class="grow">订单与订阅</text><image class="chev" src="/assets/icons/next.svg"/></button>
   <button wx:if="{{registered}}" class="row menuItem" data-sheet="invite" bindtap="open"><image class="toolIcon" src="/assets/icons/send.svg"/><text class="grow">邀请朋友</text><image class="chev" src="/assets/icons/next.svg"/></button>
-  <button class="row menuItem" bindtap="assistant"><image class="toolIcon" src="/assets/icons/bubbles.svg"/><text class="grow">incho 助手</text><image class="chev" src="/assets/icons/next.svg"/></button>
+  <button class="row menuItem" bindtap="assistant"><image class="toolIcon" src="/assets/icons/bubbles.svg"/><text class="grow">同频小助手</text><image class="chev" src="/assets/icons/next.svg"/></button>
   <button class="row menuItem" data-sheet="settings" bindtap="open"><image class="toolIcon" src="/assets/icons/sliders.svg"/><text class="grow">设置</text><image class="chev" src="/assets/icons/next.svg"/></button>
   </view>
 <native-sheet open="{{!!sheet}}" bindclose="close">
@@ -105,7 +105,7 @@
   <button class="act wide" bindtap="card">身份认证</button>
 </block>
 <block wx:elif="{{sheet==='proof'}}"><view class="h2">身份认证</view><view class="group"><text class="sub">名片展示</text><view>{{registered?name:'你的昵称'}}</view><text class="sub">{{identity.visible?identity.label+'已核验':'未展示认证'}}</text></view><view class="cell">真人核验 <text class="sub">{{proofs.selfie||'未提交'}}</text></view><view class="cell">{{identity.label||proofs.kind||'学生或工作身份'}} <text class="sub">{{proofs.status||'未提交'}}</text></view><view wx:if="{{identity.label}}" class="cell">{{identity.visible?'在名片上展示':'仅自己可见'}}<switch checked="{{identity.visible}}" bindchange="visibility" color="#355d48"/></view><view class="quietline">材料仅用于核验，通过后默认仅自己可见。</view><button class="act wide" bindtap="proofMaterials">{{registered?'更新材料':'建立名片'}}</button><button wx:if="{{sample && proofs.status==='待审核'}}" class="primary wide" bindtap="proof">预览通过状态</button></block>
-<block wx:elif="{{sheet==='personas'}}"><view class="h2">我的 incho</view><view class="personaGrid"><view wx:for="{{personas}}" wx:key="index" class="option {{persona===index?'selected':''}}" data-index="{{index}}" bindtap="pet"><image class="{{persona===index?'pose'+index:''}}" src="/assets/{{persona===index?'tap':'p'}}{{index}}.png"/><text>{{item[0]}}</text></view></view></block>
+<block wx:elif="{{sheet==='personas'}}"><view class="h2">我的专属形象</view><view class="personaGrid"><view wx:for="{{personas}}" wx:key="index" class="option {{persona===index?'selected':''}}" data-index="{{index}}" bindtap="pet"><image class="{{persona===index?'pose'+index:''}}" src="/assets/{{persona===index?'tap':'p'}}{{index}}.png"/><text>{{item[0]}}</text></view></view></block>
 <block wx:elif="{{sheet==='palette'}}"><view class="h2">外观</view><view class="cell" wx:for="{{palettes}}" wx:key="*this" data-value="{{item}}" bindtap="appearance">{{item}} {{item===palette?'✓':''}}</view></block>
 
 <block wx:elif="{{sheet==='invite'}}">
@@ -118,7 +118,7 @@
   <button class="primary wide" open-type="share">发给朋友<image class="toolIcon" src="/assets/icons/rise.svg"/></button>
   <button class="copyWord" bindtap="copyInvite">复制口令 · {{inviteCode}}</button>
 </block>
-<block wx:elif="{{sheet==='billing'}}"><view class="h2">{{pro?'incho Pro':'免费版'}}</view><view class="quietline">{{pro?'每日 12 张名片 · 不限次协调见面':'每日 5 张名片 · 首次约见面免费'}}</view><view wx:if="{{pro}}" class="sub">有效至 {{expires}}</view>
+<block wx:elif="{{sheet==='billing'}}"><view class="h2">{{pro?'同频 Pro':'免费版'}}</view><view class="quietline">{{pro?'每日 12 张名片 · 不限次协调见面':'每日 5 张名片 · 首次约见面免费'}}</view><view wx:if="{{pro}}" class="sub">有效至 {{expires}}</view>
 <view wx:for="{{orders}}" wx:key="index" class="cell"><view>{{item.title}}{{item.depositFen?' · 定金':''}}<view class="sub">{{item.date}} · {{item.method}} · {{item.label}}</view></view><view>¥{{item.total}}<view class="sub">实付 ¥0</view></view></view></block>
 <view wx:else class="testMenu">
   <view class="h2">体验指南</view>
