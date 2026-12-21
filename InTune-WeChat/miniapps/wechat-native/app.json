@@ -12,25 +12,25 @@
   ],
   "window": {
     "navigationBarTitleText": "",
-    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarBackgroundColor": "#FBF5EA",
     "navigationBarTextStyle": "black",
-    "backgroundColor": "#ffffff"
+    "backgroundColor": "#FBF5EA"
   },
   "tabBar": {
-    "color": "#78736e",
-    "selectedColor": "#ac482b",
-    "backgroundColor": "#ffffff",
+    "color": "#8A7773",
+    "selectedColor": "#712F38",
+    "backgroundColor": "#FFFDF8",
     "borderStyle": "white",
     "list": [
       {
         "pagePath": "pages/world/index",
-        "text": "同场",
+        "text": "活动",
         "iconPath": "assets/world.png",
         "selectedIconPath": "assets/world-active.png"
       },
       {
         "pagePath": "pages/chats/index",
-        "text": "匹配",
+        "text": "消息",
         "iconPath": "assets/chats.png",
         "selectedIconPath": "assets/chats-active.png"
       },

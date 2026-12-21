@@ -60,14 +60,23 @@ function review(s,e,to){
 }
 function arrive(s,e){
   if(!launch.isLaunch(e)||s.applications[e.id]!=='approved'||s.timeChanges?.[e.id]?.pending||
+      (e.onsite&&(!s.registered||!s.adult))||
       !receipt(s,e.id)||!launch.active(e)||!admissionNumber(s,e))return false
+  if(e.onsite){
+    // One local attendee follows the fixture admissions. Freeze the printed badge on arrival.
+    const index=e.taken||0,tables=e.tables?.length?e.tables:['入口领卡台']
+    s.floor=s.floor||{}
+    s.floor[e.id]={pass:s.passes[e.id],num:String(index+1).padStart(3,'0'),
+      table:tables[index%tables.length],name:s.name,title:s.badgeTitles?.[e.id]||'',
+      step:0,used:{}}
+  }
   s.applications[e.id]='arrived'
   if(!s.vip)s.vip={eventId:e.id,at:Date.now(),number:String(1000+Math.floor(Math.random()*9000))}
   launch.stage(s,e,'arrived')
   return true
 }
 function clearSeat(s,id){
-  for(const field of ['eventPhotos','holds','late','passes','circleLikes','yearDrafts']){
+  for(const field of ['eventPhotos','holds','late','passes','circleLikes','yearDrafts','floor']){
     if(s[field])delete s[field][id]
   }
   if(s.timeChanges?.[id])s.timeChanges[id].pending=false
@@ -112,7 +121,7 @@ function admissionNumber(state,event) {
 }
 function quote(state, kind, event) {
   if (kind === 'pro' && !state.pro) {
-    return {kind, title:'incho Pro', detail:'30 天 · 每日最多 12 张名片 · 20 万 token', list:proPrice, total:proPrice}
+    return {kind, title:'同频 Pro', detail:'30 天 · 每日最多 12 张名片 · 不限次协调见面', list:proPrice, total:proPrice}
   }
   if(kind==='ticket' && launch.isLaunch(event) && (expire(state,event)||state.timeChanges?.[event.id]?.pending||!launch.active(event)))return null
   if (kind === 'ticket' && needsTicket(state, event)) {

@@ -3,7 +3,7 @@
 .chatHead .sub{font-size:12px}
 .log{height:clamp(185px,42vh,390px);margin:8px 0 3px}
 .opening{box-sizing:border-box;min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;text-align:center;padding:6px 15px}
-.openingPet{width:56px;height:56px}.openingStory{font-size:17px;line-height:1.6;font-weight:500}.opening .act{font-size:13px;min-height:40px}
+.openingPet{width:56px;height:56px}.openingStory{font-size:17px;line-height:1.6;font-weight:500}.openingCue{font-size:13px;color:var(--muted);line-height:1.5}.opening .act{font-size:13px;min-height:40px}
 .line{display:flex;margin:10px 0}.bubble{max-width:79%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--soft);word-break:break-word;line-height:1.55;font-size:15px}
 .me{justify-content:flex-end}.me .bubble{background:var(--leaf);border-radius:18px 18px 6px 18px}
 .activityLink{display:flex;margin-top:6px;background:#ffffffb0}
@@ -14,7 +14,7 @@
 .helper,.dismiss,.helpAction,.history,.tripButton,.blockUser{display:flex;align-items:center;justify-content:center}
 .helper,.dismiss{width:44px;height:44px;flex:none}.chatPet{width:38px;height:38px;animation:breathe 2.8s ease-in-out infinite}
 .helpAction{font-size:13px;color:var(--muted);min-height:44px;gap:4px}.dismiss{font-size:20px;color:var(--muted)}.prompt .act{font-size:13px;padding:8px 11px;border-radius:22px}
-.compose .input{margin:0;border-radius:23px;padding:0 17px}.compose .primary{flex:none;border-radius:23px;height:46px}
+.compose .input{margin:0;padding:0 17px;border-radius:12px;background:#f7f7f7}.compose .primary{flex:none;border-radius:12px;min-height:44px}
 @keyframes breathe{50%{transform:translateY(-3px)}}
 @media(max-height:580px){.log{height:34vh}.openingPet{width:42px;height:42px}.openingStory{font-size:16px}}
 @media(prefers-reduced-motion:reduce){.chatPet{animation:none}}
@@ -26,8 +26,8 @@
 @keyframes noteIn{from{opacity:.5;transform:translateY(4px)}}
 
 .sharedOrigin{text-align:center;color:#53665b;background:#f4f5ee;border-radius:16px;padding:14px 8px;font:550 19px/1.7 Georgia,"Songti SC",serif}
-.sharedLabel{font:13px/1.6 sans-serif}.opening.together{min-height:0;padding-top:12px}
-.trip .bar{width:100%;justify-content:space-between;min-height:44px;text-align:left;font-size:14px}
+.sharedLabel{font:13px/1.6 sans-serif}
+.trip .bar{width:100%;min-height:44px;text-align:left;font-size:14px}
 .tripActions{display:flex;align-items:center;flex-wrap:wrap;gap:2px;color:var(--accent);font-size:13px}
 .tripActions .tripButton{padding:9px;min-height:40px;font-size:13px}
 .trip .perk{margin:4px -8px -5px;padding:10px 12px 5px;text-align:left;border-radius:12px;color:#ffedc8;background:linear-gradient(135deg,#4b3c2c,#241d18)}
@@ -36,6 +36,3 @@
 .perk .undo{color:#edd9c3;background:none;margin:auto}
 .blockUser{margin:8px auto 0;color:#a04526;font-size:13px;min-height:44px}
 .sharedPair .photoPair,.sharedPair .personAge,.sharedPair .personSheet>.sub,.sharedPair .personLine:last-child{display:none}
-.conversation .compose .primary{border-radius:12px;min-height:44px}
-.conversation .compose .input{border-radius:12px;background:#f7f7f7}
-.conversation .helpAction{min-height:44px;color:var(--muted)}

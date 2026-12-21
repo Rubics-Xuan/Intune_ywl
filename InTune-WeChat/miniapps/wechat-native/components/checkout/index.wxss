@@ -5,14 +5,14 @@
 .billDetail,.benefit{color:#616b63;font-size:13px;line-height:1.6}.benefit{margin-top:10px}
 .charges{margin:18px 0;padding:13px 18px;background:#f7f6f0;border-radius:14px}
 .chargeRow{padding:4px 0;font-size:14px}.charges .sum{border-top:1px dashed #c8c5b9;margin-top:9px;padding-top:12px}.sum .priceDue{font:26px/1 Georgia,serif}
-.methods{gap:8px;margin:15px 0}.methods .billOption,.later{background:#fff;color:#414c44;font-size:14px;line-height:1.5;padding:10px;min-height:44px;margin:0}.methods .billOption{flex:1;border:1px solid #dfe0d8;border-radius:12px}.methods .billOption.chosen{border-color:#647468;background:#f2f5ef}.methods .billOption::after,.later::after{border:none}.later{width:100%;margin-top:5px}
+.methods{gap:8px;margin:15px 0}.methods .billOption,.later{background:#fff;color:#414c44;font-size:14px;padding:10px;min-height:44px;margin:0}.methods .billOption{flex:1;border:1px solid #dfe0d8;border-radius:12px}.methods .billOption.chosen{border-color:#647468;background:#f2f5ef}.later{width:100%;margin-top:5px}
 
 @media(max-height:600px){
   .billTitle{margin:12px 0 3px;font-size:24px}.billhead{padding-bottom:7px}
   .charges{margin:10px 0;padding:8px 12px}.chargeRow{padding:3px 0}.charges .sum{margin-top:5px;padding-top:6px}
   .methods{margin:10px 0}.benefit{margin-top:6px}.later{margin-top:0}
 }
-.methods .billOption,.later,.yearBill .primary{display:flex;align-items:center;justify-content:center;line-height:1.4}
+.methods .billOption,.later{display:flex;align-items:center;justify-content:center;line-height:1.4}
 .yearBill{color:var(--ink,#29241f)}.yearBill .charges{background:var(--tint,#fbf5ed);border-radius:18px}
 .yearBill .primary{background:#191919;margin-top:15px;border-radius:12px;min-height:50px}
 .yearBill .methods{margin:10px 0 0}.yearBill .methods .billOption{font-size:13px;border-radius:22px;background:var(--soft,#f7f5f2);border:0;color:var(--muted,#70645a)}
@@ -26,3 +26,13 @@
 .yearBill .sum .priceDue{font:650 23px/1.25 sans-serif;color:var(--accent,#ae4c2c)}
 .yearBill .benefit{text-align:center}
 @media(max-width:350px),(max-height:600px){.summary{gap:10px;margin-top:10px}.billPhoto{width:60px;height:70px}.summary .billDetail,.yearBill .benefit{font-size:12px}.yearBill .primary{margin-top:10px}}
+.onSiteBill .primary{background:#712F38;color:#FFF6E2;border-radius:18px}
+.onSiteBill .summary{margin-top:17px}
+.onSiteBill .summary .billPhoto{height:76px;border-radius:18px}
+.onSiteBill .summary .billDetail{overflow-wrap:anywhere}
+.onSiteBill .charges{margin:16px 0 9px;background:var(--tint,#fcf5ef)}.onSiteBill .sum .priceDue{font-size:25px;font-weight:600}
+.onSiteBill .methods{margin-top:7px}
+.onSiteBill .methods .billOption{background:transparent}
+.onSiteBill .methods .billOption:first-child{background:var(--soft,#f7f5f2);color:var(--ink)}
+.onSiteBill .paymentFail{color:#9b3c23}
+.onSiteBill .billInfo{flex:1;min-width:0}

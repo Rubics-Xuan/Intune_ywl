@@ -7,22 +7,31 @@ const commit=require('../../data/render')
 const reveal=require('../../data/reveal')
 const entry=require('../../data/entry')
 const codes=require('../../data/codes')
+const cloudLive=require('../../data/cloudLive')
 
 function deadline(ms){
   if(!ms)return ''
   const d=new Date(ms+8*3600000)
   return (d.getUTCMonth()+1)+'月'+d.getUTCDate()+'日 '+d.toISOString().slice(11,16)
 }
-function description(s,e,status,order){
+function description(s,e,status,order,closed){
+  if(e.onsite&&status==='arrived')return !closed
+    ?['已签到','九宫格与现场指南已开启。']
+    :['纪念票根','和聊得来的朋友接着聊。']
   if(status==='arrived')return [(s.name.length>5?'我':s.name+' ')+'已下班','签到成功 · 同频会员已生效']
   if(!launch.active(e))return ['这场活动已结束','下次一起下班。']
   const change=s.timeChanges?.[e.id]
   if(status==='approved'&&change?.pending)return ['开场时间有变','原定 '+change.previous+'，请确认新时间。']
+  if(e.onsite){
+    if(status==='pending')return ['报名已提交','资料审核中，通过后再付款。']
+    if(status==='approved'&&order)return ['出票成功',e.host]
+    if(status==='declined')return ['这次没能安排上','本场未收取费用，可订阅下场同主题局提醒。']
+  }
   if(e.depositFen){
     if(status==='approved'&&!order)return ['审核通过，待付定金','请在 '+deadline(s.holds?.[e.id])+' 前付定金锁位']
     if(status==='approved'&&order?.depositFen)return ['已锁位，'+e.day+'见',e.host]
     if(status==='pending')return ['等待主理人审核','通过后再付定金，进度可在「我的」查看。']
-    if(status==='declined')return ['这次没能安排上','未收取定金。期待下次见。']
+    if(status==='declined')return ['这次没能安排上','未收取费用。可订阅下场同主题局提醒。']
     if(status==='expired')return ['留位已过期','未收取定金，可重新申请。']
   }
   if(status==='approved')return order?['已购票，'+e.day+'见',e.host]:['审核通过，待付款','席位保留至 '+deadline(s.holds?.[e.id])]
@@ -76,12 +85,13 @@ Page({
     clearTimeout(this.expiry)
     const pendingTicket=booking.needsTicket(s,event), price=booking.price(s,event)
     const expiresAt=recap&&!recap.expired?s.recaps[this.id].ended+86400000:
-      !seasonal?0:pendingTicket?s.holds?.[this.id]:event.end+(status==='arrived'?86400000:0)
+      !seasonal?0:pendingTicket?s.holds?.[this.id]:event.end+(status==='arrived'&&!launch.active(event)?86400000:0)
     if(expiresAt>Date.now()){
       this.expiry=setTimeout(()=>this.refresh(),Math.min(2147483647,expiresAt-Date.now()+20))
       this.expiry.unref?.()
     }
-    const closed=seasonal && !launch.active(event)
+    const visit=event.onsite&&status==='arrived'&&s.floor?.[event.id]
+    const closed=seasonal && (!launch.active(event)||!!visit?.ended)
     const previousPass=s.passes?.[this.id], pass=booking.admissionNumber(s,event)
     if(pass && pass!==previousPass)store.save(s)
     const order=booking.receipt(s,this.id)
@@ -94,11 +104,24 @@ Page({
     else if(!s.registered)action=s.openingCard?'继续填写名片':'注册并报名'
     else if(!booking.verified(s))action=s.proofs?.status==='待审核'?'模拟完成认证':'补全认证'
     if(seasonal){
-      const eligible=circle.access(s,event)
+      const eligible=event.onsite&&closed?'':circle.access(s,event)
       patch.present=!!eligible
+      patch.localDemo=!cloudLive.enabled()
       patch.canShowPass=!!(eligible==='full' && pass && status==='approved' && !closed)
       patch.reviewing=!closed&&['pending','revision','waiting'].includes(status)
-      patch.detail=description(s,event,status,order)
+      patch.detail=description(s,event,status,order,closed)
+      if(event.onsite){
+        patch.badge=s.badgeTitles?.[event.id]||''
+        // The poster already identifies a rehearsal. Keep the full venue for the map and the pass.
+        patch.placeLabel=event.place.replace(/（示例）$/,'')
+        const change=s.timeChanges?.[event.id]
+        patch.moved=change?.pending&&status==='approved'&&!closed?{
+          previous:change.previous.split(' ').pop(),next:event.time.split(' ').pop()
+        }:null
+        patch.stage=status==='arrived'?3:order?2:pendingTicket?1:0
+        patch.stub=visit?{name:visit.name,title:visit.title,num:visit.num,caption:closed
+          ?(visit.step===3?'点亮 Bingo':'下班快乐'):visit.table+'领卡'}:null
+      }
       const visible=!!s.eventPhotos?.[event.id]
       patch.profile=eligible||patch.reviewing?{name:s.name,bio:s.bio,industry:s.yearProfile?.industry||'',photo:visible?s.avatar:'',pet:s.persona,visible}:null
       const admit=eligible==='full'&&status==='approved'&&order&&pass&&!closed
@@ -113,7 +136,7 @@ Page({
       if((patch.sheet??sheet)!=='share')patch.invitePayload=''
     }
     commit(this,{...patch,change:s.timeChanges?.[this.id]||null,recap,seasonal,closed,friend:!!this.friend,late:!!s.late?.[this.id],sharedEntry:this.sharedEntry,pass,action,loaded:true,theme:store.theme(s),enjoyed:!!s.outingFeedback?.[this.id],event,guests:seasonal?[]:store.publicGuests(event,s),
-      status,label:store.admission(s,event),applied:!!status,registered:s.registered,locked,
+      status,label:store.admission(s,event),applied:!!status,registered:s.registered,locked,subscribed:!!s.nextReminders?.[event.theme],hasNext:!!launch.nextSame(event),
       shareCode:event.inviteCode && booking.canApply(s,event)?event.inviteCode:'',
       pendingTicket,price:order||price,order:order||null,invited:!!s.eventInvites?.[this.id] || !!(s.invited&&event.inviteOnly)})
   },
@@ -138,7 +161,7 @@ Page({
   shareCard(){
     if(!this.data.seasonal){this.setData({sheet:'share'});return}
     const s=store.snapshot(),event=store.event(this.id,s)
-    if(!event||!launch.active(event)||s.timeChanges?.[event.id]?.pending){this.render(s);return}
+    if(!event||!launch.active(event)||s.floor?.[event.id]?.ended||s.timeChanges?.[event.id]?.pending){this.render(s);return}
     const via=store.shareEvent(event,s).path.split('&via=')[1]
     this.render(s,{sheet:'share',invitePayload:codes.invite(event.id,via)})
   },
@@ -147,19 +170,32 @@ Page({
     this.refresh()
     if(this.data.pendingTicket&&!this.data.change?.pending)this.setData({sheet:'checkout'})
   },
-  paid(){this.showProgress()},
+  paid(){this.showProgress();if(this.data.event?.onsite&&!cloudLive.enabled())this.controls()},
   close(){this.render(store.snapshot(),{sheet:''})},
   nextNight(){
-    if(this.data.event.depositFen&&this.data.status==='declined'){
-      wx.reLaunch({url:'/pages/register/index'})
-      return
-    }
-    const other=launch.series.find(e=>e.id!==this.id&&launch.active(e))
-    if(other)wx.redirectTo({url:'/pages/event/index?id='+other.id})
-    else this.world()
+    const next=launch.nextSame(this.data.event)
+    if(next){wx.redirectTo({url:'/pages/event/index?id='+next.id});return}
+    if(this.data.status==='declined'){wx.reLaunch({url:'/pages/register/index'});return}
+    this.world()
+  },
+  subscribeNext(){
+    const s=store.snapshot(),e=this.data.event
+    if(!e?.theme||this.data.status!=='declined')return
+    s.nextReminders={...s.nextReminders,[e.theme]:!s.nextReminders?.[e.theme]}
+    store.save(s);this.render(s)
   },
   world(){wx.switchTab({url:'/pages/world/index'})},
-  vip(){wx.switchTab({url:'/pages/me/index'})},
+  chats(){wx.switchTab({url:'/pages/chats/index'})},
+  keepsake(){
+    const s=store.snapshot()
+    if(s.applications[this.id]!=='arrived'||!s.floor?.[this.id]){this.render(s);return}
+    s.currentEvent=this.id;s.openCircle=true;store.save(s);this.world()
+  },
+  vip(){
+    const s=store.snapshot()
+    if(s.vip){s.focusBenefit=this.id;store.save(s)}
+    wx.switchTab({url:'/pages/me/index'})
+  },
   pool(){
     const s=store.snapshot()
     if(booking.expire(s,this.data.event)||!circle.access(s,this.data.event)){
@@ -224,11 +260,25 @@ Page({
     this.showProgress(s)
   },
   simulate(e){
+    if(cloudLive.enabled())return
     const s=store.snapshot(),from=s.applications[this.id],to=e.currentTarget.dataset.to
     if(this.data.seasonal){
       const event=store.event(this.id,s)
-      if(to==='arrived')booking.arrive(s,event)
-      else booking.review(s,event,to)
+      if(!event)return
+      if(to==='arrived'){
+        if(event.onsite&&this.data.pass!==s.passes?.[event.id]){this.showProgress(s);return}
+        if(booking.arrive(s,event)&&event.onsite){
+          s.currentEvent=event.id
+          s.openCircle=true
+          store.save(s)
+          this.render(s,{sheet:''})
+          this.world()
+          return
+        }
+      }else{
+        if(!booking.review(s,event,to)){this.render(s);return}
+        if(event.onsite&&to==='approved'&&e.currentTarget.dataset.pay)this.openCheckout=true
+      }
       store.save(s);this.showProgress(s);return
     }
     const next={pending:['waiting','approved'],waiting:['approved'],approved:['arrived']}
@@ -239,15 +289,18 @@ Page({
   },
   postpone(){
     const s=store.snapshot(),e=store.event(this.id,s)
-    if(!launch.isLaunch(e)||s.timeChanges?.[this.id]||s.applications[this.id]!=='approved')return
+    if(!launch.isLaunch(e)||s.timeChanges?.[this.id]||s.applications[this.id]!=='approved'||!launch.active(e)){this.refresh();return}
     const start=e.start+1800000
     s.timeChanges={...s.timeChanges,[this.id]:{previous:e.time,time:deadline(start),start,pending:true}}
     store.save(s);this.showProgress(s)
   },
   reconfirm(){
     const s=store.snapshot(),change=s.timeChanges?.[this.id]
-    if(!change?.pending||s.applications[this.id]!=='approved')return
+    const event=store.event(this.id,s)
+    if(!change?.pending||s.applications[this.id]!=='approved'||!event||!launch.active(event)){this.refresh();return}
+    if(booking.expire(s,event)){store.save(s);this.showProgress(s);return}
     change.pending=false
+    if(event.onsite&&booking.needsTicket(s,event))this.openCheckout=true
     store.save(s);this.showProgress(s)
   },
   late(){
@@ -306,7 +359,7 @@ Page({
   onShareAppMessage(){
     const e=this.data.event
     const card=e?store.shareEvent(e):{title:'InTune',path:'/'+entry.home}
-    if(this.data.seasonal&&this.data.status==='arrived')
+    if(this.data.seasonal&&!e?.onsite&&this.data.status==='arrived')
       return {...card,title:'我已下班！ · '+e.title,imageUrl:e.photo}
     return e?.photo?{...card,imageUrl:e.photo}:card
   }

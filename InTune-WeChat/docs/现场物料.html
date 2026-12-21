@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>InTune · 现场物料</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#29241f;font:14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--ink:#9c351d;--tint:#ffdfbf;--fade:#fff6ec;--pop:#ec703d;--muted:#746d63}
+body.tea{--ink:#15594f;--tint:#d1ecdc;--fade:#f2faf4;--pop:#488774}
+h1,h2,h3,p{margin:0}button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:none;background:none;padding:10px 15px;font-weight:600;min-height:42px;border-radius:12px}
+button:focus-visible,input:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+header,main{max-width:1216px;margin:auto;padding:28px}header,nav,.line,footer,.bar,.sub{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding-bottom:4px}header strong{font-size:26px;letter-spacing:-.06em}header span{color:var(--muted);font-size:13px}
+main{display:grid;grid-template-columns:330px minmax(0,1fr);gap:28px;align-items:start}
+aside{background:white;padding:24px;border-radius:23px;box-shadow:0 6px 28px #1c211808;position:sticky;top:12px}
+h1{font-size:23px;letter-spacing:-.8px}.description,.tip{color:var(--muted);font-size:12px;line-height:1.7}.description{margin:5px 0 19px}
+nav{background:#eeeae3;border-radius:13px;padding:4px;gap:1px;flex-wrap:wrap}
+nav button{flex:auto;white-space:nowrap;font-size:13px;padding:8px 12px;border-radius:10px;color:#696054}
+nav button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 1px 6px #42321f0e}
+aside nav{background:var(--fade)}aside nav button{font-size:14px}#date{font-size:13px;color:var(--ink);margin-top:9px}
+label{font-size:14px;font-weight:600}.small{font-size:12px;color:var(--ink);padding:4px;min-height:32px}
+.line{margin-top:18px}.gap{display:flex;align-items:center;gap:12px}
+textarea,input{border:1px solid #dbd7d0;background:#fffcf8;border-radius:12px;padding:10px 12px}
+textarea{display:block;width:100%;height:148px;resize:vertical;line-height:1.9;margin:7px 0;font-size:14px;tab-size:2}
+input{width:78px;text-align:center;font-variant-numeric:tabular-nums}
+#output,#startHelp{margin-top:9px}#output{font-size:13px;font-weight:550;color:var(--ink)}#output.error{color:#ad2822}
+#print{width:100%;background:#2e2922;color:white;font-size:15px;margin:17px 0 9px;min-height:48px}
+.printtip{text-align:center}section{min-width:0}.bar{flex-wrap:wrap;margin-bottom:16px}
+#pageCount,.sub,footer{font-size:12px;color:#706858;font-variant-numeric:tabular-nums}
+.page{background:white;border-radius:14px;padding:22px;box-shadow:0 5px 17px #22221f06;margin-bottom:18px}
+.sub strong{color:#3e3933;font-weight:600;font-size:13px}
+.stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.badge,.game{position:relative;overflow:hidden;border:1px dashed #b9aea1;min-height:214px;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;container-type:inline-size}
+.badge{background:linear-gradient(105deg,var(--fade),var(--tint))}
+.label{display:flex;align-items:center;justify-content:space-between;color:var(--ink);font-size:12px;font-weight:650;gap:4px}
+.code{font:600 13px/1.3 ui-monospace,Menlo,monospace;letter-spacing:.06em}
+.bio{max-width:100%;position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.name{flex:1;min-width:0}.name h2{font-size:clamp(22px,12cqw,43px);line-height:1.15;overflow-wrap:anywhere;letter-spacing:0}
+.name p{font-size:13px;line-height:1.6;margin-top:6px;overflow-wrap:anywhere}
+.name h2.medium{font-size:clamp(20px,8cqw,27px)}.name h2.long{font-size:clamp(17px,6cqw,22px)}
+.bio svg{width:28%;max-width:98px;flex:none;color:var(--pop)}
+.inside{border-top:1px dashed #766d614f;padding-top:9px;display:flex;align-items:center;justify-content:space-between;font-size:12px;gap:6px;color:#605649;flex-wrap:wrap}
+.inside b{color:var(--ink);font-size:14px}
+.game{background:white}.game h3{font-size:16px;line-height:1.3}.game .issue{font-size:11px;color:var(--ink);font-weight:600}
+.game ol{padding:0;margin:0;list-style:none;font-size:13px;line-height:1.45}.game li{display:flex;gap:8px}.game li+li{margin-top:4px}.game li b{color:var(--ink);min-width:2em}
+.alt{font-size:11px;color:#6e655a}.stamps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stamps span{display:flex;align-items:center;justify-content:space-between;gap:3px;font-size:11px;font-weight:600}
+.stamps span:after{content:"";display:block;border:1px dashed #8c8073;border-radius:50%;width:34px;height:34px;background:var(--fade)}
+footer{font-size:11px;align-items:flex-start}footer span:last-child{white-space:nowrap}
+#notice{font-size:12px;color:#756d64;padding:2px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;margin:16px 0;font-size:13px}
+td,th{border:1px solid #d6d1c8;text-align:center;padding:8px 2px;overflow-wrap:anywhere}
+td:nth-child(2){font-weight:600}th{background:var(--fade);color:var(--ink)}
+td i{display:block;width:15px;height:15px;margin:auto;border:1px solid #a59a8d;border-radius:3px}
+.hold{background:white;color:var(--muted);padding:75px 16px;text-align:center;border-radius:18px}
+@media screen and (max-width:1100px){main{grid-template-columns:300px 1fr;gap:18px;padding:18px}header{padding:20px 18px 4px}.page{padding:16px}.badge,.game{padding:14px}.stack{gap:8px}.stamps span:after{width:26px;height:26px}.bar nav{width:100%}}
+@media screen and (max-width:950px){main{grid-template-columns:1fr;max-width:820px}header{max-width:820px}aside{position:static}textarea{height:120px}.stamps span:after{width:34px;height:34px}.bar nav{width:auto}}
+@media screen and (max-width:645px){.stack{grid-template-columns:1fr}main,header{padding:12px}aside{padding:16px}.bar nav{width:100%}nav button{padding:6px;min-height:44px}table{font-size:11px}footer,.sub{font-size:11px}.sub strong{font-size:12px}.line{margin-top:13px}textarea,input{font-size:16px}.page{padding:12px}header strong{font-size:23px}.stamps span:after{width:28px;height:28px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  html,body,main,section,#sheets{display:block;width:100%;margin:0;padding:0;background:white}
+  body{print-color-adjust:exact;-webkit-print-color-adjust:exact}header,aside,.bar,#notice{display:none}
+  .page{margin:0 auto;padding:0;width:185mm;border-radius:0;box-shadow:none;break-after:page;break-inside:avoid}
+  .page:last-child{break-after:auto}.sub,footer{height:8mm;font-size:8pt}.sub strong{font-size:9pt}
+  .stack{grid-template-columns:91mm 91mm;grid-auto-rows:59mm;gap:3mm;margin:3mm 0}
+  .badge,.game{height:59mm;min-height:0;padding:3.5mm 4mm;gap:1mm;break-inside:avoid}
+  .stamps span:after{width:10mm;height:10mm}.name h2{font-size:27pt}.name h2.medium{font-size:19pt}.name h2.long{font-size:13pt}
+  .name p{font-size:9pt}.game ol{font-size:9pt}.game h3{font-size:11pt}.label,.inside,.alt{font-size:8pt}
+  table{font-size:9pt;margin:4mm 0}td,th{height:12mm;padding:1mm}.hold{display:none}
+}
+</style>
+</head>
+<body>
+<header><strong>InTune</strong><span>活动运营　/　现场物料</span></header>
+<main>
+  <aside>
+    <h1>准备好，见个面。</h1>
+    <p class="description">本地排版工具，未连接报名后台。名单仅在当前页面使用，关闭页面前请完成打印。</p>
+    <nav aria-label="选择场次" id="sessions">
+      <button data-id="off26" aria-pressed="true">餐吧</button>
+      <button data-id="tea26" aria-pressed="false">茶馆</button>
+    </nav>
+    <p id="date"></p>
+    <div class="line"><label for="list">来宾名单</label><div class="gap"><button class="small" id="example">填入示例</button><button class="small" id="clear">清空</button></div></div>
+    <textarea id="list" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="privacy" placeholder="化名　下班后的我"></textarea>
+    <p id="privacy" class="tip">从表格粘贴化名、称号两列，不带表头。称号可留空。请勿粘贴联系方式、照片或审核资料。</p>
+    <div class="line"><label for="start">首位编号</label><div class="gap"><button id="fromOne" class="small">从 001 排起</button><input type="number" inputmode="numeric" id="start" min="1" step="1" aria-describedby="startHelp"></div></div>
+    <p id="startHelp" class="tip"></p>
+    <p id="output" role="status"></p>
+    <button id="print">打印或另存 PDF</button>
+    <p class="tip printtip">A4 纵向 · 原始比例 · 关闭浏览器页眉页脚</p>
+  </aside>
+  <section aria-label="打印预览">
+    <div class="bar">
+      <nav id="tools" aria-label="选择打印内容">
+        <button data-id="both" aria-pressed="true">成套</button>
+        <button data-id="badge" aria-pressed="false">名牌</button>
+        <button data-id="game" aria-pressed="false">Bingo 卡</button>
+        <button data-id="log" aria-pressed="false">迎宾核销表</button>
+      </nav>
+      <span id="pageCount"></span>
+    </div>
+    <div id="sheets"></div>
+    <p id="notice">默认展示虚构名单。裁下名牌放入口，任务卡按桌号分发。离线备选题与线上换题独立。弱网时只使用一份纸质核销表，暂停线上核销，恢复后统一补记。</p>
+  </section>
+</main>
+<script>
+'use strict'
+const $=id=>document.getElementById(id)
+const venues={
+  off26:{name:'下班快乐',day:'12.25',time:'18:00–21:00',max:30,taken:18,
+    tables:['窗边 01 桌','唱片 02 桌','长廊 03 桌','吧台 04 桌'],
+    sample:'阿禾\t胶片散步家\n小屿\t周末追日落\n弦子\t夜班鼓手\n小丁\t半熟咖啡师',
+    meet:['问问旁边的人，今晚该用哪首歌开场？','问问邻座，最近舍不得删的照片拍了什么？','问问新朋友，最想发明什么来节省十分钟？'],
+    swap:['一起给今晚的特调起个名字。','互相推荐一家值得绕路去的小店。','交换一条周末散步路线。']},
+  tea26:{name:'茶间漫游',day:'12.26',time:'15:00–18:00',max:12,taken:8,
+    tables:['听雨 01 桌','临窗 02 桌','望湖 03 桌'],
+    sample:'南音\t声音收藏家\n小满\t山中一杯茶\n叶子\t喝茶看书\n小丘\t追风的人',
+    meet:['问问同桌，第一口茶让人想到哪座城市？','聊聊最近记住的一句话。','最近哪段声音适合配茶？'],
+    swap:['给这壶茶各挑一首歌，交换听听。','交换一个想印在杯垫上的小图案。','和邻座互推一家想再去的茶馆。']}
+}
+let id='',mode='both'
+const cache={}
+const pad=n=>String(n).padStart(3,'0')
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const incho='<svg aria-hidden="true" viewBox="0 0 96 86"><g transform="rotate(-12 46 44)"><path d="M18 49q-7 6-1 13t-3 12m20-19c-8 10 10 14 0 24m17-25c-6 9 11 15 3 23m14-24c-4 8 10 11 4 18" stroke="currentColor" fill="none" stroke-width="6.5" stroke-linecap="round"/><path d="M6 49C11-4 78-9 85 48Q78 56 68 51Q61 59 51 54Q42 61 34 54Q25 58 18 53Q8 55 6 49" fill="currentColor"/><path d="M23 25q4-5 10-6" stroke="white" stroke-width="6" stroke-linecap="round" opacity=".76"/><g fill="#2c2824"><ellipse cx="44" cy="35" rx="2.7" ry="3.4"/><ellipse cx="59" cy="35" rx="2.7" ry="3.4"/></g></g></svg>'
+function parse(v,text,start){
+  const rows=[]
+  if(!Number.isInteger(start)||start<1||start>v.max)throw Error('首位编号应在 1 到 '+v.max+' 之间。')
+  text.split(/\r?\n/).forEach((line,i)=>{
+    if(!line.trim())return
+    const cells=line.split(line.includes('\t')?'\t':/[,，｜|]|[　]| {2,}/).map(s=>s.trim())
+    const [name,title='']=cells
+    if(!name||cells.length>2||[...name].length>16||[...title].length>12||/@|https?:|\d{7}/i.test(line))
+      throw Error('第 '+(i+1)+' 行请只填化名（1–16 字）和可选称号（最多 12 字）。')
+    const index=start+rows.length-1
+    if(index>=v.max)throw Error('本场最多 '+v.max+' 人。请核对首位编号和名单人数。')
+    rows.push({name:escape(name),title:escape(title),num:pad(index+1),table:v.tables[index%v.tables.length],index})
+  })
+  return rows
+}
+function card(row,v,kind){
+  const {name,title,num,table,index}=row
+  const head='<div class="label"><span>'+v.name+'　/　'+v.day+'</span><span class="code">#'+num+'</span></div>'
+  if(kind==='badge'){
+    const length=[...name].length
+    const size=length>8?'long':length>5?'medium':''
+    return '<article class="badge">'+head+'<div class="bio"><div class="name"><h2 class="'+size+'">'+name+'</h2><p>'+title+'</p></div>'+incho+'</div><div class="inside"><b>'+table+'</b><span>到这里领卡，之后随意坐</span></div></article>'
+  }
+  const k=((index-v.taken)%3+3)%3
+  return '<article class="game">'+head+'<div class="label"><h3>盲盒 Bingo</h3><span class="issue">'+table+'</span></div><ol><li><b>相遇</b>'+v.meet[k]+'</li><li><b>交换</b>'+v.swap[k]+'</li></ol><div class="alt">换一题　互相猜猜对方下班后的爱好。</div><div class="stamps"><span>签到</span><span>相遇</span><span>交换</span></div></article>'
+}
+function log(rows){
+  return '<table><colgroup><col style="width:10%"><col style="width:26%"><col style="width:19%"><col style="width:14%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>编号</th><th>化名</th><th>领卡桌号</th><th>已签到</th><th>到店礼</th><th>Bingo 礼</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+r.num+'</td><td>'+r.name+'</td><td>'+r.table+'</td><td><i></i></td><td><i></i></td><td><i></i></td></tr>').join('')+'</tbody></table>'
+}
+function draw(){
+  const v=venues[id],start=Number($('start').value)
+  let rows=[],message=''
+  try{rows=parse(v,$('list').value,start)}catch(err){message=err.message}
+  $('output').className=message?'error':''
+  $('output').textContent=message||(rows.length?rows.length+' 位来宾 · '+pad(start)+' 至 '+pad(start+rows.length-1):'请粘贴名单，或填入示例。')
+  $('print').disabled=!rows.length
+  const per={log:15,both:4,badge:8,game:8}[mode],count=Math.ceil(rows.length/per)
+  $('pageCount').textContent='A4 · '+count+' 页'
+  const pages=[]
+  for(let i=0;i<rows.length;i+=per){
+    const batch=rows.slice(i,i+per)
+    const contents=mode==='log'?log(batch):'<div class="stack">'+batch.map(row=>mode==='both'?card(row,v,'badge')+card(row,v,'game'):card(row,v,mode)).join('')+'</div>'
+    const note=mode==='log'?'人工兜底 · 暂停线上核销。逐项勾记，交班对账后妥善销毁。':'沿虚线裁切 · 桌号仅作领卡指引'
+    pages.push('<section class="page"><div class="sub"><strong>'+v.name+' · '+{both:'名牌与任务卡',badge:'名牌',game:'任务卡',log:'迎宾核销表'}[mode]+'</strong><span>'+v.day+'　'+v.time+'</span></div>'+contents+'<footer><span>'+note+'</span><span>'+(i/per+1)+' / '+count+'</span></footer></section>')
+  }
+  $('sheets').innerHTML=pages.join('')||'<div class="hold">名单确认后，这里会显示可打印的内容。</div>'
+}
+function load(next){
+  if(id)cache[id]={text:$('list').value,start:$('start').value}
+  id=next
+  const v=venues[id],saved=cache[id]
+  document.body.classList.toggle('tea',id==='tea26')
+  $('date').textContent=v.day+' · '+v.time+' · '+v.name
+  $('startHelp').textContent='本场上限 '+v.max+' 人。演示已有 '+v.taken+' 人，下一张是 '+pad(v.taken+1)+'。印整场请从 001 排起。'
+  $('start').max=v.max
+  $('start').value=saved?.start??v.taken+1
+  $('list').value=saved?.text??v.sample
+  draw()
+}
+function bind(id,run){
+  const buttons=$(id).querySelectorAll('button')
+  for(const b of buttons)b.onclick=()=>{
+    buttons.forEach(p=>p.setAttribute('aria-pressed',p===b?'true':'false'))
+    run(b.dataset.id)
+  }
+}
+bind('sessions',load)
+bind('tools',value=>{mode=value;draw()})
+$('list').oninput=$('start').oninput=draw
+$('fromOne').onclick=()=>{$('start').value=1;draw()}
+$('example').onclick=()=>{
+  if($('list').value.trim()&&!confirm('用虚构示例替换本场当前名单？'))return
+  $('list').value=venues[id].sample
+  $('start').value=venues[id].taken+1
+  draw()
+}
+$('clear').onclick=()=>{
+  if($('list').value.trim()&&!confirm('清空本场名单？'))return
+  $('list').value='';draw()
+}
+$('print').onclick=()=>{draw();if(!$('print').disabled)window.print()}
+load('off26')
+</script>
+</body>
+</html>

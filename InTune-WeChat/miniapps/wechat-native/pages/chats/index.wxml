@@ -1,108 +1,55 @@
 <import src="../../templates/person.wxml"/>
 <view class="page {{theme}} inbox" style="{{navStyle}}">
-<view class="switcher tabHead">
-  <button wx:if="{{tab==='plaza'}}" class="browseBack" data-tab="matches" bindtap="tab">‹　返回互选</button>
-  <view wx:else class="modePair">
-    <button class="switchTab {{tab==='matches'?'chosen':''}}" bindtap="tab" data-tab="matches" aria-selected="{{tab==='matches'}}">互选</button>
-    <button class="switchTab {{tab==='inbox'?'chosen':''}}" bindtap="tab" data-tab="inbox" aria-selected="{{tab==='inbox'}}">私聊<text wx:if="{{threadCount}}" class="modeCount">{{threadCount}}</text></button>
-
+  <view class="tabHead">
+    <view class="inboxTitle">消息</view>
   </view>
-</view>
-<block wx:if="{{tab==='matches'}}">
-  <view wx:for="{{matches}}" wx:key="id" class="matchCard {{item.event==='spa26'?'jade':''}}">
-    <button wx:if="{{item.cover}}" class="pairEvent" data-id="{{item.event}}" bindtap="ticket" aria-label="{{item.place}} · {{item.pass}}">
-      <image class="meetPhoto" src="{{item.photo}}" mode="aspectFill"/>
-      <view class="bar"><view><text>{{item.date}}</text>{{item.place}}</view><view class="row"><image class="toolIcon" src="/assets/icons/ticket.svg"/>{{item.pass}}</view></view>
-    </button>
+
+  <view wx:if="{{freshMatches.length}}" class="sectionHead"><text>新认识的朋友</text></view>
+  <view wx:for="{{freshMatches}}" wx:key="id" class="matchCard {{item.event==='spa26'||item.event==='tea26'?'jade':''}}">
     <button class="row personRow" data-id="{{item.id}}" bindtap="showCard" aria-label="看{{item.name}}的名片">
       <image class="matchPhoto" src="{{item.face}}" mode="aspectFill"/>
-      <view class="grow"><view class="bar"><text>{{item.name}}</text><view class="matchSource">{{item.cover?'已互选':item.place}}<image class="chev" src="/assets/icons/next.svg"/></view></view>
-      <view class="sub">{{item.job}} · {{item.tags}}</view></view>
+      <view class="grow">
+        <view class="bar"><text>{{item.name}}</text><text class="matchSource">{{item.source}}</text></view>
+        <view class="sub">{{item.why}}</view>
+      </view>
     </button>
-    <view class="friendLine">{{item.story}}</view>
     <view class="actions">
-      <button class="primary" data-id="{{item.id}}" bindtap="match">{{item.draft?'继续写':item.opener?'发消息':'继续聊天'}}</button>
-      <button class="soft" data-id="{{item.id}}" data-offer="{{true}}" bindtap="match">{{item.duo||'双人权益'}}<image class="chev" src="/assets/icons/next.svg"/></button>
+      <button class="primary grow" data-id="{{item.id}}" bindtap="match">打个招呼</button>
     </view>
   </view>
-  <view wx:if="{{!matches.length}}" class="meeting">
-    <view class="h2">从同场认识新朋友</view>
-    <view class="quietline">彼此都点「想认识」，就能私聊。</view>
-    <button class="primary wide" bindtap="world">去同场看看</button>
-  </view>
-  <button class="morePeople" bindtap="toPlaza">浏览同城推荐<image class="chev" src="/assets/icons/next.svg"/></button>
-</block>
-<block wx:elif="{{tab==='plaza'}}">
-  <view class="meeting" wx:if="{{candidate}}">
-    <view class="orbit {{ready?'connected':''}}">
-      <image src="/assets/p{{persona}}.png" mode="aspectFit"/><view class="pulse"><view/><view/><view/></view>
-      <image src="/assets/{{ready?'tap':'p'}}{{candidate.incho}}.png" mode="aspectFit"/>
-    </view>
-    <view wx:for="{{[candidate.id]}}" wx:key="*this" class="introduction">
-      <block wx:if="{{ready}}">
-        <view class="sub">{{candidate.area}} · 示例相遇</view>
-        <button class="introName" data-id="{{candidate.id}}" bindtap="showCard" aria-label="看{{candidate.name}}的名片">
-          <image class="introFace" mode="aspectFill" src="{{candidate.face}}"/>{{candidate.name}}<view class="cardLabel">看名片<image class="chev" src="/assets/icons/next.svg"/></view>
-        </button>
-        <view class="quote">{{candidate.story}}</view>
-        <view class="quietline">{{reason}}</view>
-      </block>
-      <text wx:else class="sub">正在加载名片…</text>
-    </view>
-    <view class="actions">
-      <button class="soft" bindtap="skipIntro">换一位</button>
-      <button class="primary" bindtap="introduce" disabled="{{!ready}}">想认识{{candidate.name}}</button>
-    </view>
-  </view>
-  <view wx:else class="meeting quiet">
-    <image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/>
-    <view class="h2">今天先认识到这里</view>
-    <button wx:if="{{canRevisit}}" class="act" bindtap="revisit">回看相遇</button>
-    <button wx:else class="act" bindtap="world">看看同城活动</button>
-  </view>
-  <button wx:if="{{rows.length}}" class="row lastThread" data-id="{{rows[0].id}}" bindtap="open">
-    <image class="avatar" src="{{rows[0].face}}" mode="aspectFill" aria-role="button" aria-label="看{{rows[0].name}}的名片" data-id="{{rows[0].id}}" catchtap="showCard"/><view class="grow">{{rows[0].name}}<view class="meta">{{rows[0].preview}}</view></view><image class="chev" src="/assets/icons/next.svg"/>
-  </button>
-</block>
-<block wx:else><view wx:if="{{rows.length>1 || search}}" class="row lookup"><view class="lens"/><input class="grow" placeholder="搜索聊天" aria-label="搜索聊天" value="{{search}}" bindinput="search"/></view>
- <button wx:if="{{nextMeet && !search}}" class="nextMeet" bindtap="locate">
-   <image wx:if="{{nextMeet.image}}" class="meetPhoto" src="{{nextMeet.image}}" mode="aspectFill"/><view class="meetShade"/>
-   <view class="meetPlace"><view>和{{nextMeet.name}} · {{nextMeet.when}}</view><view class="meetTitle">{{nextMeet.where}} <text>↗</text></view></view>
- </button>
- <view wx:for="{{rows}}" wx:key="id" class="entry">
-   <view class="row line-item" data-id="{{item.id}}" bindtouchstart="touchStart" bindtouchend="touchEnd" bindtap="open" bindlongpress="menu">
-     <button class="inboxFace" data-id="{{item.id}}" catchtap="showCard" aria-label="看{{item.name}}的名片"><image class="avatar" src="{{item.face}}" mode="aspectFill"/></button>
-     <view class="grow" aria-role="button" aria-label="和{{item.name}}聊天">
-       <view class="row rowTitle">{{item.name}}<text class="sub" wx:if="{{item.event}}">{{item.event}}场</text><text wx:if="{{item.pinned}}" class="sub">置顶</text><text class="sub clock">{{item.time}}</text></view>
-       <view class="meta">{{item.preview}}</view>
-     </view>
-     <button class="more" data-id="{{item.id}}" catchtap="menu" aria-label="管理与{{item.name}}的对话">···</button>
-   </view>
- <view wx:if="{{swiped===item.id}}" class="options"><block wx:if="{{side!=='right'}}"><button class="act" bindtap="showCard">名片</button><button class="act" bindtap="pin">{{item.pinned?'取消置顶':'置顶'}}</button></block><button wx:if="{{side!=='left'}}" class="act danger" bindtap="remove">删除</button></view></view>
 
- <button wx:if="{{undoId}}" class="act" bindtap="undo">已从列表移除 · 撤销</button><view wx:if="{{!rows.length}}" class="empty">
-   <view wx:if="{{!search && season}}" class="firstHello">
-      <view class="h2">暂无私聊</view>
-      <view class="quietline">同场互选后，在这里接着聊。</view>
-      <button class="primary" bindtap="world">回到同场</button>
+  <view wx:if="{{chatRows.length}}" class="sectionHead"><text>聊天</text></view>
+  <view wx:if="{{chatRows.length>1 || search}}" class="row lookup">
+    <view class="lens"/>
+    <input class="grow" placeholder="搜索聊天" aria-label="搜索聊天" value="{{search}}" bindinput="search"/>
+  </view>
+  <view wx:for="{{chatRows}}" wx:key="id" class="entry">
+    <view class="row line-item" data-id="{{item.id}}" bindtouchstart="touchStart" bindtouchend="touchEnd" bindtap="open" bindlongpress="menu">
+      <button class="inboxFace" data-id="{{item.id}}" catchtap="showCard" aria-label="看{{item.name}}的名片"><image class="avatar" src="{{item.face}}" mode="aspectFill"/></button>
+      <view class="grow" aria-role="button" aria-label="和{{item.name}}聊天">
+        <view class="row rowTitle">{{item.name}}<text class="sub" wx:if="{{item.event}}">{{item.event}}场</text><text wx:if="{{item.pinned}}" class="sub">置顶</text><text class="sub clock">{{item.time}}</text></view>
+        <view class="meta">{{item.preview}}</view>
+      </view>
+      <button class="more" data-id="{{item.id}}" catchtap="menu" aria-label="管理对话">···</button>
     </view>
-    <view wx:elif="{{!search && candidate}}" class="firstHello">
-     <view class="h2">{{candidate.name}} · {{candidate.tags[0]}}</view>
-     <view class="quote">{{candidate.story}}</view>
-     <button class="primary" bindtap="toPlaza">查看{{candidate.name}}</button>
-   </view>
-   <block wx:else>
-     <image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/>
-     <view class="quietline">{{search?'没有找到这段聊天':'遇到聊得来的人，回来接着聊。'}}</view>
-     <button wx:if="{{search}}" class="act" bindtap="search">清除搜索</button>
-     <button wx:else class="act" bindtap="world">看看同城活动</button>
-   </block>
- </view></block>
- <native-sheet open="{{!!card}}" bindclose="closeCard">
-   <block wx:if="{{card}}">
-     <view class="{{card.eventId?'sharedPair':''}}"><template is="publicPerson" data="{{person:card}}"/></view>
-     <button class="primary wide personAction" bindtap="cardChat">{{known?'发消息':'想认识'+card.name}}</button>
-   </block>
- </native-sheet>
- <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
- <incho-edge wx:if="{{!threadId}}" persona="{{persona}}" bindtalk="agentThread" bindupdate="refresh"/></view>
+    <view wx:if="{{swiped===item.id}}" class="options">
+      <block wx:if="{{side!=='right'}}"><button class="act" bindtap="showCard">名片</button><button class="act" bindtap="pin">{{item.pinned?'取消置顶':'置顶'}}</button></block>
+      <button wx:if="{{side!=='left'}}" class="act danger" bindtap="remove">删除</button>
+    </view>
+  </view>
+  <button wx:if="{{undoId}}" class="act" bindtap="undo">已删除 · 撤销</button>
+
+  <view wx:if="{{!freshMatches.length&&!chatRows.length}}" class="empty">
+    <view class="h2">还没有认识的朋友</view>
+    <view class="quietline">报名活动，现场交换同频码就能在这里接着聊。</view>
+    <button class="primary" bindtap="world">去看活动</button>
+  </view>
+
+  <native-sheet open="{{!!card}}" bindclose="closeCard">
+    <block wx:if="{{card}}">
+      <view class="{{card.eventId?'sharedPair':''}}"><template is="publicPerson" data="{{person:card}}"/></view>
+      <button class="primary wide personAction" bindtap="cardChat">{{known?'发消息':'想认识'}}</button>
+    </block>
+  </native-sheet>
+  <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
+</view>

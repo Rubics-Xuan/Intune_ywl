@@ -9,4 +9,3 @@
 @media(prefers-reduced-motion:reduce){.sheet{animation:none}}
 @media(prefers-reduced-motion:no-preference){.scrim{animation:shadeIn .15s ease-out}}
 @keyframes shadeIn{from{opacity:0}}
-@media(prefers-reduced-motion:reduce){.sheet{transition:none!important}}

@@ -1,9 +1,9 @@
 <wxs src="./dock.wxs" module="dock"/>
-<button wx:if="{{floating}}" class="pet" hover-start-time="0" hover-class="peeking" bindtouchstart="{{dock.start}}" catchtouchmove="{{dock.move}}" bindtap="{{dock.tap}}" aria-label="我的 incho，可上下拖动"><image class="dockPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
-<native-sheet open="{{!!panel}}" bindclose="close" title="incho">
+<button wx:if="{{floating}}" class="pet" hover-start-time="0" hover-class="peeking" bindtouchstart="{{dock.start}}" catchtouchmove="{{dock.move}}" bindtap="{{dock.tap}}" aria-label="小助手，可上下拖动"><image class="dockPet" src="/assets/p{{persona}}.png" mode="aspectFit"/></button>
+<native-sheet open="{{!!panel}}" bindclose="close" title="小助手">
   <block wx:if="{{panel==='assistant'||panel==='peer'}}">
     <view class="row agentHead"><image class="peticon" src="/assets/{{panel==='peer'?'tap':'p'}}{{persona}}.png" mode="aspectFit"/>
-      <view class="grow"><view class="agent-name">incho</view><text class="sub">{{peer?'和'+peer.name+'一起':owner?owner+'的私人助理':'私人助理 · 试用'}}</text></view>
+      <view class="grow"><view class="agent-name">小助手</view><text class="sub">{{peer?'和'+peer.name+'一起':owner?owner+'的私人助理':'私人助理'}}</text></view>
     </view>
     <scroll-view wx:if="{{history.length}}" scroll-y class="agentHistory" scroll-into-view="{{anchor}}">
       <view wx:for="{{history}}" wx:key="index" id="agent{{index}}" class="agentLine {{item.who}}"><text class="agentCopy">{{item.text}}</text></view>

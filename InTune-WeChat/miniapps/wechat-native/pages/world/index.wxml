@@ -1,265 +1,167 @@
-<wxs src="./swipe.wxs" module="swipe"/>
-<view class="page {{theme}} stream {{showNight?night.cover.tone:''}} {{showNight&&access!=='full'?'previewOnly':''}}" style="{{navStyle}}">
+<view class="page {{theme}} stream {{showNight?night.cover.tone:''}}" style="{{navStyle}}">
   <block wx:if="{{showNight}}">
-    <view class="tabHead sessionHead">
+    <view wx:if="{{!visit}}" class="tabHead sessionHead">
       <view class="modePair">
-        <button wx:for="{{sessions}}" wx:key="id" class="switchTab {{item.selected?'chosen':''}}" data-id="{{item.id}}" bindtap="switchSession" hover-start-time="0" aria-label="{{item.date}} {{item.short}}场" aria-pressed="{{item.selected}}">{{item.short}}场</button>
+        <button wx:for="{{sessions}}" wx:key="id" class="switchTab {{item.selected?'chosen':''}}" data-id="{{item.id}}" bindtap="switchSession" hover-start-time="0" aria-pressed="{{item.selected}}">{{item.short}}场</button>
       </view>
     </view>
-    <button class="poolTicket {{!access?'tall':''}}" bindtap="showNightDetails" hover-start-time="0" aria-label="{{night.title}}，{{night.date}} {{night.day}}，{{night.area}}，{{night.hours}}，查看详情">
-      <image wx:for="{{sessions}}" wx:key="id" class="frame {{item.selected?'onStage':''}}" src="{{item.photo}}" mode="aspectFill"/>
-      <view class="poolFade"/>
-      <view class="ticketDate">{{night.date}}　{{night.day}}</view>
-      <view class="poolTitle">
-        <view class="poolTitleText">{{night.title}}</view>
-        <view class="fineLetter">{{night.area}} · {{night.hours}}</view>
-      </view>
-      <view class="coverDetails">详情<image class="chev" src="/assets/icons/next.svg"/></view>
-    </button>
-    <view wx:if="{{!access}}" class="preCard">
-      <view class="preTitle">{{night.tagline}}</view>
-      <view class="quietline">{{night.intro}}</view>
-      <view class="preFee">{{night.depositFen?'定金 ':''}}¥{{night.fee}}<text>{{night.includes}}</text></view>
-    </view>
-    <view wx:if="{{night.depositFen&&access==='preview'}}" class="depositInfo">审核通过 · {{night.includes}}</view>
-    <view class="roomActions">
-      <button class="primary" bindtap="showNightTicket">
-        <image wx:if="{{access==='full'&&stage==='approved'}}" class="toolIcon" src="/assets/icons/code.svg"/>
-        {{nextTitle}}<text wx:if="{{access==='preview'}}">¥{{roomPrice}}</text>
-      </button>
-    </view>
-    <view wx:if="{{access==='preview'}}" class="topicPreview">
-      <view class="poolHeading">本场话题</view>
-      <view class="circleTopics"><text wx:for="{{night.tags}}" wx:key="*this">{{item}}</text></view>
-      <view class="topicPrompt">{{night.opening}}</view>
-      <view class="sub">确认参加后可看同场名片，互选后可私聊。</view>
-    </view>
-    <block wx:elif="{{access==='full'}}">
-      <view class="poolHeading">
-        <text>同场名片</text><view class="samplePill">内测 · {{night.taken+1}} / {{night.capacity}} 人</view>
-      </view>
-      <view class="circleGrid">
-        <button wx:for="{{roster}}" wx:key="id" data-id="{{item.id}}" class="circleCard {{item.linked||item.liked?'marked':''}}" hover-start-time="0" bindtap="meet" aria-label="看{{item.name}}的名片">
-          <view class="circleHeader">
-            <image class="circleAvatar {{item.photo?'real':''}}" mode="{{item.photo?'aspectFill':'aspectFit'}}" src="{{item.photo||'/assets/p'+item.incho+'.png'}}"/>
-            <view wx:if="{{item.liked||item.linked}}" class="sentHeart">{{item.linked?'已互选':'已送达'}}</view>
-          </view>
-          <view class="circleName">{{item.name}}<text>{{item.job}}</text></view>
-          <view class="circleWords">{{item.story}}</view>
-          <view class="circleTopics"><text wx:for="{{item.tags}}" wx:for-item="tag" wx:key="*this">{{tag}}</text></view>
-        </button>
-      </view>
-      <view wx:if="{{notice&&focus.liked&&!sheet}}" class="notice bar" role="status"><text>已向 {{focus.name}} 表达兴趣</text><button data-action="cancel" bindtap="react">撤回</button></view>
-      <view class="quietPool">{{roster.length?'只展示自愿公开的同场名片':'还没有公开的同场名片'}}</view>
-      <button wx:if="{{featuredGuest}}" class="quietHelp" bindtap="suggestGuest">帮我找兴趣相近的人</button>
-    </block>
-    <block wx:else>
-      <view class="quietPool">{{paused?'请先确认新的活动时间':stage==='arrived'?'同场名册已收起，互选的朋友在「匹配」里':'确认参加后可看同场名片，互选后可私聊。'}}</view>
-    </block>
-    <button class="exploreLink" bindtap="explore">浏览更多活动<image class="chev" src="/assets/icons/next.svg"/></button>
-  </block>
-  <block wx:else>
-  <view class="switcher tabHead">
-    <button wx:if="{{offerNight}}" class="returnPool" bindtap="returnNight" aria-label="回到同场"><image class="chev" src="/assets/icons/next.svg"/></button>
-    <view class="modePair">
-      <button class="switchTab {{!deckOpen?'chosen':''}}" bindtap="home" aria-selected="{{!deckOpen}}" aria-label="同城活动"><text class="optionalLabel">同城</text>活动</button>
-      <button class="switchTab {{deckOpen?'chosen':''}}" bindtap="browse" aria-selected="{{deckOpen}}" aria-label="看名片，今日还有 {{cards.length}} 张">名片<text wx:if="{{cards.length}}" class="modeCount">{{cards.length}}</text></button>
-    </view>
-    <button wx:if="{{!deckOpen}}" class="worldTool" bindtap="map" aria-label="{{city}}城市地图"><image class="toolIcon" src="/assets/icons/map.svg"/><text class="optionalLabel">{{city}}</text></button>
-    <button wx:elif="{{cards.length && !matched}}" class="worldTool" bindtap="gallery" aria-label="名片集"><image class="toolIcon" src="/assets/icons/deck.svg"/></button>
-  </view>
-  <block wx:if="{{!deckOpen}}">
-    <view wx:if="{{feature}}" class="poster">
-      <view class="cover">
-        <button class="heroLink" bindtap="openEvent" aria-label="{{feature.title}}，{{feature.time}}，{{feature.area}}，{{status||'查看活动'}}">
-          <image class="frame {{feature.sound?'nightScene':''}}" src="{{feature.photo}}" mode="aspectFill"/>
-          <view class="gradient"/>
-          <view class="host"><image src="/assets/icons/twinkle.svg"/>{{offer}}</view>
-          <view class="headline">
-            <view class="grow"><view class="coverTitle {{feature.title.length>8?'longTitle':''}}">{{feature.title}}</view><view class="coverTime">{{feature.time}}<text>·</text>{{feature.area}}</view></view>
-            <view class="goEvent {{status||pending.id===feature.id?'':'arrowOnly'}}"><text wx:if="{{status||pending.id===feature.id}}">{{status||'继续申请'}}</text><image src="/assets/icons/rise.svg"/></view>
-          </view>
-        </button>
-        <button class="allEvents" bindtap="all">全部活动<view class="angle"/></button>
-      </view>
-      <view class="posterBar">
-        <button class="guests" bindtap="detail" aria-expanded="{{details}}">
-          <view wx:if="{{guests.length}}" class="pile"><image wx:for="{{guests}}" wx:key="id" class="circlePet" src="/assets/p{{item.incho}}.png" mode="aspectFit"/></view>
-          {{guests.length?'参与者':'活动亮点'}}<image class="chev fold {{details?'up':''}}" src="/assets/icons/next.svg"/>
-        </button>
-        <button class="tune" bindtap="tune" aria-label="筛选活动"><image class="toolIcon" src="/assets/icons/sliders.svg"/></button>
-      </view>
-      <view wx:if="{{details}}" class="detail">
-        <text>{{feature.place}} · {{feature.intro}}</text>
-        <view wx:if="{{guests.length}}" class="guestsRow">
-          <button wx:for="{{guests}}" wx:key="id" data-id="{{item.id}}" bindtap="guest" class="{{guest===item.id?'selectedGuest':''}}">
-            <image class="peticon" src="/assets/{{guest===item.id?'tap':'p'}}{{item.incho}}.png" mode="aspectFit"/><view>{{item.name}}</view>
-          </button>
-        </view>
-        <view wx:if="{{guests.length&&!guest}}" class="sub">公开头像 · 示例</view>
-        <block wx:for="{{guests}}" wx:key="id"><view wx:if="{{guest===item.id}}" class="quietline">{{item.common}}“{{item.quote}}”</view></block>
-        <view class="actions"><button class="soft" open-type="share">邀请朋友</button><button class="primary" bindtap="openEvent">{{status||'查看活动'}}</button></view>
-      </view>
-    </view>
-    <button wx:elif="{{!sample}}" class="areaCover" bindtap="map">
-      <image class="frame" src="{{cityMap}}" mode="aspectFill"/>
-      <view class="gradient"/>
-      <view class="areaTitle">逛逛{{city}}<view>打开地图<image src="/assets/icons/rise.svg"/></view></view>
-    </button>
-    <view wx:else class="empty group">{{outingDay||outingTopic?'这次的条件还没有合适的场次。':'这座城市的活动还在准备中。'}}<button wx:if="{{outingDay||outingTopic}}" class="soft" bindtap="tune">换个安排</button><button class="act" bindtap="all">全部活动</button></view>
-    <button wx:if="{{pending && pending.id!==feature.id}}" class="passRow" data-id="{{pending.id}}" bindtap="booked"><image class="passCover" src="{{pending.photo}}" mode="aspectFill"/><view class="grow">继续申请<view class="sub">{{pending.title}}</view></view><image class="chev" src="/assets/icons/next.svg"/></button>
-    <button wx:elif="{{myEvents.length && (myEvents.length>1 || myEvents[0].id!==feature.id)}}" class="passRow" bindtap="mine"><view class="passIcon"><image class="toolIcon" src="/assets/icons/ticket.svg"/></view><view class="grow">{{myEvents.length===1?myEvents[0].title:'我的活动'}}</view><text class="sub">{{myEvents.length===1?myEvents[0].status:myEvents.length+' 场'}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
 
-    <view class="peopleBar">
-      <view class="peopleTitle">今日遇见<image src="/assets/icons/glint.svg"/><text wx:if="{{sample && cards.length}}" class="fixture">示例</text></view>
-      <button wx:if="{{cards.length}}" class="galleryLink" bindtap="gallery"><image class="toolIcon" src="/assets/icons/deck.svg"/>名片集<image class="chev" src="/assets/icons/next.svg"/></button>
-    </view>
-    <block wx:if="{{cards.length}}">
-      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="rail" scroll-into-view="{{railAnchor}}">
-        <view class="railInner">
-          <view wx:for="{{cards}}" wx:key="id" class="post {{cards.length===1?'solo':''}} {{expanded===item.id?'speaking':''}}" id="person{{item.id}}">
-            <button class="personLink" aria-hidden="{{expanded===item.id}}" data-id="{{item.id}}" bindtap="enterDeck" aria-label="看{{item.name}}的名片，{{item.tags[0]}}，{{item.story}}">
-              <view class="miniPortrait">
-                <image class="frame" src="{{item.face}}" mode="aspectFill"/>
-                <view class="miniCaption"><view class="miniName">{{item.name}}<text>{{item.age}}</text></view><view>{{item.city}} · {{item.shared?'都爱'+item.shared:item.tags[0]}}</view></view>
-              </view>
-              <view wx:if="{{cards.length===1}}" class="miniStory">{{item.story}}</view>
-              <view class="soloMore" wx:if="{{cards.length===1}}">名片<image class="chev" src="/assets/icons/next.svg"/></view>
-            </button>
-            <view wx:if="{{expanded===item.id}}" class="whisper">
-              <button class="prompt" data-id="{{item.id}}" bindtap="enterDeck" aria-label="看{{item.name}}的名片">
-                <view class="promptName">{{item.name}}<image class="chev" src="/assets/icons/next.svg"/></view>
-                <view>{{item.meeting}}</view>
-              </button>
-              <button class="askAbout" data-id="{{item.id}}" bindtap="askPeer">了解更多<image src="/assets/icons/rise.svg"/></button>
-            </view>
-            <button class="sticker" data-id="{{item.id}}" bindtap="expand" aria-expanded="{{expanded===item.id}}" aria-label="看{{item.name}}想怎么见面">
-              <image class="{{expanded===item.id?'pose'+item.incho:''}}" src="/assets/{{expanded===item.id?'tap':'p'}}{{item.incho}}.png" mode="aspectFit"/>
-            </button>
-          </view>
+    <block wx:if="{{visit}}"><include src="./onsite.wxml"/></block>
+    <block wx:elif="{{recap}}"><include src="./recap.wxml"/></block>
+
+    <block wx:else>
+      <button class="poolTicket {{!access?'tall':''}}" bindtap="showNightDetails" hover-start-time="0" aria-label="{{night.title}}，查看详情">
+        <image wx:for="{{sessions}}" wx:key="id" class="frame {{item.selected?'onStage':''}}" src="{{item.photo}}" mode="aspectFill"/>
+        <view class="poolFade"/>
+        <view class="ticketDate">{{night.date}}　{{night.day}}</view>
+        <view class="poolTitle">
+          <view class="poolTitleText">{{night.title}}</view>
+          <view class="fineLetter">{{night.area}} · {{night.hours}}</view>
         </view>
-      </scroll-view>
-    </block>
-    <view wx:else class="empty"><image class="peticon" src="/assets/p{{persona}}.png" mode="aspectFit"/><view>{{filtered&&!canMore?'暂时没有合适的人':sample?'今天的名片看完了':'暂时没有新的名片'}}</view><button wx:if="{{filtered&&!canMore}}" class="act" bindtap="resetOuting">看看其他时间</button><button wx:if="{{canMore}}" class="act" bindtap="pro">今天还想多看几个人</button></view>
-  </block>
-  <block wx:else>
-    <view wx:if="{{matched}}" class="mutual">
-      <image class="matchImage" src="{{matched.face}}" mode="aspectFill"/>
-      <view class="matchBody">
-        <image class="peticon" src="/assets/tap{{matched.incho}}.png" mode="aspectFit"/>
-        <view class="h2">你和{{matched.name}}互相喜欢</view><view>{{matched.meeting}}</view>
-        <view class="actions"><button class="soft" bindtap="continue">接着逛</button><button class="primary" bindtap="talk">去聊天</button></view>
-      </view>
-    </view>
-    <view wx:elif="{{peer}}" class="deckStage">
-      <image wx:if="{{nextCover}}" src="{{nextCover}}" mode="aspectFill" class="nextCover" aria-hidden="true"/>
-      <view wx:for="{{[peer.id]}}" wx:key="*this" class="encounter" data-peer="{{peer.id}}" data-adult="{{adult}}"
-        bindtouchstart="{{swipe.start}}" bindtouchmove="{{swipe.move}}" bindtouchend="{{swipe.end}}" bindtouchcancel="{{swipe.cancel}}">
-      <view class="portrait">
-        <button class="heroLink" hover-class="none" bindtap="flip" aria-label="{{peer.name}}的照片，第 {{photo+1}} 张，共 {{album.length}} 张，点按换一张">
-          <image wx:for="{{album}}" wx:key="*this" class="frame picture {{index===photo?'inView':''}}" src="{{item}}" mode="aspectFill"/>
-          <view class="indicator"><view wx:for="{{album}}" wx:key="*this" class="{{index===photo?'current':''}}"/></view>
-          <view class="caption">
-            <view class="name">{{peer.name}} <text>{{peer.age}}</text></view>
-            <view>{{peer.area}} · {{peer.job}}</view>
-          </view>
-        </button>
-        <button class="chemistry" aria-label="为什么合拍" bindtap="why" aria-expanded="{{reason}}">
-          <image src="/assets/{{reason?'tap':'p'}}{{peer.incho}}.png" mode="aspectFit"/><text>{{reason?'收起':'哪里合拍'}}</text>
-        </button>
-        <view class="decision yes" aria-hidden="true">喜欢</view>
-        <view class="decision no" aria-hidden="true">略过</view>
-      </view>
-      <view class="details">
-        <view class="bar tagLine">
-          <view class="grow"><text class="topic" wx:for="{{peer.tags}}" wx:key="*this">{{item}}</text></view>
-          <button class="moreBio" bindtap="profile" aria-expanded="{{profileOpen}}">{{profileOpen?'收起':'认识'+peer.name}}<image class="chev fold {{profileOpen?'up':''}}" src="/assets/icons/next.svg"/></button>
-        </view>
-        <view wx:if="{{reason}}" class="reveal chemistryNote"><image src="/assets/icons/glint.svg"/>{{matchReason}}</view>
-        <view wx:else class="saying">{{peer.quote}}</view>
-        <view wx:if="{{profileOpen}}" class="reveal longer">
-          <view class="sub">最近的生活</view>{{peer.story}}
-          <view class="life"><button wx:for="{{peer.photos}}" wx:key="*this" bindtap="showPhoto" data-index="{{index+1}}" aria-label="看生活照 {{index+1}}"><image src="{{item}}" mode="aspectFill"/></button></view>
-          <view class="sub">理想的见面</view>{{peer.meeting}}
-          <button class="ask" data-id="{{peer.id}}" bindtap="askPeer"><image src="/assets/p{{persona}}.png"/>了解更多<image class="chev" src="/assets/icons/next.svg"/></button>
-        </view>
-        <view class="actions foot">
-          <button class="soft" data-id="{{peer.id}}" bindtap="skip"><image src="/assets/icons/skip.svg"/>略过</button>
-          <button class="primary" data-id="{{peer.id}}" bindtap="like"><image src="/assets/icons/heart.svg"/>喜欢</button>
-        </view>
-      </view>
-      </view>
-      <view wx:for="{{departing}}" wx:key="id" class="departing" aria-hidden="true" style="{{item.style}}">
-        <image class="frame" src="{{item.cover}}" mode="aspectFill"/>
-        <view class="caption"><view class="name">{{item.name}} <text>{{item.age}}</text></view>{{item.line}}</view>
-      </view>
-    </view>
-    <view wx:else class="deckEnd">
-      <view class="finishStamp"><image src="/assets/tap{{persona}}.png" mode="aspectFit"/><image src="/assets/icons/glint.svg"/></view>
-      <view class="h2">{{filtered&&!canMore?'暂时没有合适的人':sample?'今天的名片看完了':'暂时没有新的名片'}}</view>
-      <button wx:if="{{filtered&&!canMore}}" class="act" bindtap="resetOuting">看看其他时间</button><button wx:if="{{canMore}}" class="primary" bindtap="pro">今天还想多看几个人</button>
-      <button wx:if="{{feature}}" class="areaCover" bindtap="openEvent">
-        <image class="frame" src="{{feature.photo}}" mode="aspectFill"/><view class="gradient"/>
-        <view class="areaTitle">{{feature.title}}<view>{{feature.time}} · {{feature.area}}<image src="/assets/icons/rise.svg"/></view></view>
       </button>
-      <button wx:else class="soft" bindtap="home">回同城看看</button>
+
+      <view wx:if="{{access==='preview'}}" class="bar preBar">
+        <text class="grow">审核已通过</text>
+        <text class="prePrice">¥{{roomPrice}}</text>
+      </view>
+      <view wx:elif="{{!access}}" class="bar preBar">
+        <text class="grow muted">{{night.tagline}}</text>
+        <text class="prePrice">¥{{night.fee}}</text>
+      </view>
+
+      <button class="primary wide roomCta" bindtap="showNightTicket">{{nextTitle}}</button>
+    </block>
+  </block>
+
+  <block wx:else>
+    <view class="tabHead homeHead">
+      <view class="homeBrand">InTune</view>
     </view>
-    <view wx:if="{{peek && feature && !matched && peer}}" class="handoff" bindtouchstart="peekStart" bindtouchend="peekEnd">
-     <button class="handoffMain" bindtap="openEvent"><image src="/assets/p{{persona}}.png" mode="aspectFit"/><view class="grow">{{feature.title}}<view class="sub">{{feature.time}} · {{feature.area}}</view></view><image class="chev" src="/assets/icons/next.svg"/></button>
-     <button class="dismissPeek" bindtap="dismissPeek" aria-label="收起活动">×</button>
-   </view>
- </block>
- </block>
- <view wx:if="{{pair}}" class="paired" role="dialog" aria-label="互选成功" catchtouchmove="stopScroll">
-   <image class="pairBackdrop" src="{{night.photo}}" mode="aspectFill"/>
-   <view class="pairKicker">{{night.date}}　/　{{night.title}}</view>
-   <view class="pairTitle">你和 {{pair.name}} 已互选</view>
-   <view class="pairPics"><image class="myCircle" src="{{myFace}}" mode="aspectFill"/><image class="theirCircle" src="{{pair.photo}}" mode="aspectFill"/><image class="between" src="/assets/icons/twinkle.svg" mode="aspectFit"/></view>
-   <view class="pairLine">现在可以看到彼此的照片</view>
-   <view class="pairQuote">{{pair.reason}}</view>
-   <button class="matchGo" bindtap="matches">打个招呼</button>
-   <button class="matchLater" bindtap="dismissPair">继续逛逛</button>
- </view>
- <native-sheet open="{{!!sheet}}" bindclose="close">
- <block wx:if="{{sheet==='person' && focus}}">
-   <view class="meetHead">
-     <image class="meetPic {{focus.photo?'picOn':''}}" src="{{focus.photo||'/assets/tap'+focus.incho+'.png'}}" mode="{{focus.photo?'aspectFill':'aspectFit'}}"/>
-     <view class="grow"><view class="meetName">{{focus.name}}</view><view class="meetTags">{{focus.job}} · {{night.short}}场</view></view>
-   </view>
-   <view class="meetBio">
-     <view class="circleTopics"><text wx:for="{{focus.tags}}" wx:key="*this">{{item}}</text></view>
-     {{focus.story}}
-   </view>
-   <view class="meetNote"><image class="toolIcon" src="/assets/icons/{{focus.photo?'eye':'lock'}}.svg"/>{{focus.linked?'现在可以看到彼此的照片':focus.photo?'对方选择了本场可见':'互选后可看对方照片'}}</view>
-   <button wx:if="{{focus.linked}}" class="circlePrimary" bindtap="matches">和 {{focus.name}} 聊聊</button>
-   <block wx:elif="{{focus.liked}}">
-     <view class="actions">
-       <button class="soft" data-action="cancel" bindtap="react">撤回</button>
-       <button class="primary" data-action="return" bindtap="react">模拟对方回应</button>
-     </view>
-   </block>
-   <button wx:else class="circlePrimary" data-action="like" bindtap="react">想认识 {{focus.name}}</button>
- </block>
- <block wx:elif="{{sheet==='events'}}">
-   <view class="row"><view class="h2">同城活动</view><picker range="{{cities}}" value="{{cityIndex}}" bindchange="cityChanged"><view class="act">{{city}}<image class="chev fold" src="/assets/icons/next.svg"/></view></picker></view>
-   <button class="passRow {{item.featured?'featuredRow':''}}" wx:for="{{activityRows}}" wx:key="id" bindtap="booked" data-id="{{item.id}}"><image class="passCover" src="{{item.photo}}" mode="aspectFill"/><view class="grow">{{item.title}}<view class="sub">{{item.time}} · {{item.area}}</view></view><text class="sub">{{item.status||item.offer}}</text><image class="chev" src="/assets/icons/next.svg"/></button>
-   <view wx:if="{{!activityRows.length}}" class="quietline">这里还没有活动，换个城市看看。</view>
- </block>
- <block wx:elif="{{sheet==='tune'}}"><view class="tuneHead"><image class="peticon" src="/assets/p{{persona}}.png"/><view class="h2">这次想怎么过？</view></view>
- <view class="tuneOptions"><button wx:for="{{days}}" wx:key="*this" class="act {{outingDay===item?'picked':''}}" data-field="outingDay" data-value="{{item}}" bindtap="adjust">{{item}}</button></view>
- <view class="tuneOptions"><button wx:for="{{outingTopics}}" wx:key="*this" class="act {{outingTopic===item?'picked':''}}" data-field="outingTopic" data-value="{{item}}" bindtap="adjust">{{item}}</button></view>
- <view wx:if="{{feature}}" class="sub">{{outingReason}}</view>
- <view wx:if="{{feature}}" class="tunePreview"><image src="{{feature.photo}}" mode="aspectFill"/><view><text class="sub">{{feature.time}} · {{feature.area}}</text><view>{{feature.title}}</view></view></view><view wx:else class="quietline">这两个条件暂时没有交集，可以松开一个。</view>
- <view class="bar"><button class="act" bindtap="resetOuting">恢复推荐</button><button class="primary" bindtap="close">好了</button></view></block>
- <block wx:elif="{{sheet==='mine'}}"><view class="h2">我的活动</view><view wx:if="{{!myEvents.length}}" class="empty">报名后，进度和入场凭证会收在这里。<button class="soft" bindtap="all">看看同城活动</button></view><button wx:for="{{myEvents}}" wx:key="id" class="passRow" bindtap="booked" data-id="{{item.id}}"><image class="passCover" src="{{item.photo}}" mode="aspectFill"/><view class="grow">{{item.title}}<view class="sub">{{item.time}} · {{item.status}}</view></view><image class="chev" src="/assets/icons/next.svg"/></button></block>
- <block wx:elif="{{sheet==='gallery'}}">
-   <view class="h2">今日名片</view>
-   <button class="galleryRow row" wx:for="{{cards}}" wx:key="id" data-id="{{item.id}}" bindtap="galleryCard">
-     <image class="galleryFace" src="{{item.face}}" mode="aspectFill"/>
-     <view class="grow">{{item.name}} <text class="sub">{{item.age}}</text><view class="sub">{{item.city}} · {{item.tags[1]}}</view></view>
-     <image class="galleryPet" src="/assets/p{{item.incho}}.png" mode="aspectFit"/><image class="chev" src="/assets/icons/next.svg"/>
-   </button>
-   <view class="sampleNote">示例名片</view>
- </block>
- <mock-checkout wx:elif="{{sheet==='pro'}}" kind="pro" bindpaid="paid" bindcancel="close"/></native-sheet>
- <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/><incho-edge wx:if="{{!threadId&&!pair}}" at-circle="{{showNight}}" bindticket="showNightTicket" bindguest="agentGuest" bindtalk="openThread" id="agent" bindupdate="refresh" bindouting="agentOuting" event-id="{{(showNight?night.id:feature.id)||''}}" peer-id="{{(showNight?'':deckOpen?(matched.id||peer.id):expanded)||''}}" persona="{{persona}}"/></view>
+
+    <button wx:if="{{feature}}" class="poster" bindtap="openEvent" hover-start-time="0">
+      <view class="cover">
+        <image class="frame" src="{{feature.photo}}" mode="aspectFill"/>
+        <view class="gradient"/>
+        <view class="headline">
+          <view class="grow">
+            <view class="coverTitle">{{feature.title}}</view>
+            <view class="coverTime">{{feature.time}} · {{feature.area}}</view>
+          </view>
+          <view class="goEvent">{{status||offer||'去看看'}} ›</view>
+        </view>
+      </view>
+    </button>
+
+    <button wx:if="{{myEvents.length}}" class="passRow" bindtap="mine">
+      <view class="grow">我的活动</view>
+      <text class="sub">{{myEvents[0].status}}</text>
+      <text class="muted">›</text>
+    </button>
+
+    <view wx:if="{{activityRows.length>1}}" class="sectionHead"><text>近期场次</text></view>
+    <button wx:for="{{activityRows}}" wx:key="id" wx:if="{{item.id!==feature.id}}" class="passRow" bindtap="booked" data-id="{{item.id}}">
+      <image class="passCover" src="{{item.photo}}" mode="aspectFill"/>
+      <view class="grow">{{item.title}}<view class="sub">{{item.time}} · {{item.area}}</view></view>
+      <text class="sub">{{item.status||item.offer}}</text>
+    </button>
+    <view wx:if="{{!feature&&!activityRows.length}}" class="empty">近期活动正在筹备中</view>
+  </block>
+
+  <native-sheet open="{{!!sheet}}" bindclose="close">
+    <block wx:if="{{sheet==='reward' && gift}}">
+      <view class="claimPanel">
+        <view class="sub">{{gift.name}}</view>
+        <view class="h2">{{gift.item}}</view>
+        <block wx:if="{{!gift.used&&gift.code}}">
+          <ticket-qr value="{{'INTUNE.D:G:'+night.id+':'+gift.code}}"/>
+          <view class="rewardNumber">{{gift.code}}</view>
+          <input wx:if="{{visit.remote}}" class="input" type="number" maxlength="4" placeholder="店员输入 4 位核销码" value="{{staffPin}}" bindinput="inputStaffPin"/>
+          <button class="primary wide claimPrize" bindtap="redeemGift">{{visit.remote?'确认核销':'出示店员核销'}}</button>
+        </block>
+        <block wx:else>
+          <view class="rewardDone">✓ 已兑换</view>
+          <button class="primary wide" bindtap="close">好的</button>
+        </block>
+      </view>
+    </block>
+
+    <block wx:elif="{{sheet==='cell' && cellView}}">
+      <view class="cellSheet onsite">
+        <view class="h2">{{cellView.desc}}</view>
+        <block wx:if="{{!cellView.marked}}">
+          <input class="input cellSearch" value="{{cellQuery}}" bindinput="searchGuest" placeholder="搜索 TA 的化名" cursor-spacing="40"/>
+          <view class="cellIcons">
+            <button wx:for="{{cellView.list}}" wx:key="id" data-id="{{item.id}}" bindtap="choosePal" class="iconPerson {{palId===item.id?'picked':''}}" hover-start-time="0">
+              <image src="/assets/p{{item.incho}}.png" mode="aspectFit"/>
+              <text>{{item.name}}</text>
+            </button>
+          </view>
+          <view wx:if="{{!cellView.list.length}}" class="empty">没有找到「{{cellQuery}}」</view>
+          <view wx:if="{{pal}}" class="codeDock bar">
+            <text class="grow">问 {{pal.name}} 要同频码</text>
+            <input class="codeInput" type="number" maxlength="4" value="{{meetCode}}" bindinput="inputMeetCode" placeholder="4 位数字"/>
+            <button class="primary" bindtap="verifyGuest">确认</button>
+          </view>
+        </block>
+        <block wx:else>
+          <view class="unlockCard">
+            <view class="unlockFact">✓ {{cellView.unlock.fact}}</view>
+            <view class="unlockStory">{{cellView.unlock.story}}</view>
+            <view class="unlockOpener">“{{cellView.unlock.opener}}”</view>
+          </view>
+          <view class="actions">
+            <button class="soft" bindtap="nextCell">下一格</button>
+            <button class="primary" data-id="{{cellView.pal.id}}" bindtap="likePal">想认识 {{cellView.pal.name}}</button>
+          </view>
+        </block>
+      </view>
+    </block>
+
+    <block wx:elif="{{sheet==='person' && focus}}">
+      <view class="meetHead row">
+        <image class="meetPic" src="{{focus.photo||'/assets/tap'+focus.incho+'.png'}}" mode="{{focus.photo?'aspectFill':'aspectFit'}}"/>
+        <view class="grow">
+          <view class="meetName">{{focus.name}}</view>
+          <view class="sub">{{focus.job}}</view>
+        </view>
+      </view>
+      <view class="meetBio">{{focus.story}}</view>
+      <button wx:if="{{focus.linked}}" class="primary wide" bindtap="matches">和 {{focus.name}} 聊聊</button>
+      <button wx:elif="{{focus.liked}}" class="soft wide" data-action="cancel" bindtap="react">已打招呼 · 撤回</button>
+      <button wx:else class="primary wide" data-action="like" bindtap="react">想认识 {{focus.name}}</button>
+    </block>
+
+    <block wx:elif="{{sheet==='events'||sheet==='mine'}}">
+      <view class="h2">{{sheet==='mine'?'我的活动':'近期活动'}}</view>
+      <button wx:for="{{sheet==='mine'?myEvents:activityRows}}" wx:key="id" class="passRow" bindtap="booked" data-id="{{item.id}}">
+        <image class="passCover" src="{{item.photo}}" mode="aspectFill"/>
+        <view class="grow">{{item.title}}<view class="sub">{{item.time}} · {{sheet==='mine'?item.status:item.area}}</view></view>
+        <text class="sub">{{item.offer}}</text>
+      </button>
+    </block>
+
+    <block wx:elif="{{sheet==='pair' && pair}}">
+      <view class="pairSheet">
+        <view class="h2">和 {{pair.name}} 互选成功</view>
+        <view class="sub">照片与私聊已解锁</view>
+        <view class="actions">
+          <button class="soft" bindtap="dismissPair">继续逛逛</button>
+          <button class="primary" bindtap="matches">打个招呼</button>
+        </view>
+      </view>
+    </block>
+  </native-sheet>
+
+  <view wx:if="{{pair&&sheet!=='pair'}}" class="pairToast bar" catchtouchmove="stopScroll">
+    <view class="grow">你和 {{pair.name}} 互选成功</view>
+    <button class="recGo" bindtap="matches">打个招呼</button>
+    <button class="textBtn" bindtap="dismissPair">知道了</button>
+  </view>
+
+  <view wx:if="{{notice&&focus.liked&&!sheet}}" class="notice bar" role="status">
+    <text>已向 {{focus.name}} 打招呼</text>
+    <button data-action="cancel" bindtap="react">撤回</button>
+  </view>
+
+  <chat-sheet wx:if="{{threadId}}" peer-id="{{threadId}}" bindclose="closeThread"/>
+</view>

@@ -35,27 +35,21 @@
     "miniprogram": {
       "list": [
         {
-          "name": "云联调 · 酒吧报名",
+          "name": "从头体验 · 下班快乐",
           "pathName": "pages/register/index",
-          "query": "cloud=1&event=bar26",
+          "query": "season=1",
           "scene": 1001
         },
         {
-          "name": "云联调 · 酒吧审核",
+          "name": "直达现场 · 餐吧",
           "pathName": "pages/register/index",
-          "query": "cloud=1&event=bar26&review=1",
+          "query": "floorDemo=off26",
           "scene": 1001
         },
         {
-          "name": "云联调 · 汤泉报名",
+          "name": "直达现场 · 茶馆",
           "pathName": "pages/register/index",
-          "query": "cloud=1&event=spa26",
-          "scene": 1001
-        },
-        {
-          "name": "云联调 · 汤泉审核",
-          "pathName": "pages/register/index",
-          "query": "cloud=1&event=spa26&review=1",
+          "query": "floorDemo=tea26",
           "scene": 1001
         }
       ]

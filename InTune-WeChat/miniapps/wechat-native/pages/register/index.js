@@ -1,4 +1,15 @@
 const cloudSignup=require('../../data/cloudSignup')
+const cloudLive=require('../../data/cloudLive')
+const quiz=require('../../data/quiz')
+function quizState(ans,step=0,done=false){
+  const q=quiz.flow(ans)[step]
+  const quizQ=q?.options?{...q,options:q.options.map(o=>({...o,on:ans[q.id]===o.v}))}:q
+  return {quizAns:ans,quizStep:step,quizDone:done,quizQ,
+    quizInterests:quiz.interests.map(it=>({...it,on:(ans.interests||[]).includes(it.v)})),
+    quizSubs:(ans.interests||[]).map(v=>{const it=quiz.interests.find(x=>x.v===v)
+      return it?.sub?{parent:v,title:it.sub.title,opts:it.sub.opts.map(o=>({...o,on:ans['sub_'+v]===o.v}))}:null}).filter(Boolean),
+    quizReady:quiz.interestsReady(ans),quizTags:done?quiz.tags(ans):[]}
+}
 const launch=require('../../data/launch')
 const store = require('../../data/store')
 const booking = require('../../data/booking')
@@ -17,7 +28,7 @@ function featuredEvent(state){
 function invitation(first,s){
   if(!first)return null
   const status=store.admission(s,first),year=launch.isLaunch(first)
-  const sessions=year?launch.series.map(row=>{
+  const sessions=year?launch.sessions(first).map(row=>{
     const e=store.event(row.id,s)
     return {...e,status:store.admission(s,e)||(!launch.active(e)?'已结束':'')}
   }):[]
@@ -26,7 +37,37 @@ function invitation(first,s){
   return {status,year,sessions,ended:year&&!launch.active(first),action:year?action:'查看活动',label:'同城活动',when:first.time}
 }
 function topicPills(selected){
-  return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map(label=>({label,on:selected.includes(label)}))
+  const icons=['photo','code','song','trip','book','walk','cup','art']
+  return ['摄影','科技','音乐','旅行','阅读','散步','咖啡','创作'].map((label,i)=>({label,icon:icons[i],on:selected.includes(label)}))
+}
+const mbtis=' INFP ENFP INTJ ENTP INFJ ENFJ ISTJ ESTJ ISFJ ESFJ ISTP ESTP ISFP ESFP'.split(' ')
+const signs=' 白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split(' ')
+const wantPills='看展 徒步 探店 换歌单 聊AI 约咖啡'.split(' ')
+function signFromDate(date){
+  const m=Number(String(date).slice(5,7)),d=Number(String(date).slice(8,10))
+  if(!m||!d)return 0
+  const edge=[20,19,21,21,21,22,23,23,23,24,23,22]
+  return d<edge[m-1]?m:m%12+1
+}
+const fieldOf=t=>/软件|开发|算法|AI|产品/i.test(t)?'科技':/设计|建筑|插画/.test(t)?'设计':/投资|金融/.test(t)?'金融':/编辑|媒体|录音/.test(t)?'媒体':'其他'
+
+// Only use the guest's public intro and chosen interests for printed title ideas.
+function badgeIdeas(bio,topics){
+  const ideas=[]
+  for(const text of [topics.join(' '),bio]){
+    for(const [pattern,title] of [
+      [/胶片|拍照|摄影|街拍/,'胶片散步家'],[/旅行|旅游|远足/,'周末出逃家'],
+      [/音乐|歌|唱片|黑胶/,'歌单收藏家'],[/读|书/,'书店常客'],
+      [/咖啡|手冲/,'业余咖啡师'],[/散步|骑行/,'街角探险家'],
+      [/茶/,'泡茶学徒'],[/创作|写作|画画/,'灵感收集员'],[/科技|代码|AI/i,'好奇心玩家']
+    ])if(pattern.test(text))ideas.push(title)
+  }
+  return Array.from(new Set([...ideas,'日落收藏家','夜宵侦探'])).slice(0,2)
+}
+
+function sampleIntro(event){
+  if(event.onsite)return event.cover.tone==='jade'?'旅行回家后，喜欢泡壶茶整理照片。':'最近在用胶片机拍下班路上的小店。'
+  return event.short==='酒吧'?'最近在收集黑胶唱片。':event.opening
 }
 
 const {moments,welcomeCards:allCards}=require('../../data/openings')
@@ -58,8 +99,8 @@ function personaFor(text) {
 }
 
 Page({
-  data:{persona:0,
-    step:-1, path:'', edit:false, cardIndex:0, scene:0, moments, roles:[], samples:[3,4,7,14],
+  data:{persona:0,mbtis,signs,wantPills,bpMbtiIdx:0,bpSignIdx:0,bpSchool:'',bpHome:'',bpWant:'',
+    step:-1, path:'', edit:false, humanOn:false, cardIndex:0, scene:0, moments, roles:[], samples:[3,4,7,14],
     custom:'', bio:'', nick:'', photo:'', selfie:false, proof:false, kind:'学生',
     consent:false, error:'', flights:[], petPlaying:false, steps:[0,1,2,3]
   },
@@ -84,20 +125,52 @@ Page({
       const editable=!r.closed&&['none','revision'].includes(r.status)
       this.setData({busy:false,cloudPanel:!editable,usingSample:false,step:editable?1:-1,version:r.version,
         cloudLabel:r.closed&&['none','revision'].includes(r.status)?'报名已结束':cloudSignup.labels[r.status],
-        nick:'',bio:'',photo:'',industry:'',profileLink:'',topics:[],picks:topicPills([]),adult:false,consent:false})
+        nick:'',bio:'',photo:'',industry:'',profileLink:'',topics:[],picks:topicPills([]),adult:false,consent:false,
+        badgeTitle:'',badgeIdeas:editable&&this.data.paper?badgeIdeas('',[]):[],persona:0,titleFocus:false,publicCard:false})
     }catch(err){
-      if(!this.disposed)this.setData({busy:false,error:cloudSignup.errors[err.message]||'连接失败，请重试或查询进度'})
+      if(!this.disposed)this.setData({record:null,busy:false,error:cloudSignup.errors[err.message]||'连接失败，请重试或查询进度'})
     }
   },
   onLoad(q = {}) {
     if(q.cloud==='1'){
       const event=launch.series.find(e=>e.id===q.event)||launch.feature
       this.setData({cloudTest:true,operator:q.review==='1',cloudPanel:true,seasonal:true,theme:'theme0',event,request:{total:event.fee},
-        cloudLabel:q.review==='1'?'主理人审核':'云端报名联调',line:event.opening,topics:[],picks:topicPills([]),industry:'',profileLink:''})
+        cloudLabel:q.review==='1'?'主理人审核':'云端报名联调',line:event.onsite?sampleIntro(event):event.opening,
+        paper:!!event.onsite,record:null,badgeTitle:'',badgeIdeas:[],topics:[],picks:topicPills([]),industry:'',profileLink:''})
       return
     }
     const s=store.snapshot(), explicitEdit=q.edit==='1'
     this.root=getCurrentPages().length===1
+    // Custom DevTools compile targets are isolated from real phone accounts.
+    if(this.root&&store.inRehearsal()&&q.floorDemo&&!s.registered){
+      const scene=launch.live.find(e=>e.id===q.floorDemo&&launch.active(e))
+      if(scene){
+        const guest={...s,registered:true,adult:true,name:'阿禾',avatar:'/assets/7.jpg',persona:4,
+          bio:'下班后随身带一台胶片机。',interest:'摄影',roles:['设计'],
+          proofs:{kind:'在职',selfie:'已通过',status:'已通过'},
+          yearProfile:{industry:'设计',topics:['摄影','旅行'],reviewed:true},
+          badgeTitles:{[scene.id]:'胶片散步家'}}
+        if(booking.apply(guest,scene)&&booking.review(guest,scene,'approved')&&
+          booking.checkout(guest,'ticket',scene,'微信支付')&&booking.arrive(guest,scene)){
+          store.save(guest)
+          this.setData({routing:true})
+          this.reopen()
+          return
+        }
+      }
+    }
+    // Keep a clean simulator build and explicit invitations independent of ticket recovery.
+    if(this.root&&!q.event&&!q.invite&&!q.season&&!q.preview&&!explicitEdit&&!store.inRehearsal()&&s.registered){
+      const tickets=launch.live.filter(e=>launch.active(e)&&['approved','arrived'].includes(s.applications[e.id])&&booking.receipt(s,e.id))
+      const resume=tickets.find(e=>e.id===s.currentEvent)||tickets.find(e=>s.applications[e.id]==='arrived')||tickets[0]
+      if(resume){
+        s.currentEvent=resume.id;s.openCircle=true
+        store.save(s)
+        this.setData({routing:true})
+        this.reopen()
+        return
+      }
+    }
     this.preview=q.preview==='1'
     const previous=getCurrentPages().slice(-2,-1)[0]?.route
     this.fromEvent=!!q.event&&previous==='pages/event/index'
@@ -126,7 +199,7 @@ Page({
     const savedScene=returning?moments.findIndex(m=>m.lines.join('')===s.bio):-1
     this.setData({
       returning,friendEntry,deck,showDeck:!event && !!(first || friendEntry),poster:invitation(first,s), firstState:first?store.admission(s,first):'', first:first||null, cities:store.cities, canResumeDraft:!!((welcome||friendEntry) && draft),
-      canChooseAvatar:!!wx.canIUse?.('button.open-type.chooseAvatar'),rootEntry:this.root, preview:this.preview, theme:store.theme(s), event, edit, invited:!this.preview && (!!s.invited || !!s.eventInvites?.[event?.id]),
+      canChooseAvatar:!!wx.canIUse?.('button.open-type.chooseAvatar'),rootEntry:this.root, preview:this.preview, localDemo:!cloudLive.enabled(), theme:store.theme(s), event, edit, invited:!this.preview && (!!s.invited || !!s.eventInvites?.[event?.id]),
       inviteError:q.invite&&!embedded?'这张邀请卡未能识别，可重新输入。':'', inviteOpen:!!q.invite&&!embedded,
       canKeepOpening:edit && !!(s.bio || s.roles.length),
       nick:edit?s.name:draft?.nick ?? (draft?s.name:''), bio:edit?s.bio:draft?.bio ?? (draft?s.bio:''),
@@ -167,6 +240,15 @@ Page({
     }
     this.showCity(first.city,first.id)
   },
+  openSession(e){
+    const id=e.currentTarget.dataset.id
+    if(!id||!store.event(id))return
+    wx.navigateTo({url:'/pages/event/index?id='+id+'&via=home'})
+  },
+  toggleHuman(){
+    this.setData({humanOn:!this.data.humanOn})
+    wx.vibrateShort?.({type:'light',fail(){}})
+  },
   editMember(){
     this.beginLaunch(launch.feature.id,true,true)
   },
@@ -193,7 +275,7 @@ Page({
     this.setData({...backdrop,loginOpen:true,loginId:id})
   },
   startYear(id,editing=false,profileOnly=false){
-    const s=store.snapshot(),event=profileOnly?launch.feature:store.event(id,s)
+    const s=store.snapshot(),event=profileOnly?launch.current(s)||launch.feature:store.event(id,s)
     if(!launch.isLaunch(event))return
     if(!profileOnly&&!s.applications[id]&&!launch.start(s,event)){this.done();return}
     const ready=booking.ready(s,event)
@@ -208,29 +290,43 @@ Page({
     const nick=draft?.nick??(s.registered?s.name:'')
     const bio=draft?.bio??s.bio
     const photo=draft?.photo??s.avatar??''
+    const paper=!!event.onsite&&!this.data.cloudTest
+    const badgeTitle=pending?.badgeTitle??(!profileOnly?s.badgeTitles?.[id]:null)??s.yearProfile?.badgeTitle??''
+    const bp=pending?.bp||s.bingoProfile||(!cloudLive.enabled()&&store.mode()!=='empty'?{school:'清华',home:'四川',mbti:'INFP',sign:'射手',want:'看展'}:{})
     // Keep private verification input off disk, including while resuming drafts.
+    this.manualLink=''
     this.savedOpening={nick:this.data.nick,bio:this.data.bio,photo:this.data.photo,persona:this.data.persona,
       consent:this.data.consent,proof:this.data.proof,selfie:this.data.selfie}
     this.setData({showExit:this.root,event,profileOnly,first:event,firstOpen:false,seasonal:true,showDeck:false,error:'',step,
-      line:event.short==='酒吧'?'最近在收集黑胶唱片。':event.opening,
+      bpSchool:bp.school||'',bpHome:bp.home||'',bpMbtiIdx:Math.max(0,mbtis.indexOf(bp.mbti||'')),bpSignIdx:Math.max(0,signs.indexOf(bp.sign||'')),bpWant:bp.want||'',
+      paper,badgeTitle,badgeIdeas:paper?badgeIdeas(bio,topics):[],publicCard:paper&&step===3&&!profileOnly,titleFocus:false,
+      line:sampleIntro(event),
       usingSample:false,writing:false,nick,bio,industry,photo,topics,picks:topicPills(topics),persona:pending?.persona??s.persona,
       profileLink:'',reuse:reuse?s.yearProfile.industry:'',adult:reuse,consent:reuse&&photo===s.avatar,
-      eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||''})
+      eventPhoto:pending?.eventPhoto??!!s.eventPhotos?.[id],request:booking.price(s,event),review:review||'',
+      manualBio:false,bonusOpen:false,customWant:pending?.customWant??s.bingoProfile?.customWant??'',
+      genderIdx:['女','男'].indexOf(s.dateCard?.gender||''),seeksIdx:['女','男','不限'].indexOf(s.dateCard?.seeks||''),
+      birthDate:s.dateCard?.birthDate||'',birthYear:s.dateCard?.birthYear||'',
+      ...quizState(pending?.quiz?.answers||s.quizProfile?.answers||{},0,!!(pending?.quiz?.done??s.quizProfile?.done))})
     if(!profileOnly&&!review)store.save(s)
     wx.pageScrollTo?.({scrollTop:0,duration:0})
   },
   saveYear(){
     const d=this.data
-    if(d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
+    if(d.cloudTest||d.profileOnly||this.applied||!d.seasonal||this.preview||d.step<1||d.step>4||d.step===4&&!this.changed)return
     const s=store.snapshot()
     const {nick,bio,industry,topics,photo,persona,eventPhoto}=d
-    s.yearDrafts={...s.yearDrafts,[d.event.id]:{nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step}}
+    const draft={nick,bio,industry,topics,photo,persona,eventPhoto,step:d.step,customWant:d.customWant,birthDate:d.birthDate,
+      bp:{school:d.bpSchool,home:d.bpHome,mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant,customWant:d.customWant}}
+    if(d.paper)draft.badgeTitle=d.badgeTitle
+    draft.quiz={answers:d.quizAns,done:d.quizDone}
+    s.yearDrafts={...s.yearDrafts,[d.event.id]:draft}
     store.save(s)
   },
   yearBack(){
     const d=this.data
     if(d.step>1&&d.step<4){
-      this.setData({step:d.step-1,error:'',writing:false})
+      this.setData({step:d.step-1,error:'',writing:false,titleFocus:false})
       wx.pageScrollTo?.({scrollTop:0,duration:0})
       return
     }
@@ -239,39 +335,111 @@ Page({
     if(this.fromEvent||d.profileOnly){this.done();return}
     const s=store.snapshot()
     this.changed=false
+    this.manualLink=''
     this.setData({...this.savedOpening,step:-1,event:null,seasonal:false,showDeck:true,poster:invitation(d.first,s),error:'',profileLink:'',request:null})
   },
-  sampleLine(){this.setData({bio:this.data.line,error:''})},
-  nextField(){if(!this.data.usingSample||this.data.step===1)this.setData({writing:true})},
+  sampleLine(){
+    const {line,paper,topics}=this.data
+    this.setData({bio:line,error:'',...(paper?{badgeIdeas:badgeIdeas(line,topics)}:{})})
+  },
+  pickBadge(e){
+    const label=e.currentTarget.dataset.label
+    this.changed=true
+    this.setData({badgeTitle:this.data.badgeTitle===label?'':label})
+    this.playPet()
+  },
+  focusTitle(){this.setData({titleFocus:true})},
+  blurTitle(){this.setData({titleFocus:false})},
+  flipCard(){this.setData({publicCard:!this.data.publicCard})},
+  nextField(){
+    if(this.data.step===1||this.data.step===2&&!this.data.usingSample)this.setData({writing:true})
+  },
   releaseField(){if(this.data.writing)this.setData({writing:false})},
   sampleLink(){
     const usingSample=!this.data.usingSample
-    this.setData({usingSample,profileLink:usingSample?'https://www.xiaohongshu.com/user/profile/intune-demo':'',
+    if(usingSample)this.manualLink=this.data.profileLink
+    this.setData({usingSample,profileLink:usingSample?'https://www.xiaohongshu.com/user/profile/intune-demo':this.manualLink||'',
       writing:!usingSample,consent:false,error:''})
   },
   topic(e){
     const label=e.currentTarget.dataset.label,t=this.data.topics
     const topics=t.includes(label)?t.filter(x=>x!==label):t.concat(label)
-    this.setData({topics,picks:topicPills(topics),error:'',persona:this.data.edit?this.data.persona:personaFor(topics.join(' '))})
+    this.setData({topics,picks:topicPills(topics),error:'',persona:this.data.edit?this.data.persona:personaFor(topics.join(' ')),
+      ...(this.data.paper?{badgeIdeas:badgeIdeas(this.data.bio,topics)}:{})})
   },
+  pickBp(e){this.changed=true;this.setData({[e.currentTarget.dataset.k]:+e.detail.value})},
+  pickBirth(e){
+    const birthDate=e.detail.value
+    this.changed=true
+    this.setData({birthDate,birthYear:birthDate.slice(0,4),error:'',
+      ...(!this.data.bpSignIdx?{bpSignIdx:signFromDate(birthDate)}:{})})
+  },
+  pickWant(e){const l=e.currentTarget.dataset.label;this.changed=true;this.setData({bpWant:this.data.bpWant===l?'':l})},
   visibility(e){
     this.changed=true
-    this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',error:''})
+    this.setData({eventPhoto:e.currentTarget.dataset.mode==='event',publicCard:!!this.data.paper,error:''})
+  },
+  skipQuizToManual(){clearTimeout(this.quizTimer);this.setData({manualBio:true})},
+  pickDating(e){const {k,v}=e.currentTarget.dataset;this.changed=true;this.setData({[k]:Number(v)})},
+  toggleBonus(){this.setData({bonusOpen:!this.data.bonusOpen})},
+  quickFloor(){
+    if(cloudLive.enabled()){this.firstSheet();return}
+    const scene=this.data.first?.onsite?this.data.first:launch.live[0]
+    if(!scene||!launch.active(scene))return
+    const s=store.snapshot()
+    if(s.applications[scene.id]!=='arrived'){
+      const guest={...s,registered:true,adult:true,name:s.name||'阿禾',bio:s.bio||'周五能说走就走的直球选手，喜欢小酌微醺即停。',avatar:s.avatar||'/assets/7.jpg',persona:s.persona||4,interest:'摄影',roles:['科技'],
+        proofs:{kind:'在职',selfie:'已通过',status:'已通过'},
+        yearProfile:{industry:'科技',topics:['摄影'],reviewed:true},
+        bingoProfile:{school:'清华',home:'四川',field:'科技',mbti:'INFP',sign:'射手',want:'看展'},
+        quizProfile:{intent:'serious',energy:'go',pace:'direct',follow:'direct2',tags:['认真恋爱','说走就走','直球主动'],interests:['小酌微醺'],done:true},
+        badgeTitles:{[scene.id]:'下班同频人'},applications:{...s.applications,[scene.id]:''}}
+      delete guest.applications[scene.id]
+      if(!(booking.apply(guest,scene)&&booking.review(guest,scene,'approved')&&booking.checkout(guest,'ticket',scene,'微信支付')&&booking.arrive(guest,scene)))return
+      store.save(guest)
+    }
+    const next=store.snapshot();next.currentEvent=scene.id;next.openCircle=true;store.save(next)
+    wx.switchTab({url:'/pages/world/index'})
+  },
+  pickQuiz(e){
+    const {qid,val}=e.currentTarget.dataset
+    const step=this.data.quizStep
+    this.setData(quizState(quiz.answer(this.data.quizAns,qid,val),step,false))
+    clearTimeout(this.quizTimer)
+    this.quizTimer=setTimeout(()=>{
+      if(!this.disposed&&this.data.quizStep===step&&step<4)this.setData(quizState(this.data.quizAns,step+1,false))
+    },220)
+    this.quizTimer.unref?.()
+  },
+  toggleQuizInterest(e){this.setData(quizState(quiz.toggleInterest(this.data.quizAns,e.currentTarget.dataset.v),4,false))},
+  pickQuizSub(e){const {parent,v}=e.currentTarget.dataset;this.setData(quizState({...this.data.quizAns,['sub_'+parent]:v},4,false))},
+  backQuiz(){if(this.data.quizStep>0){clearTimeout(this.quizTimer);this.setData(quizState(this.data.quizAns,this.data.quizStep-1,false))}},
+  resetQuiz(){clearTimeout(this.quizTimer);this.setData(quizState({},0,false))},
+  finishQuiz(){
+    if(!quiz.interestsReady(this.data.quizAns))return
+    const d=quiz.derived(this.data.quizAns),topics=[...new Set([...this.data.topics,...d.topics])]
+    this.changed=true
+    this.setData({...quizState(this.data.quizAns,4,true),bio:d.bio,topics,picks:topicPills(topics),bpWant:d.want||this.data.bpWant,
+      badgeIdeas:this.data.paper?badgeIdeas(d.bio,topics):this.data.badgeIdeas,error:''})
   },
   yearValid(last){
     const d=this.data
     let step=1,error=''
     if(!d.nick.trim())error='请填写化名'
-    else if(!d.bio.trim())error='请填写自我介绍'
     else if(last>=2){
       step=2
-      if(!d.topics.length)error='请至少选一项兴趣'
-      else if(!d.industry.trim())error='请填写身份'
-      else if((d.profileLink||d.reuse!==d.industry.trim()) &&
+      if(d.genderIdx<0)error='请选择性别'
+      else if(d.seeksIdx<0)error='请选择想认识谁'
+      else if(!/^\d{4}-\d{2}-\d{2}$/.test(d.birthDate||''))error='请选择生日'
+      else if(!d.bpSchool.trim())error='请填写毕业院校'
+      else if(!d.topics.length)error='请至少选一项兴趣'
+      else if(!d.industry.trim())error='请填写职业'
+      else if((d.profileLink||((d.cloudTest||cloudLive.enabled())&&d.reuse!==d.industry.trim())) &&
         !/^https?:\/\/(?:(?:www|m|cn)\.)?(?:xiaohongshu\.com\/user\/profile|linkedin\.com\/in|maimai\.cn\/(?:profile|contact)|xhslink\.com)\/[a-z0-9._-]+(?:[/?#]\S*)?$/i.test(d.profileLink.trim()))error='请填有效主页链接，或选「用示例」'
       else if(last>=3){
         step=3
-        if(!d.photo)error='请选择照片'
+        if(!d.bio.trim())error='写一句自我介绍，或在第二步完成场景问答自动生成'
+        else if(!d.photo)error='请选择照片'
         else if(!d.adult)error='仅限年满 18 岁者报名'
         else if(!d.consent)error='请确认核验授权'
       }
@@ -295,9 +463,14 @@ Page({
     const kind=/在读|学生|研究生/.test(industry)?'学生':'在职'
     Object.assign(s,{name:d.nick.trim(),bio:d.bio.trim(),roles:[industry],adult:true,persona:d.persona,
       interest:topicIn(topics.join(' '))||topics[0],registered:true,avatar:d.photo,
-      yearProfile:{industry,topics,reviewed:true},
+      yearProfile:{industry,topics,reviewed:true,badgeTitle:d.paper?d.badgeTitle.trim():s.yearProfile?.badgeTitle||''},
+      bingoProfile:{school:d.bpSchool.trim(),home:d.bpHome.trim(),field:fieldOf(industry),mbti:mbtis[d.bpMbtiIdx]||'',sign:signs[d.bpSignIdx]||'',want:d.bpWant,customWant:(d.customWant||'').trim()},
+      quizProfile:d.quizDone?{...quiz.derived(d.quizAns),answers:d.quizAns,done:true}:s.quizProfile,
+      dateCard:{...s.dateCard,gender:['女','男'][d.genderIdx]||'',seeks:['女','男','不限'][d.seeksIdx]||'',
+        birthDate:d.birthDate||'',birthYear:(d.birthDate||'').slice(0,4),age:d.birthDate?String(2026-Number(d.birthDate.slice(0,4))):'',story:d.bio.trim()},
       proofs:{kind,selfie:'已通过',status:'已通过'}})
     if(s.identity?.label!==(kind==='学生'?'在读':'在职'))s.identity={label:kind==='学生'?'在读':'在职',visible:false}
+    if(d.paper&&!d.profileOnly)s.badgeTitles={...s.badgeTitles,[id]:s.yearProfile.badgeTitle}
     if(!d.profileOnly){
       s.eventPhotos={...s.eventPhotos,[id]:d.eventPhoto}
       launch.stage(s,e,'verified')
@@ -309,7 +482,9 @@ Page({
     }
     delete s.openingCard
     store.save(s)
+    cloudLive.saveProfileQuietly(s)
     this.applied=true
+    this.manualLink=''
     this.setData({profileLink:''})
     this.done()
   },
@@ -394,7 +569,7 @@ Page({
     this.bubbles()
   },
   onHide(){this.stopFlight();this.saveDraft()},
-  onUnload(){this.saveDraft();this.disposed=true;this.stopFlight();clearTimeout(this.petTimer)},
+  onUnload(){this.saveDraft();this.disposed=true;this.stopFlight();clearTimeout(this.petTimer);clearTimeout(this.quizTimer)},
   openInvite(){this.setData({companionOpen:false,inviteOpen:true,inviteError:''})},
   closeInvite(){this.setData({inviteOpen:false})},
   invitation(){
@@ -446,6 +621,8 @@ Page({
     const patch={[key]:e.detail.value,error:'',inviteError:''}
     if(this.data.seasonal){
       if(key==='industry'||key==='profileLink')patch.consent=false
+      if(key==='badgeTitle')this.changed=true
+      if(key==='bio'&&this.data.paper)patch.badgeIdeas=badgeIdeas(patch.bio,this.data.topics)
       commit(this,patch)
     }else if(key==='custom'||key==='bio')this.bubbles(patch)
     else commit(this,patch)
@@ -549,11 +726,12 @@ Page({
   },
   selectAvatar(e){
     if(e.detail.avatarUrl)this.keepPhoto(e.detail.avatarUrl)
-    else if(e.detail.errMsg && !e.detail.errMsg.includes('cancel'))this.setData({error:'头像暂时无法使用，可以选择一张示例照片。'})
+    else if(e.detail.errMsg && !e.detail.errMsg.includes('cancel'))this.setData({error:'头像暂时无法使用，请从相册选择或拍摄一张本人照片。'})
   },
   changePhoto(photo){
     if(this.disposed)return
-    if(photo!==this.data.photo)this.setData({photo,selfie:false,consent:false,eventPhoto:!this.data.photo&&!!this.data.eventPhoto,error:''})
+    if(photo!==this.data.photo)this.setData({photo,selfie:false,consent:false,eventPhoto:!this.data.photo&&!!this.data.eventPhoto,error:'',
+      ...(this.data.paper&&!this.data.profileOnly&&!this.data.cloudTest?{publicCard:true}:{})})
   },
   keepPhoto(path){
     if(this.data.cloudTest||this.preview || store.inRehearsal()){this.changePhoto(path);return}
@@ -566,7 +744,7 @@ Page({
     wx.chooseMedia({count:1,mediaType:['image'],sourceType:['album','camera'],success:r=>{
       const f=r.tempFiles[0];if(!f)return
       this.keepPhoto(f.tempFilePath)
-    },fail:err=>{if(!err.errMsg?.includes('cancel'))this.setData({error:'可以检查相册权限，或选一张示例照片。'})}})
+    },fail:err=>{if(!err.errMsg?.includes('cancel'))this.setData({error:'无法打开相册，请检查相册权限后重试。'})}})
   },
   testPhoto(e){this.changePhoto('/assets/'+(e?.currentTarget.dataset.photo||3)+'.jpg')},
   samplesForProof(){
@@ -595,7 +773,8 @@ Page({
     if(d.seasonal){
       if(d.step===3){if(!this.leaving)this.submitYear();return}
       if(d.step<3&&this.yearValid(d.step)){
-        this.advance({step:d.step+1,error:'',writing:false})
+        this.advance({step:d.step+1,error:'',writing:false,titleFocus:false,
+          publicCard:d.step===2&&d.paper&&!d.cloudTest&&!d.profileOnly})
       }
       return
     }

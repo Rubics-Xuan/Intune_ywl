@@ -1,5 +1,7 @@
 const crypto = require('node:crypto')
 const events = new Map([
+  ['off26', Date.parse('2026-12-25T18:00:00+08:00')],
+  ['tea26', Date.parse('2026-12-26T15:00:00+08:00')],
   ['bar26', Date.parse('2026-12-25T19:30:00+08:00')],
   ['spa26', Date.parse('2026-12-26T15:00:00+08:00')]
 ])
@@ -19,7 +21,20 @@ function clean(input) {
   const jpeg=bytes.readUInt16BE(0)===0xffd8 && bytes.readUInt16BE(bytes.length-2)===0xffd9
   const png=bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'
   if(!jpeg&&!png)return
-  return {nick,bio,industry,link,topics:[...new Set(input.topics)],photo,format:jpeg?'jpeg':'png',adult:true,consentVersion:1}
+  const details={nick,bio,industry,link,topics:[...new Set(input.topics)],photo,format:jpeg?'jpeg':'png',adult:true,consentVersion:1}
+  if(['off26','tea26'].includes(input.eventId)){
+    const title=input.badgeTitle??''
+    if(typeof title!=='string'||title.trim().length>12||/[\r\n]/.test(title))return
+    details.badgeTitle=title.trim()
+  }
+  const b=input.bp||{}
+  const str=(k,max)=>typeof b[k]==='string'&&b[k].trim().length<=max&&!/[\r\n]/.test(b[k])?b[k].trim():''
+  const school=str('school',10),home=str('home',8),mbti=b.mbti??'',sign=b.sign??'',want=b.want??''
+  if(!' INFP ENFP INTJ ENTP INFJ ENFJ ISTJ ESTJ ISFJ ESFJ ISTP ESTP ISFP ESFP'.split(' ').includes(mbti))return
+  if(!' 白羊 金牛 双子 巨蟹 狮子 处女 天秤 天蝎 射手 摩羯 水瓶 双鱼'.split(' ').includes(sign))return
+  if(!' 看展 徒步 探店 换歌单 聊AI 约咖啡'.split(' ').includes(want))return
+  details.bp={school,home,mbti,sign,want}
+  return details
 }
 async function handle(input,auth,db,now=Date.now()){
   if(auth?.APPID!=='wxfdec2a64057c1ba7'||!auth.OPENID)return fail('AUTH')
@@ -41,7 +56,7 @@ async function handle(input,auth,db,now=Date.now()){
       return {ok:true,eventId,reviewed:true}
     }
     const rows=await collection.where(pending).orderBy('updatedAt','asc').limit(1)
-      .field({_id:true,nick:true,bio:true,industry:true,link:true,photo:true,format:true,version:true}).get()
+      .field({_id:true,nick:true,bio:true,industry:true,link:true,photo:true,format:true,version:true,badgeTitle:true,bp:true}).get()
     return {ok:true,eventId,record:rows.data[0]||null}
   }
   const read=async()=> (await collection.where({_id:id}).field({status:true,version:true}).get()).data[0]

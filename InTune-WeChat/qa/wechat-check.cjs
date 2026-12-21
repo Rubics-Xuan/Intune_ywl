@@ -52,7 +52,7 @@ for (const name of fs.readdirSync(client,{recursive:true})) {
   }
 }
 console.log('Checked',app.pages.length,'pages and local dependencies')
-for (const suite of ['size','native','motion','launch','codes','wallet','cloud']) {
+for (const suite of ['size','native','motion','launch','codes','wallet','cloud','floor','onsite']) {
   execFileSync(process.execPath,[path.join(__dirname,'wechat-'+suite+'.cjs')],{
     stdio:'inherit',cwd:base,env:{...process.env,TZ:'Asia/Shanghai'}
   })

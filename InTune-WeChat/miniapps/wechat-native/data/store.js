@@ -93,7 +93,9 @@ function events(state) {
   }))
 }
 function person(id,state) {
-  if(mode()!=='empty' && /^(bar|spa)26-/.test(id))return circle.contact(state||snapshot(),id)
+  if(mode()!=='empty' && /^(bar|spa|off|tea)26-/.test(id))return circle.contact(state||snapshot(),id)
+  const snap=state||snapshot()
+  for(const group of Object.values(snap.liveContacts||{}))if(group[id])return group[id]
   return people().find(item => item.id === id)
 }
 function event(id,state) { return events(state).find(item => item.id === id) }
@@ -197,6 +199,7 @@ function eventStatus(value){
   return ({pending:'待审核',waiting:'候补中',approved:'已留位',arrived:'已签到',declined:'未通过',revision:'待补充',expired:'已过期'})[value] || ''
 }
 function admission(state, activity){
+  if(state.floor?.[activity.id]&&(state.floor[activity.id].ended||!launch.active(activity)))return '已散场'
   const recap=state.recaps?.[activity.id]
   if(recap)return recap.saved?'已收藏 · 回看':'散场回忆'
   if(state.timeChanges?.[activity.id]?.pending)return '时间有变'

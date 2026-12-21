@@ -37,6 +37,48 @@
     "miniprogram": {
       "list": [
         {
+          "name": "从头体验 · 下班快乐",
+          "pathName": "pages/register/index",
+          "query": "season=1",
+          "scene": 1001
+        },
+        {
+          "name": "直达现场 · 餐吧",
+          "pathName": "pages/register/index",
+          "query": "floorDemo=off26",
+          "scene": 1001
+        },
+        {
+          "name": "直达现场 · 茶馆",
+          "pathName": "pages/register/index",
+          "query": "floorDemo=tea26",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 餐吧报名",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=off26",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 餐吧审核",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=off26&review=1",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 茶馆报名",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=tea26",
+          "scene": 1001
+        },
+        {
+          "name": "云联调 · 茶馆审核",
+          "pathName": "pages/register/index",
+          "query": "cloud=1&event=tea26&review=1",
+          "scene": 1001
+        },
+        {
           "name": "云联调 · 酒吧报名",
           "pathName": "pages/register/index",
           "query": "cloud=1&event=bar26",

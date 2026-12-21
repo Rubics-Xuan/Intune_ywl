@@ -1,0 +1,82 @@
+<view class="onsite">
+  <view class="idBar">
+    <view class="grow idWho">
+      <text class="idName">{{visit.name}}</text>
+      <text class="idTable">{{visit.table}}</text>
+    </view>
+    <button class="idCode" bindtap="showCodeHint" hover-start-time="0" aria-label="我的同频码">
+      <text class="idCodeLabel">同频码</text>
+      <text class="idCodeNum">{{visit.code}}</text>
+    </button>
+  </view>
+
+  <view class="bingoBox">
+    <view class="bar bingoHead">
+      <text class="bingoTitle">Bingo 九宫格</text>
+      <view class="row headRight">
+        <text class="hmBadge"><text class="hmDot"/>HUMAN ON</text>
+        <text class="bingoCount">{{visit.full?'九格全满 ✓':visit.solvedCount+' / 9'}}</text>
+        <button class="guideEntry" bindtap="openGuide" aria-label="查看现场指南"><text class="guideQ">?</text>指南</button>
+      </view>
+    </view>
+    <view class="playGrid">
+      <button wx:for="{{visit.board}}" wx:key="index" data-index="{{item.index}}" bindtap="openCell" hover-start-time="0"
+        aria-label="{{item.label}}{{item.marked?'，已找到'+item.pal.name:''}}"
+        class="playCell {{item.marked?'inked':''}} {{item.win?'winner':''}}">
+        <block wx:if="{{item.marked}}">
+          <view class="palMark"><image src="/assets/p{{item.pal.incho}}.png" mode="aspectFit"/></view>
+          <view class="palName">{{item.pal.name}}</view>
+          <view class="cellSub">{{item.label}}</view>
+        </block>
+        <block wx:else>
+          <image class="emblem" src="/assets/icons/play-{{item.art}}.svg" mode="aspectFit"/>
+          <text class="cellLabel">{{item.label}}</text>
+        </block>
+      </button>
+      <view wx:if="{{visit.line>=0}}" class="ribbon run{{visit.line}}"></view>
+    </view>
+    <view class="bar bingoFoot">
+      <view class="giftPills">
+        <button wx:for="{{visit.gifts}}" wx:key="kind" bindtap="showGift" disabled="{{item.used}}" data-kind="{{item.kind}}" class="giftPill {{item.locked?'isLocked':item.used?'isUsed':'isReady'}}">
+          {{item.used?item.name+' ✓':item.locked?(item.kind==='bingo'?'连线得礼 🔒':'全满大奖 🔒'):item.name+' ›'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{guideOpen}}" class="guideMask" catchtouchmove="stopScroll" bindtap="closeGuide">
+    <view class="guideCard" catchtap="stopScroll">
+      <view class="guideStage">
+        <view wx:if="{{!guideStep||guideStep===0}}" class="gScene">
+          <view class="gArt">
+            <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
+            <image class="gCup" src="/assets/icons/play-cup.svg" mode="aspectFit"/>
+            <image class="gPet gpB" src="/assets/p9.png" mode="aspectFit"/>
+          </view>
+          <view class="gHead">{{night.id==='tea26'?'当季茶点已含在套餐里':'第一杯已含在套餐里'}}</view>
+          <view class="gSub">{{night.id==='tea26'?'向茶席出示「到店礼」即可领取':'向吧台出示「到店礼」即可领取'}}</view>
+        </view>
+        <view wx:elif="{{guideStep===1}}" class="gScene">
+          <view class="gArt">
+            <image class="gPet gpA" src="/assets/p4.png" mode="aspectFit"/>
+            <view class="gCode">{{visit.code}}</view>
+            <image class="gPet gpB" src="/assets/p5.png" mode="aspectFit"/>
+          </view>
+          <view class="gHead">换同频码，点亮九宫格</view>
+          <view class="gSub">找到符合题目的朋友，输入 TA 的 4 位同频码</view>
+        </view>
+        <view wx:else class="gScene">
+          <view class="gArt">
+            <view class="gMiniGrid"><view>✓</view><view>✓</view><view>✓</view><view/><view/><view/><view/><view/><view/><view class="gLine"/></view>
+          </view>
+          <view class="gHead">{{night.id==='tea26'?'连线领茶包':'连线赢第二杯'}}</view>
+          <view class="gSub">{{night.id==='tea26'?'任意连成一线得随行茶包，九格全满得 Plus 茶礼':'任意连成一线得第二杯饮品，九格全满得双人同行券'}}</view>
+        </view>
+      </view>
+      <view class="guideDots">
+        <button wx:for="{{[0,1,2]}}" wx:key="*this" data-step="{{index}}" bindtap="setGuideStep" class="gDot {{guideStep===index?'on':''}}"/>
+      </view>
+      <button class="primary wide guideCta" bindtap="nextGuide">{{guideStep<2?'下一页':night.id==='tea26'?'去领茶点':'去领第一杯'}}</button>
+    </view>
+  </view>
+</view>

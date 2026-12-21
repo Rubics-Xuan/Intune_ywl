@@ -46,9 +46,14 @@ function simulate(result,cancel=false){
   scanner.complete()
   return route
 }
-for(const site of ['bar26','spa26']){
+for(const site of ['bar26','spa26','off26','tea26']){
   for(const via of ['host','r0123456789ab']){
     const msg=codes.invite(site,via)
+    if(via==='host'&&['off26','tea26'].includes(site)){
+      const name=site==='off26'?'餐吧':'茶馆'
+      const image=require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs',name+'场-报名邀请.png'))
+      assert.deepEqual(image,Buffer.from(qr.png(msg)))
+    }
     assert.equal(simulate(msg),'/pages/event/index?id='+site+'&via='+via)
     assert.equal(tip,'')
     verifyImage(msg)
@@ -56,6 +61,11 @@ for(const site of ['bar26','spa26']){
   const t=codes.ticket(site,'IT-7C8DEFG')
   assert.ok(t);assert.equal(simulate(t),'')
   verifyImage(t)
+  if(['off26','tea26'].includes(site)){
+    const gift='INTUNE.D:G:'+site+':123456'
+    verifyImage(gift);assert.equal(simulate(gift),'')
+    continue
+  }
   for(const peerId of ['','p']){
     const trip={where:'北京',confirmedAt:123,key:'trip',visit:{status:'accepted'}}
     const state={vip:{number:'DEMO-1'},threads:{p:{eventId:site,trips:[trip]}}}

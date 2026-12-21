@@ -7,7 +7,11 @@ const regions=require('../../data/places')
 const reveal=require('../../data/reveal')
 const entry=require('../../data/entry')
 const navigation=require('../../data/navigation')
+const onsite=require('./onsite')
+const cloudLive=require('../../data/cloudLive')
+const liveFloor=require('../../data/liveFloor')
 Page({
+  ...onsite.actions,
   data:{persona:0,outingDay:'',outingTopic:'',outingPeriod:'',outingHour:'',days:['周六','周日'],cities:store.cities,deckOpen:false,photo:0,reason:false,matched:null,sheet:'',expanded:'',details:false},
   onLoad(){this.redirecting=entry.redirectOldEntry('pages/world/index')},
   onResize:navigation.resize,
@@ -16,13 +20,15 @@ Page({
       const s=store.snapshot(),navStyle=navigation.style()
       if(s.currentEvent && (this.lastSelected!==s.currentEvent||s.openCircle)){
         delete s.openCircle;store.save(s)
-        this.render(s,{navStyle,exploring:false,deckOpen:false,sheet:'',focusGuest:'',threadId:'',pair:null})
+        this.render(s,{navStyle,exploring:false,deckOpen:false,sheet:'',focusGuest:'',threadId:'',pair:null,lane:null,suggestionId:'',giftKind:''})
         wx.pageScrollTo?.({scrollTop:0,duration:0})
       }else this.render(s,{navStyle})
     }
   },
-  onHide(){clearTimeout(this.refreshAt);this.hideNotice();if(this.data.pair)this.dismissPair()},
-  onUnload(){this.onHide()},
+  onHide(){
+    clearTimeout(this.refreshAt);this.hideNotice();if(this.data.pair)this.dismissPair()
+  },
+  onUnload(){this.disposed=true;this.onHide()},
   refresh(){this.render(store.snapshot())},
   render(state,changes={}){
     const mode=store.mode()
@@ -41,20 +47,27 @@ Page({
     this.lastSelected=state.currentEvent
     const showNight=offerNight&&!d.exploring&&!d.deckOpen
     const access=showNight?circle.access(state,night):''
-    const roster=access?circle.cards(state,night,d.queryGuest):[]
+    if(cloudLive.enabled()&&showNight&&night?.onsite&&access==='full'&&launch.active(night)&&!d.remoteVisit&&!this.syncingRemote){
+      this.syncingRemote=true
+      liveFloor.sync(this,night.id).catch(()=>{}).finally(()=>{this.syncingRemote=false})
+    }
+    const ended=night?.onsite&&(state.floor?.[night.id]?.ended||!launch.active(night))
+    const roster=access&&!ended?circle.cards(state,night,d.queryGuest):[]
     const focus=roster.find(person=>person.id===d.focusGuest)
     const pair=access==='full'&&roster.find(p=>p.linked&&p.id===d.pair?.id)
     if(!focus&&d.sheet==='person')changes.sheet=''
     const stage=offerNight?state.applications[night.id]:''
     const label=offerNight?store.admission(state,night):''
-    const sessions=offerNight?launch.series.map(e=>({id:e.id,date:e.date,short:e.short,photo:e.photo,selected:e.id===night.id})): []
+    const sessions=offerNight?launch.sessions(night).map(e=>({id:e.id,date:e.date,short:e.short,photo:e.photo,selected:e.id===night.id})): []
     clearTimeout(this.refreshAt)
     if(access){
-      const until=access==='preview'?state.holds[night.id]:night.end+(stage==='arrived'?86400000:0)
+      const until=access==='preview'?state.holds[night.id]:night.end+(stage==='arrived'&&!launch.active(night)?86400000:0)
       this.refreshAt=setTimeout(()=>this.refresh(),Math.max(300,Math.min(2147483000,until-Date.now()+20)))
       this.refreshAt.unref?.()
     }
     const poolPanel={
+      ...onsite.panel(state,showNight&&night,roster,d),
+      nightLive:!!night&&launch.active(night),
       showNight,offerNight,night:showNight?night:null,sessions,roster,access,nightStatus:label,
       roomPrice:access==='preview'?booking.price(state,night).total:0,
       nextTitle:access==='preview'?(night.depositFen?'付定金':'去付款'):stage==='arrived'?'查看纪念票':access==='full'?'出示入场码':
@@ -105,7 +118,7 @@ Page({
     this.hideNotice()
     const s=store.snapshot()
     s.currentEvent=id;store.save(s)
-    this.render(s,{focusGuest:'',pair:null,queryGuest:'',sheet:''})
+    this.render(s,{focusGuest:'',pair:null,queryGuest:'',sheet:'',lane:null,suggestionId:'',giftKind:''})
     wx.pageScrollTo?.({scrollTop:0,duration:0})
   },
   explore(){this.render(store.snapshot(),{exploring:true,focusGuest:'',sheet:'',queryGuest:''});wx.pageScrollTo?.({scrollTop:0,duration:0})},
@@ -139,11 +152,22 @@ Page({
     if(!id)return
     this.render(store.snapshot(),{focusGuest:id,sheet:'person'})
   },
-  react(e){
+  react(e,guestId){
     const s=store.snapshot(),night=store.event(this.data.night?.id,s)
-    const id=this.data.focusGuest
+    const id=guestId||this.data.focusGuest
     const result=circle.respond(s,night,id,e.currentTarget.dataset.action)
     if(!result){this.render(s,{sheet:'',focusGuest:''});return}
+    const row=s.floor?.[night.id],v=this.data.visit
+    if(row&&v){
+      const invite=guestId&&e.currentTarget.dataset.action==='like'&&v.label?
+        {label:v.label,task:v.task}:row.invites?.[id]
+      if(invite&&result==='sent')row.invites={...row.invites,[id]:invite}
+      if(invite&&result==='matched'){
+        // This stays a private, editable opener. Only the user can send it.
+        s.threads[id].opener='一起玩「'+invite.label+'」吗？'+invite.task
+      }
+      if(result!=='sent'&&row.invites)delete row.invites[id]
+    }
     store.save(s)
     const sent=result==='sent'
     this.render(s,{sheet:'',notice:sent,focusGuest:sent?id:'',pair:result==='matched'?{id}:null})
@@ -155,18 +179,18 @@ Page({
   },
   stopScroll(){},
   dismissPair(){this.setData({pair:null,myFace:''})},
-  matches(){
-    const id=this.data.pair?.id||this.data.focusGuest
+  matches(source){
+    const id=typeof source==='string'?source:this.data.pair?.id||this.data.focusGuest
     const s=store.snapshot()
     if(!s.threads[id]||!store.person(id,s)){this.dismissPair();this.close();this.refresh();return}
     delete s.hidden[id]
-    if(this.data.pair){
+    if(this.data.pair&&!this.data.night?.onsite){
       s.focusMatch=id;store.save(s)
       wx.switchTab({url:'/pages/chats/index'})
     }else{
       if(!s.threads[id].messages.length&&!store.draft(id))store.keepDraft(id,s.threads[id].opener)
       store.save(s)
-      this.setData({sheet:'',threadId:id,focus:null,focusGuest:''})
+      this.setData({sheet:'',threadId:id,focus:null,focusGuest:'',pair:null,myFace:''})
     }
   },
   agentGuest(e){this.render(store.snapshot(),{queryGuest:e.detail.query,focusGuest:e.detail.id||'',sheet:e.detail.id?'person':''})},
@@ -185,7 +209,7 @@ Page({
     this.setData({sheet:'mine'})
   },
   booked(e){this.close();wx.navigateTo({url:'/pages/event/index?id='+e.currentTarget.dataset.id})},
-  all(){this.setData({sheet:'events'})}, close(){this.setData({sheet:'',focusGuest:'',focus:null})},
+  all(){this.setData({sheet:'events'})}, close(){this.setData({sheet:'',focusGuest:'',focus:null,giftKind:'',gift:null})},
   openEvent(){this.setData({peek:false});if(this.data.feature)wx.navigateTo({url:'/pages/event/index?id='+this.data.feature.id})},
   detail(){this.setData({details:!this.data.details,guest:''},()=>reveal(this,'.detail'))},
   guest(e){const id=e.currentTarget.dataset.id;this.setData({guest:this.data.guest===id?'':id},()=>reveal(this,'.detail'))},
@@ -247,7 +271,12 @@ Page({
   openThread(e){this.setData({threadId:e.detail.id})},closeThread(){this.render(store.snapshot(),{threadId:''})},
   pro(){this.setData({sheet:'pro'})},
   paid(){this.render(store.snapshot(),{sheet:''});wx.showToast?.({title:'Pro 已生效',icon:'success'})},
-  suggestGuest(){this.selectComponent('#agent')?.open()},
+  suggestGuest(){
+    const agent=this.selectComponent('#agent')
+    if(this.data.visit&&this.data.lane){
+      agent?.onsiteHint(this.data.lane==='match'?this.data.guestPick?.id:'')
+    }else agent?.open()
+  },
   askPeer(e){this.selectComponent('#agent').open('peer',e.currentTarget.dataset.id)},
   onShareAppMessage(){const e=this.data.showNight?this.data.night:this.data.feature;return e?store.shareEvent(e):{title:'InTune',path:'/'+entry.home}}
 })

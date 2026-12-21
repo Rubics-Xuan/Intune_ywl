@@ -1,6 +1,6 @@
 .mine{padding:12px 16px calc(28px + env(safe-area-inset-bottom))}
-.identity{padding:4px 0;color:var(--ink)}
-.initial{width:62px;height:62px;border-radius:50%;background:var(--soft);flex:none}
+.identity{padding:10px 1px 3px}
+.initial{width:62px;height:62px;border-radius:50%;background:var(--soft);flex:none;box-shadow:0 0 0 3px #fff,0 0 0 4px var(--line)}
 .identity .row{gap:12px}
 .identity .act{flex:none;font-size:13px;gap:5px;border-radius:24px;background:var(--soft)}
 .identity .act .toolIcon{width:15px;height:15px}
@@ -8,32 +8,35 @@
 .profileQuote{font-size:14px;color:var(--muted);line-height:1.6;margin:10px 0 0}
 .identity .nick,.identity .profileQuote{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .identity .profileQuote{-webkit-line-clamp:3}
-.mine .publicCard .nick,.mine .publicCard .profileQuote{display:block;overflow:visible}
+.publicCard .nick,.publicCard .profileQuote{display:block}
+.complete{display:block;width:100%;margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--soft);text-align:left;font-size:12px;color:var(--muted)}
+.complete .bar{gap:8px}.completeHint{color:var(--ink);text-align:right}
+.track{height:3px;margin-top:7px;border-radius:4px;background:var(--line);overflow:hidden}
+.fill{height:100%;border-radius:4px;background:var(--accent);transition:width .25s ease}
 .mine .section{margin:26px 0 10px}
 .mine button.cell,.mine button.row{width:100%;text-align:left}
 .mine button.cell{font-size:15px}
-.mine .section-title{font-size:17px;font-weight:600}
+.mine .section-title{font-size:19px;font-weight:630}
 .profileLink .chev{margin-left:6px;vertical-align:middle}
-.mine .plan{font-size:15px;padding:14px 12px;font-weight:600;background:var(--soft);border-radius:14px;gap:8px}
-.mine .plan .small-image{width:46px;height:46px;border-radius:9px;flex:none}
+.mine .plan{font-size:15px;padding:11px 12px;font-weight:600;background:var(--soft);border-radius:18px;gap:8px}
+.mine .plan .small-image{width:52px;height:55px;border-radius:13px}
 .mine .empty{min-height:60px;font-size:14px;font-weight:500}
-.mine .payTrip,.mine .fastTicket{display:flex;align-items:center;justify-content:center;flex:none;background:var(--ink);color:var(--paper,#fff);border-radius:12px;padding:0 13px;min-height:44px;font-size:14px;font-weight:500}
-.mine .fastTicket .toolIcon{filter:brightness(0) invert(1)}
-.quickMenu{margin-top:22px}
+.mine .payTrip,.mine .fastTicket{display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.4;flex:none;background:var(--ink);color:var(--paper,#fff);border-radius:12px;padding:0 13px;min-height:44px;font-size:14px;font-weight:500}
+.mine .fastTicket .toolIcon{filter:brightness(0) invert(1);width:16px;height:16px}
+.quickMenu{margin-top:17px}
 .mine .menuItem{min-height:56px;font-size:15px;font-weight:500}
-.quickMenu .toolIcon{width:19px;height:19px}
+.quickMenu .toolIcon{padding:7px;border-radius:11px;background:var(--soft)}
 .menuItem+.menuItem{border-top:1px solid var(--line)}
 .plan+.plan{margin-top:8px}
-.plan .sub{margin-top:3px;font-size:12px;font-weight:400}
-.state{font-size:12px;padding:5px 9px;border-radius:16px;background:var(--soft);color:var(--muted);flex:none;font-weight:500}
+.plan .location{display:inline-block;margin-left:6px}.plan .sub{margin-top:3px;font-size:12px;font-weight:400}
+.state{font-size:12px;padding:7px 10px;border-radius:20px;background:white;color:var(--ink);flex:none;font-weight:500}
 .petName{font:italic 21px Georgia,serif}
 .personaGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .option{border:1px solid transparent;border-radius:16px;display:grid;justify-items:center;padding:6px 0;font-size:12px;background:var(--soft)}
 .option image{width:46px;height:46px}
 .option.selected{background:var(--leaf);border-color:var(--accent)}
-.testing{font-size:12px;margin-top:17px}
-.testMenu button,.mine .wide{display:flex;width:100%;margin-top:10px}
-@media(max-width:350px){.identity .row{gap:9px}.identity .act{padding:0 10px}.nick{font-size:22px}.initial{width:51px;height:51px}.option image{width:40px;height:40px}.plan{gap:7px;font-size:15px}}
+.testMenu button,.mine .wide{margin-top:10px}
+@media(max-width:350px){.identity .row{gap:9px}.identity .act{padding:0 10px}.nick{font-size:22px}.initial{width:51px;height:51px}.option image{width:40px;height:40px}}
 
 .shareScene{display:flex;position:relative;flex-direction:column;align-items:flex-start;justify-content:flex-end;isolation:isolate;margin:18px 0;width:100%;height:clamp(202px,35vh,322px);border-radius:21px;overflow:hidden;color:white;background:#193e35}
 .shareScene .sharePhoto,.shareWords{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -42,38 +45,35 @@
 .shareWords{box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;padding:20px;background:linear-gradient(transparent 20%,#08190fd9);font:550 clamp(23px,6.6vw,30px)/1.4 var(--serif)}
 .shareScene+.primary .toolIcon{filter:brightness(0) invert(1)}
 .copyWord{display:flex;align-items:center;justify-content:center;margin:5px auto 0;min-height:44px;font-size:13px;color:var(--muted)}
-.mine .publicCard{padding:16px;border-radius:22px;background:var(--soft);margin-top:12px}.publicCard .tag{margin:10px 6px 0 0;background:#ffffffe0}
+.publicCard{padding:16px;border-radius:22px;background:var(--soft);margin-top:12px}.publicCard .tag{margin:10px 6px 0 0;background:#ffffffe0}
 .vip{box-sizing:border-box;position:relative;width:100%;border-radius:22px;margin-top:12px;text-align:left;padding:14px 20px 17px;color:#efd7aa;background:radial-gradient(ellipse at 91% 0%,#a7764380,transparent 52%),linear-gradient(115deg,#221e1c,#3f3025 67%,#211a16);box-shadow:0 6px 16px #593d2212;overflow:hidden}
-.vipArt{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
-.vipArt::before,.vipArt::after{content:"";position:absolute;top:-88px;right:-80px;width:225px;height:212px;transform:rotate(-28deg);border:1px solid #fed39133;border-radius:50%}
-.vipArt::after{right:-65px;top:-81px;border-color:#fed39120}
-.vip .row,.vip .bar{position:relative}.vip .row{margin-top:12px}.vip .brand{font:italic 600 19px Georgia,serif}.vip .num{letter-spacing:.1em;font-size:12px}
+.vip::before,.vip::after{content:"";position:absolute;top:-88px;right:-80px;width:225px;height:212px;transform:rotate(-28deg);border:1px solid #fed39133;border-radius:50%;pointer-events:none}
+.vip::after{right:-65px;top:-81px;border-color:#fed39120}
+.vip .row,.vip .bar,.activePair{position:relative;z-index:1}.vip .row{margin-top:12px}.vip .brand{font:italic 600 19px Georgia,serif}.vip .num{letter-spacing:.1em;font-size:12px}
 .vip .caption{font:600 21px/1.5 var(--serif)}.vip .origin{font-size:12px;color:#dbcbb5}
-.access{background:#f9e7c8;color:#45321e;padding:11px 14px;font-size:13px;border-radius:30px;font-weight:600;flex:none}
+.origin,.activePair,.access{display:flex;align-items:center;gap:6px}
+.access{justify-content:center;line-height:1.4;min-height:44px;background:#f9e7c8;color:#45321e;padding:11px 14px;font-size:13px;border-radius:30px;font-weight:600;flex:none}
 .cardLeft{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:44px}
-.origin,.activePair,.access,.fastTicket{display:flex;align-items:center;gap:6px}
-.access,.fastTicket{justify-content:center;line-height:1.4}
-.vip .access{min-height:44px;background:linear-gradient(130deg,#fff1d8,#f9d8a0)}
+.vip .access{background:linear-gradient(130deg,#fff1d8,#f9d8a0)}
 .vip .chev{width:10px;height:10px;filter:brightness(0) invert(1)}
-.activePair{position:relative;width:100%;margin:13px 0 -10px;padding:10px 0 7px;border-top:1px solid #f8d39e38;color:#ffe2b9;font-size:13px;min-height:44px;text-align:left}
+.activePair{width:100%;margin:13px 0 -10px;padding:10px 0 7px;border-top:1px solid #f8d39e38;color:#ffe2b9;font-size:13px;min-height:44px;text-align:left}
 .activePair .grow{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .mine .tripInfo{gap:10px}
 .fastTicket,.readyPass{border-radius:28px;background:#fcf0e6;font-size:13px;font-weight:600;color:#954120;min-height:44px;padding:0 14px;flex:none}
-.fastTicket .toolIcon{width:16px;height:16px}
 .walletTitle{font-size:22px;font-weight:650;margin:4px 0 13px}
 .readyPass{border-radius:16px;width:100%;text-align:left;padding:12px 15px;margin-bottom:16px}
 .readyPass .sub{font-weight:400;margin-top:2px}
 .partner{margin:13px 0;border:1px solid #eae4dc;border-radius:20px;font-size:14px;color:#39291e;overflow:hidden}
-.partner .shopLine{font-weight:600;font-size:17px;padding:13px 15px 12px;text-align:left;width:100%}
+.partner .shopLine{font-weight:600;font-size:17px;padding:13px 15px 12px}
 .partner .shopLine .sub{font-size:12px;font-weight:400}
 .shopPic{width:56px;height:53px;border-radius:12px}
 .partner .offerFacts{padding:10px 15px;background:#faf7f2}
 .solo{font-size:12px;color:#76675d}.bonus{font-size:14px;color:#a6411f;font-weight:600;margin-top:2px}
-.partner .access{background:#372d23;color:white;min-height:44px}
+.partner .access{background:#372d23;color:white}
 .jade .offerFacts{background:#f2f7f5}.jade .bonus{color:#28665b}.jade .access{background:#214d44}
 .partner .used{background:transparent;color:var(--muted)}
 .walletHint{font-size:12px;text-align:center;color:#806e61;margin:15px 0 6px}
-@media(max-width:350px){.vip{padding:13px 15px}.vip .access,.fastTicket{padding:0 10px}.mine button.tripInfo{gap:7px}.shopPic{width:48px;height:46px}}
+@media(max-width:365px){.plan .location{display:block;margin:0}.vip{padding:13px 15px}.vip .access,.fastTicket{padding:0 10px}.mine button.tripInfo{gap:7px}.shopPic{width:48px;height:46px}}
 @media(max-height:625px){.mine .shopLine,.partner .offerFacts{padding:7px 12px}.partner{margin:9px 0}.walletHint{margin:0}}
 @media(prefers-reduced-motion:no-preference){.partner,.vip{animation:walletIn .22s ease-out}}
 @keyframes walletIn{from{opacity:.3;transform:translateY(5px)}}

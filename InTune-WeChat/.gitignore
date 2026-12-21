@@ -13,3 +13,4 @@ __pycache__/
 *.zip
 *.sqlite*
 *.db
+web-onsite/data/
