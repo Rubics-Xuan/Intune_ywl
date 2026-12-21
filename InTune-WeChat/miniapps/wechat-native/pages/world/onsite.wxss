@@ -1,4 +1,4 @@
-.onsite{--brand:#a34a2b;--warm:#faf5f0;--peach:#f6e3d3;--ticketInk:#33261f;--ink:#242520;color:var(--ink)}
+.onsite{--brand:#712F38;--warm:#FBF1E4;--peach:#F4D7C7;--ticketInk:#3D1E22;--ink:#2A1B1D;color:var(--ink)}
 .jade .onsite{--brand:#236253;--warm:#f1f7f4;--peach:#dceee6;--ticketInk:#193830}
 .onsite button{text-align:left}
 
@@ -128,3 +128,5 @@
   .bingoBox,.recBox,.unlockCard{animation:lightIn .18s ease-out}
 }
 @keyframes lightIn{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.hmBadge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;background:var(--brand);color:#FFF6E2;font:700 9.5px/1.3 Georgia,serif;letter-spacing:.05em}
+.hmBadge i,.hmDot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#FFF6E2}

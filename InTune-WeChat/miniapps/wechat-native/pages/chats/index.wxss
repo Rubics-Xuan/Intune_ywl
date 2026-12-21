@@ -23,7 +23,7 @@
 .meetTitle{font-size:22px;font-weight:600;margin-top:3px}
 
 .matchSource{font-size:12px;color:var(--muted);font-weight:400}
-.matchCard{--match:#a34a2b;--wash:#faf3ed;margin-bottom:14px;padding:15px;border-radius:18px;border:1px solid var(--line);background:#fff;overflow:hidden}
+.matchCard{--match:#712F38;--wash:#FBF1E4;margin-bottom:14px;padding:15px;border-radius:18px;border:1px solid var(--line);background:#FFFDF8;overflow:hidden}
 .matchCard.jade{--match:#236253;--wash:#eef7f3}
 .pairEvent{position:relative;display:flex;align-items:center;width:calc(100% + 30px);height:clamp(110px,19vh,150px);margin:-15px -15px 0;background:#543e31;color:#fff}
 .pairEvent .bar{position:absolute;bottom:0;left:0;right:0;padding:32px 15px 30px;background:linear-gradient(transparent,#160f09d9);text-align:left;font-size:17px;font-weight:620}

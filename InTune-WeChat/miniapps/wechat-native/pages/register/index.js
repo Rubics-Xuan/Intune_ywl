@@ -100,7 +100,7 @@ function personaFor(text) {
 
 Page({
   data:{persona:0,mbtis,signs,wantPills,bpMbtiIdx:0,bpSignIdx:0,bpSchool:'',bpHome:'',bpWant:'',
-    step:-1, path:'', edit:false, cardIndex:0, scene:0, moments, roles:[], samples:[3,4,7,14],
+    step:-1, path:'', edit:false, humanOn:false, cardIndex:0, scene:0, moments, roles:[], samples:[3,4,7,14],
     custom:'', bio:'', nick:'', photo:'', selfie:false, proof:false, kind:'学生',
     consent:false, error:'', flights:[], petPlaying:false, steps:[0,1,2,3]
   },
@@ -244,6 +244,10 @@ Page({
     const id=e.currentTarget.dataset.id
     if(!id||!store.event(id))return
     wx.navigateTo({url:'/pages/event/index?id='+id+'&via=home'})
+  },
+  toggleHuman(){
+    this.setData({humanOn:!this.data.humanOn})
+    wx.vibrateShort?.({type:'light',fail(){}})
   },
   editMember(){
     this.beginLaunch(launch.feature.id,true,true)

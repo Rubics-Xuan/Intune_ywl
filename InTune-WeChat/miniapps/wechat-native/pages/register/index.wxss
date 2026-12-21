@@ -207,7 +207,7 @@
 .scan image{width:20px;height:20px}
 .featured .scan+.act{padding-left:2px}
 .yearDeck{min-height:388px;flex-basis:388px;border-radius:22px 22px 0 0}
-.register.amber,.register.jade,.yearSlide{--accent:#ae4c2c;--night:#352820;--tint:#faf5ef;--leaf:#f7ece1;--soft:#f7f5f2;--ink:#29241f;--muted:#72685f;--line:#e8dfd7;color:var(--ink)}
+.register.amber,.register.jade,.yearSlide{--accent:#712F38;--night:#712F38;--tint:#FBF5EA;--leaf:#F4D7C7;--soft:#F4EAE0;--ink:#2A1B1D;--muted:#7D6A68;--line:#E8D5CA;color:var(--ink)}
 .register.jade,.yearSlide.jade{--accent:#28665b;--night:#183f39;--tint:#f1f7f4;--leaf:#e3f0eb;--line:#dbe7e2;--muted:#5b6d67}
 .yearSlide{height:100%;display:flex;flex-direction:column;gap:clamp(8px,1.6vh,15px)}
 .yearArt{display:block;flex:1;position:relative;overflow:hidden;background:#413730;color:white;border-radius:22px;text-align:left}
@@ -394,7 +394,7 @@
 }
 
 /* One palette carries from the invitation ticket to the printed badge. */
-.page.register .liveDeck,.page.register.paperForm{--ink:#242520;--accent:#9c472f;--leaf:#fff5ed;--paper:#f7e1d0;--muted:#72645c;--tone-ink:var(--ink);--tone-muted:var(--muted);--tone-bg:#f7f7f5;--soft:#f6f5f3;--form-radius:17px}
+.page.register .liveDeck,.page.register.paperForm{--ink:#2A1B1D;--accent:#712F38;--leaf:#FBF1E4;--paper:#F4D7C7;--muted:#7D6A68;--tone-ink:var(--ink);--tone-muted:var(--muted);--tone-bg:#f7f7f5;--soft:#f6f5f3;--form-radius:17px}
 .page.register .liveDeck.jade,.page.register.paperForm.jade{--ink:#193d36;--accent:#236758;--leaf:#eff8f4;--paper:#d7ede3;--muted:#546c66}
 .register .liveDeck{gap:clamp(10px,1.8vh,16px)}
 .register .liveDeck .yearArt{border-radius:24px;margin:0}
@@ -513,7 +513,7 @@
  .paperForm .topics image{width:18px;height:18px}
 }
 .bfGrid{gap:10px}.bfGrid .formInput{flex:1;min-width:0}
-.quizCard{margin-top:18px;padding:16px 15px;border-radius:20px;background:#fffdf9;border:1px solid #f0e3d6;--qAccent:#b14e2c;--qSoft:#fbf0e9}
+.quizCard{margin-top:18px;padding:16px 15px;border-radius:20px;background:#fffdf9;border:1px solid #f0e3d6;--qAccent:#712F38;--qSoft:#FBF1E4}
 .jade .quizCard{--qAccent:#236253;--qSoft:#eef7f3;background:#fbfdfb;border-color:#dceee6}
 .quizHead{margin-bottom:10px}.quizTitle{font-size:14px;font-weight:700;color:var(--qAccent)}
 .quizStep{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}.quizReset{font-size:12px;color:var(--muted);padding:4px}
@@ -546,7 +546,7 @@
 .bonusBox .formInput{font-size:13px;min-height:40px;padding:9px 11px;margin:4px 0}
 .brandHeroLite{flex:1;min-width:0}
 .brandHeroLite .brandName{font-size:28px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
-.brandHeroLite .brandName em{font-style:normal;font-size:14px;font-weight:700;color:#b14e2c;margin-left:6px;letter-spacing:0}
+.brandHeroLite .brandName em{font-style:normal;font-size:14px;font-weight:700;color:#712F38;margin-left:6px;letter-spacing:0}
 .brandSloganLite{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .page .primary.wxEnterBtn{background:#07c160;color:#fff;font-weight:650}
 .landingLinks{justify-content:space-between;margin-top:10px;padding:0 4px}
@@ -576,7 +576,19 @@
 .sessionDate{position:absolute;left:12px;top:12px;padding:4px 10px;border-radius:99px;background:rgba(255,253,249,.92);color:#2b2622;font-size:12px;font-weight:650}
 .sessionBody{padding:13px 15px 15px}
 .sessionTitle{font-size:17px;font-weight:700;color:var(--ink,#1e1c1a)}
-.sessionPrice{font-size:15px;font-weight:700;color:#b14e2c}
+.sessionPrice{font-size:15px;font-weight:700;color:#712F38}
 .sessionMeta{font-size:13px;color:var(--muted,#78736e);margin-top:4px}
 .sessionPerk{font-size:12px;color:var(--muted,#78736e);margin-top:8px;padding-top:8px;border-top:1px dashed var(--line,#ebe6df)}
 .quietDemo{display:block;margin:6px auto 0;padding:10px 16px;font-size:13px;color:var(--muted,#78736e);text-align:center}
+
+.logoRow{gap:8px}
+.logoWine{width:112px;display:block}
+.brandCn{font-size:13px;font-weight:650;color:#712F38;letter-spacing:.08em;padding-top:6px}
+.cleanBrand{margin-bottom:14px}
+.humanCard{display:block;width:100%;text-align:left;padding:14px 16px;border-radius:20px;margin-bottom:16px;background:#DCE5EC;color:#0C2340;transition:background-color .25s ease,color .25s ease}
+.humanCard.isOn{background:#F4D7C7;color:#712F38}
+.humanTitle{font:700 20px/1.2 Georgia,"Times New Roman",serif;letter-spacing:.06em}
+.humanDesc{font-size:12.5px;opacity:.82;margin-top:6px}
+.humanPill{display:flex;align-items:center;justify-content:space-between;width:66px;height:30px;padding:3px 8px 3px 4px;border-radius:99px;background:#0C2340;color:#FFF6E2;font:700 12px/1 Georgia,serif;letter-spacing:.05em;transition:background-color .25s ease}
+.humanPill.on{background:#712F38;padding:3px 4px 3px 9px;flex-direction:row-reverse}
+.humanDot{width:22px;height:22px;border-radius:50%;background:#FFF6E2;flex:none}

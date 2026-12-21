@@ -282,10 +282,17 @@
     <button wx:elif="{{canKeepOpening}}" class="inviteEntry" bindtap="keepOpening">{{returning?'编辑已有名片':'沿用原来的开场'}}<image class="chev" src="/assets/icons/next.svg"/></button>
     </block>
     <view wx:else class="cleanHome">
-      <view class="brandHeroLite cleanBrand">
-        <view class="brandName">InTune<em>同频</em></view>
+      <view class="cleanBrand bar">
+        <view class="row logoRow"><image class="logoWine" src="/assets/logo-wine.png" mode="widthFix"/><text class="brandCn">同频</text></view>
         <text class="brandSloganLite">Back to Human</text>
       </view>
+      <button class="humanCard {{humanOn?'isOn':''}}" bindtap="toggleHuman" aria-label="切换 HUMAN MODE">
+        <view class="bar">
+          <text class="humanTitle">HUMAN MODE</text>
+          <view class="humanPill {{humanOn?'on':''}}"><text>{{humanOn?'ON':'OFF'}}</text><view class="humanDot"/></view>
+        </view>
+        <view class="humanDesc">{{humanOn?'已切回人间 · 选一场，这周见面':'还在工作模式？点一下，切回人间'}}</view>
+      </button>
       <button wx:for="{{poster.sessions}}" wx:key="id" class="sessionCard" data-id="{{item.id}}" bindtap="openSession">
         <view class="sessionCover">
           <image src="{{item.photo}}" mode="aspectFill"/>

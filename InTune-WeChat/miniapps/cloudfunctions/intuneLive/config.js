@@ -1,6 +1,6 @@
 const events = {
   off26: {
-    id: 'off26', title: '下班快乐', feeFen: 14900, capacity: 30,
+    id: 'off26', title: '下班快乐', feeFen: 14900, capacity: 16,
     start: Date.parse('2026-12-25T18:00:00+08:00'), end: Date.parse('2026-12-25T21:00:00+08:00'),
     tables: ['窗边 01 桌', '唱片 02 桌', '长廊 03 桌', '吧台 04 桌'],
     perks: [

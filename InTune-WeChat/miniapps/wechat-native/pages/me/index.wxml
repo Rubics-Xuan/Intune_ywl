@@ -81,7 +81,7 @@
     <view class="profileQuote">{{publicLine}}</view>
     <text class="tag" wx:for="{{topics}}" wx:key="*this">{{item}}</text>
   </view>
-  <view class="cell" wx:if="{{preview && avatar}}"><text>向本场成员显示真人照</text><switch checked="{{showPhoto}}" bindchange="photo" color="#ac502e"/></view>
+  <view class="cell" wx:if="{{preview && avatar}}"><text>向本场成员显示真人照</text><switch checked="{{showPhoto}}" bindchange="photo" color="#712F38"/></view>
   <view class="quietline">{{showPhoto?'仅本场确认参加的人可见。':'互选后对方可见。'}}</view>
   <button class="act wide" bindtap="card">身份认证</button>
 </block>

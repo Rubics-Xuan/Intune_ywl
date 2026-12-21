@@ -1,5 +1,5 @@
 @import "./onsite.wxss";
-.stream{overflow-x:hidden;padding-left:16px;padding-right:16px;--brand:#a34a2b;--warm:#faf5f0;--peach:#f6e3d3}
+.stream{overflow-x:hidden;padding-left:16px;padding-right:16px;--brand:#712F38;--warm:#FBF1E4;--peach:#F4D7C7}
 .stream.jade{--brand:#236253;--warm:#f1f7f4;--peach:#dceee6}
 .muted{color:var(--muted)}
 .mutedSmall{font-size:12px;color:var(--muted)}

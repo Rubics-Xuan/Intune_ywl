@@ -186,7 +186,8 @@
 .barOffer .sub{font-weight:400;margin-top:3px}
 
 /* The same paper stub travels from the invitation to the door. */
-.eventPage.year.live{--ink:#242520;--accent:#a3452b;--leaf:#f4e3d7;--tint:#fcf5ef;--night:#242520;--line:#e3d4c7;--muted:#756457;--action-radius:18px}
+.eventPage.year.live{--ink:#2A1B1D;--accent:#712F38;--leaf:#F4D7C7;--tint:#FBF5EA;--night:#712F38;--line:#E8D5CA;--muted:#7D6A68;--action-radius:18px}
+.eventPage.year.live .artShade{background:linear-gradient(180deg,rgba(60,18,24,.04) 0%,transparent 32%,rgba(74,25,32,.38) 66%,rgba(60,18,24,.86))}
 .eventPage.year.live.jade{--accent:#226555;--leaf:#d9ebe0;--tint:#f0f7f2;--line:#c9ddd1;--muted:#526b60}
 .eventPage.year.live .eventArt{border-radius:24px 24px 0 0;height:clamp(178px,38vh,370px)}
 .eventPage.year.live.hasTicket .eventArt{height:clamp(156px,calc(100vh - 462px - env(safe-area-inset-bottom)),390px)}

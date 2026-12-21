@@ -14,6 +14,7 @@
     <view class="bar bingoHead">
       <text class="bingoTitle">Bingo 九宫格</text>
       <view class="row headRight">
+        <text class="hmBadge"><text class="hmDot"/>HUMAN ON</text>
         <text class="bingoCount">{{visit.full?'九格全满 ✓':visit.solvedCount+' / 9'}}</text>
         <button class="guideEntry" bindtap="openGuide" aria-label="查看现场指南"><text class="guideQ">?</text>指南</button>
       </view>

@@ -186,7 +186,7 @@
         <view class="grow"><view>{{profile.name}} <text class="sub">{{profile.industry}}</text></view><view class="sub">{{profile.bio}}</view></view>
       </view>
       <view class="bar"><view class="grow">在{{event.short}}场显示真人照<view class="sub">{{profile.visible?'仅本场已确认参加的成员可见':'仅互选后，彼此可见'}}</view></view>
-        <switch checked="{{profile.visible}}" aria-label="提前向本场已确认参加的成员公开照片" color="{{event.cover.tone==='jade'?'#28665b':'#ae4c2c'}}" bindchange="visibility"/>
+        <switch checked="{{profile.visible}}" aria-label="提前向本场已确认参加的成员公开照片" color="{{event.cover.tone==='jade'?'#28665b':'#712F38'}}" bindchange="visibility"/>
       </view>
     </block>
     <block wx:elif="{{sheet==='manage'}}">
